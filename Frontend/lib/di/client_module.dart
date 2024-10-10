@@ -1,4 +1,4 @@
-import 'package:direct_sale/presentation/auth/oauth_manager.dart';
+import 'package:smart_form_deployment/presentation/auth/oauth_manager.dart';
 
 import '../app/services/identity_service.dart';
 import '../data/api/api_client/api_client.dart';

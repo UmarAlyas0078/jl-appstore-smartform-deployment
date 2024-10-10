@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:direct_sale/app/utils/sizes.dart';
+import 'package:smart_form_deployment/app/utils/sizes.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';

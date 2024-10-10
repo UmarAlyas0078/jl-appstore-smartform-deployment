@@ -1,8 +1,8 @@
-import 'package:direct_sale/app/config/app_pages.dart';
-import 'package:direct_sale/app/services/app_storage.dart';
-import 'package:direct_sale/app/services/localization_service.dart';
-import 'package:direct_sale/app/utils/global.dart';
-import 'package:direct_sale/generated/locales.g.dart';
+import 'package:smart_form_deployment/app/config/app_pages.dart';
+import 'package:smart_form_deployment/app/services/app_storage.dart';
+import 'package:smart_form_deployment/app/services/localization_service.dart';
+import 'package:smart_form_deployment/app/utils/global.dart';
+import 'package:smart_form_deployment/generated/locales.g.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

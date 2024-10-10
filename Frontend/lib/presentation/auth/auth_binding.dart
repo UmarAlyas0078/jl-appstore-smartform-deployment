@@ -1,5 +1,5 @@
-import 'package:direct_sale/domain/usecase/get_user_detail_use_case.dart';
-import 'package:direct_sale/presentation/auth/auth_controller.dart';
+import 'package:smart_form_deployment/domain/usecase/get_user_detail_use_case.dart';
+import 'package:smart_form_deployment/presentation/auth/auth_controller.dart';
 import 'package:get/get.dart';
 
 import '../../di/client_module.dart';

@@ -1,4 +1,4 @@
-import 'package:direct_sale/app/config/app_colors.dart';
+import 'package:smart_form_deployment/app/config/app_colors.dart';
 import 'package:flutter/material.dart';
 
 enum FontFamilyType {

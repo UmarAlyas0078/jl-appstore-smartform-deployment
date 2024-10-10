@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:direct_sale/di/config_module.dart';
+import 'package:smart_form_deployment/di/config_module.dart';
 
 class IdentityQueryInterceptor extends InterceptorsWrapper with ConfigModule {
   static const _contentType = 'content-type';

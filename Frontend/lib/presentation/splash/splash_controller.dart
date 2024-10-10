@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:direct_sale/di/client_module.dart';
+import 'package:smart_form_deployment/di/client_module.dart';
 import 'package:get/get.dart';
 
 class SplashController extends GetxController with ClientModule {

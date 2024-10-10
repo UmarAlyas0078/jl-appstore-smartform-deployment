@@ -1,4 +1,4 @@
-import 'package:direct_sale/app/utils/country_code_picker/country_parser.dart';
+import 'package:smart_form_deployment/app/utils/country_code_picker/country_parser.dart';
 import 'package:flutter/material.dart';
 
 import '../util.dart';

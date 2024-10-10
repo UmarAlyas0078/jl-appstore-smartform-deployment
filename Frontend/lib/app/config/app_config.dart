@@ -1,5 +1,5 @@
-import 'package:direct_sale/di/client_module.dart';
 
+import '../../di/client_module.dart';
 import '../environments/environment.dart';
 import '../services/app_storage.dart';
 

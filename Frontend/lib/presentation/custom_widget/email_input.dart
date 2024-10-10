@@ -1,4 +1,4 @@
-import 'package:direct_sale/app/utils/sizes.dart';
+import 'package:smart_form_deployment/app/utils/sizes.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/config/app_colors.dart';

@@ -1,9 +1,9 @@
-import 'package:direct_sale/app/config/app_routes.dart';
-import 'package:direct_sale/presentation/auth/auth_binding.dart';
-import 'package:direct_sale/presentation/auth/auth_page.dart';
-import 'package:direct_sale/presentation/home/main/home_binding.dart';
-import 'package:direct_sale/presentation/home/main/home_page.dart';
-import 'package:direct_sale/presentation/splash/splash_binding.dart';
+import 'package:smart_form_deployment/app/config/app_routes.dart';
+import 'package:smart_form_deployment/presentation/auth/auth_binding.dart';
+import 'package:smart_form_deployment/presentation/auth/auth_page.dart';
+import 'package:smart_form_deployment/presentation/home/main/home_binding.dart';
+import 'package:smart_form_deployment/presentation/home/main/home_page.dart';
+import 'package:smart_form_deployment/presentation/splash/splash_binding.dart';
 import 'package:get/get.dart';
 
 import '../../presentation/splash/splash_page.dart';

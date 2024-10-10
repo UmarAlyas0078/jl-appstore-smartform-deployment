@@ -1,5 +1,5 @@
-import 'package:direct_sale/app/config/app_icon.dart';
-import 'package:direct_sale/presentation/splash/splash_controller.dart';
+import 'package:smart_form_deployment/app/config/app_icon.dart';
+import 'package:smart_form_deployment/presentation/splash/splash_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

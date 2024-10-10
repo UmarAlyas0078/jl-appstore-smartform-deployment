@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:html'; // To handle browser redirects
 import 'dart:math';
 
-import 'package:direct_sale/app/services/app_storage.dart';
-import 'package:direct_sale/di/client_module.dart';
+import 'package:smart_form_deployment/app/services/app_storage.dart';
+import 'package:smart_form_deployment/di/client_module.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;

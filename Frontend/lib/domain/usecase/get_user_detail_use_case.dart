@@ -1,5 +1,5 @@
-import 'package:direct_sale/domain/entity/user_detail_entity.dart';
-import 'package:direct_sale/domain/repositories/user_detail_repository.dart';
+import 'package:smart_form_deployment/domain/entity/user_detail_entity.dart';
+import 'package:smart_form_deployment/domain/repositories/user_detail_repository.dart';
 
 import 'base_usecase.dart';
 

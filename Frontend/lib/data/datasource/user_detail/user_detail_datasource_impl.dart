@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:direct_sale/app/services/app_storage.dart';
-import 'package:direct_sale/data/api/response/user_detail_response.dart';
-import 'package:direct_sale/data/datasource/user_detail/user_detail_datasource.dart';
+import 'package:smart_form_deployment/app/services/app_storage.dart';
+import 'package:smart_form_deployment/data/api/response/user_detail_response.dart';
+import 'package:smart_form_deployment/data/datasource/user_detail/user_detail_datasource.dart';
 
 import '../../api/api_client/api_client_type.dart';
 import '../../api/response/error_response.dart';

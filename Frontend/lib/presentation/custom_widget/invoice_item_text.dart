@@ -1,4 +1,4 @@
-import 'package:direct_sale/presentation/widgets/app_text.dart';
+import 'package:smart_form_deployment/presentation/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/config/app_icon.dart';

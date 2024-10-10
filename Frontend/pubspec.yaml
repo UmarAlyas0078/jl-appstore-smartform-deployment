@@ -1,5 +1,5 @@
-name: direct_sale
-description: "Direct Sale."
+name: smart_form_deployment
+description: "Smart Form Deployment"
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.1+10
 

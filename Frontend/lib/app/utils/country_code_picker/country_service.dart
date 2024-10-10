@@ -1,5 +1,5 @@
 import 'package:collection/collection.dart';
-import 'package:direct_sale/app/utils/country_code_picker/country_codes.dart';
+import 'package:smart_form_deployment/app/utils/country_code_picker/country_codes.dart';
 
 import 'country.dart';
 

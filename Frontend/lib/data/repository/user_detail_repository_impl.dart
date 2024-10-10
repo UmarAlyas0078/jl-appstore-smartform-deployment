@@ -1,7 +1,7 @@
-import 'package:direct_sale/data/datasource/user_detail/user_detail_datasource.dart';
-import 'package:direct_sale/data/mapper/user_detail_mapper.dart';
-import 'package:direct_sale/domain/entity/user_detail_entity.dart';
-import 'package:direct_sale/domain/repositories/user_detail_repository.dart';
+import 'package:smart_form_deployment/data/datasource/user_detail/user_detail_datasource.dart';
+import 'package:smart_form_deployment/data/mapper/user_detail_mapper.dart';
+import 'package:smart_form_deployment/domain/entity/user_detail_entity.dart';
+import 'package:smart_form_deployment/domain/repositories/user_detail_repository.dart';
 
 import '../../domain/entity/error_entity.dart';
 import '../api/response/error_response.dart';

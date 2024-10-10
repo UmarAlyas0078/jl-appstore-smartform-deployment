@@ -1,4 +1,4 @@
-import 'package:direct_sale/presentation/auth/auth_controller.dart';
+import 'package:smart_form_deployment/presentation/auth/auth_controller.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/services/app_get_view_stateful.dart';

@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:direct_sale/app/utils/sizes.dart';
-import 'package:direct_sale/generated/locales.g.dart';
+import 'package:smart_form_deployment/app/utils/sizes.dart';
+import 'package:smart_form_deployment/generated/locales.g.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

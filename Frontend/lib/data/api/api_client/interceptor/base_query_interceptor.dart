@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
-import 'package:direct_sale/di/config_module.dart';
+import 'package:smart_form_deployment/di/config_module.dart';
 
 class BaseQueryInterceptor extends InterceptorsWrapper with ConfigModule {
   static const _bearer = 'Bearer';

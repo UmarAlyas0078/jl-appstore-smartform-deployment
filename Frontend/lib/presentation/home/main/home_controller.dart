@@ -1,7 +1,7 @@
 import 'dart:html' as html;
 
-import 'package:direct_sale/di/client_module.dart';
-import 'package:direct_sale/domain/usecase/get_user_detail_use_case.dart';
+import 'package:smart_form_deployment/di/client_module.dart';
+import 'package:smart_form_deployment/domain/usecase/get_user_detail_use_case.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 

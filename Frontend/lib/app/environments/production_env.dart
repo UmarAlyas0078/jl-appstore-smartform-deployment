@@ -1,4 +1,4 @@
-import 'package:direct_sale/app/environments/environment.dart';
+import 'package:smart_form_deployment/app/environments/environment.dart';
 
 extension ProductionEnv on Environment {
   static Environment env() {

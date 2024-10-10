@@ -1,6 +1,6 @@
-import 'package:direct_sale/app/environments/development_env.dart';
-import 'package:direct_sale/app/environments/production_env.dart';
-import 'package:direct_sale/app/environments/uat_env.dart';
+import 'package:smart_form_deployment/app/environments/development_env.dart';
+import 'package:smart_form_deployment/app/environments/production_env.dart';
+import 'package:smart_form_deployment/app/environments/uat_env.dart';
 
 class Environment {
   static const String dev = 'DEV';

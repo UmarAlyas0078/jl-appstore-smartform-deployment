@@ -1,5 +1,5 @@
 import 'dart:ui';
-import 'package:direct_sale/app/utils/app_extensions.dart';
+import 'package:smart_form_deployment/app/utils/app_extensions.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

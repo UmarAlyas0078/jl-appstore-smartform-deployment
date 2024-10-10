@@ -1,4 +1,4 @@
-import 'package:direct_sale/presentation/splash/splash_controller.dart';
+import 'package:smart_form_deployment/presentation/splash/splash_controller.dart';
 import 'package:get/get.dart';
 
 class SplashBinding extends Bindings {

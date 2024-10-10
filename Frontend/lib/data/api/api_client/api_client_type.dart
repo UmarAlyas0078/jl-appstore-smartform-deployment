@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:direct_sale/data/api/response/base_response.dart';
-import 'package:direct_sale/data/api/response/user_detail_response.dart';
+import 'package:smart_form_deployment/data/api/response/base_response.dart';
+import 'package:smart_form_deployment/data/api/response/user_detail_response.dart';
 import 'package:retrofit/dio.dart';
 import 'package:retrofit/error_logger.dart';
 import 'package:retrofit/http.dart';

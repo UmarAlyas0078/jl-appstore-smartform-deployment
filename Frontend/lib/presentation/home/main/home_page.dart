@@ -1,8 +1,8 @@
-import 'package:direct_sale/app/config/app_colors.dart';
-import 'package:direct_sale/app/config/app_config.dart';
-import 'package:direct_sale/di/client_module.dart';
-import 'package:direct_sale/generated/locales.g.dart';
-import 'package:direct_sale/presentation/home/main/home_controller.dart';
+import 'package:smart_form_deployment/app/config/app_colors.dart';
+import 'package:smart_form_deployment/app/config/app_config.dart';
+import 'package:smart_form_deployment/di/client_module.dart';
+import 'package:smart_form_deployment/generated/locales.g.dart';
+import 'package:smart_form_deployment/presentation/home/main/home_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
