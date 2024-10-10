@@ -1,0 +1,84 @@
+name: direct_sale
+description: "Direct Sale."
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+version: 1.0.1+10
+
+environment:
+  sdk: ^3.5.0
+dependencies:
+  flutter:
+    sdk: flutter
+  # Json
+  json_annotation: ^4.9.0
+
+  encrypt: ^5.0.3
+
+  # User interface
+  cupertino_icons: ^1.0.8
+
+  # Common
+  dio: ^5.7.0
+  retrofit: ^4.4.1
+  retrofit_generator: ^9.1.2
+  get_storage: ^2.1.1
+  build_runner: ^2.4.12
+
+  # Image/Svg
+  flutter_svg: ^2.0.10+1
+  font_awesome_flutter: ^10.7.0
+
+  # Utils
+  intl: ^0.19.0
+  connectivity_plus: ^6.0.5
+  email_validator: ^3.0.0
+  table_calendar: ^3.1.0
+  flutter_lints: ^4.0.0
+  oauth2: ^2.0.3
+  flutter_web_auth_2: ^3.1.2
+  printing: ^5.13.2
+  fluttertoast: ^8.2.4
+  flutter_typeahead: ^5.2.0
+  csv: ^5.0.1
+
+
+  # State management
+  get: ^4.6.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  json_serializable: ^6.8.0
+  flutter_gen_runner: ^5.7.0
+flutter:
+  uses-material-design: true
+
+  # To add assets to your application, add an assets section, like this:
+  assets:
+    - assets/images/
+    - assets/icons/
+
+
+  # An image asset can refer to one or more resolution-specific "variants", see
+  # https://flutter.dev/to/resolution-aware-images
+
+  # For details regarding adding assets from package dependencies, see
+  # https://flutter.dev/to/asset-from-package
+
+  # To add custom fonts to your application, add a fonts section here,
+  # in this "flutter" section. Each entry in this list should have a
+  # "family" key with the font family name, and a "fonts" key with a
+  # list giving the asset and other descriptors for the font. For
+  # example:
+  fonts:
+    - family: OpenSans
+      fonts:
+        - asset: assets/fonts/OpenSans-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/OpenSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/OpenSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/OpenSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/OpenSans-Light.ttf
+          weight: 300
