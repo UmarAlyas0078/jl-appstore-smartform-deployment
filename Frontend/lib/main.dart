@@ -23,11 +23,11 @@ void main() async {
   );
   // Init config for app based on environment
   AppConfig(env: Environment.getConfigEnvironment(environment));
-  runApp(const DirectSaleApp());
+  runApp(const SmartFormDeployment());
 }
 
-class DirectSaleApp extends StatelessWidget {
-  const DirectSaleApp({super.key});
+class SmartFormDeployment extends StatelessWidget {
+  const SmartFormDeployment({super.key});
 
   @override
   Widget build(BuildContext context) {
