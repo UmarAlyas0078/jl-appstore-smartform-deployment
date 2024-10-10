@@ -34,9 +34,6 @@ class SearchSelectTextField extends StatefulWidget {
     this.showCircularProgressIndicator = false,
     this.onChanged,
     this.showSuffixIcon = true,
-    this.isAddedSpace = true,
-    this.showAddedWidget = false,
-    this.onAddPressed,
   });
 
   final TextEditingController? controller;
@@ -50,7 +47,6 @@ class SearchSelectTextField extends StatefulWidget {
   final TextAlign textAlign;
   final VoidCallback onPressed;
   final VoidCallback? onClear;
-  final VoidCallback? onAddPressed;
   final bool isRequired;
   final bool isInvalid;
   final bool readOnly;
@@ -61,8 +57,6 @@ class SearchSelectTextField extends StatefulWidget {
   final bool showCircularProgressIndicator;
   final OnChangedOptionTextField? onChanged;
   final bool showSuffixIcon;
-  final bool showAddedWidget;
-  final bool isAddedSpace;
 
   @override
   State<SearchSelectTextField> createState() => _SearchSelectTextFieldState();
@@ -70,8 +64,6 @@ class SearchSelectTextField extends StatefulWidget {
 
 class _SearchSelectTextFieldState extends State<SearchSelectTextField> {
   Timer? _debounce;
-
-  Color _containerColor = AppColors.green9A5;
 
   _onSearchChanged(String value) {
     if (_debounce?.isActive ?? false) _debounce?.cancel();
@@ -96,9 +88,9 @@ class _SearchSelectTextFieldState extends State<SearchSelectTextField> {
     if (widget.invalidText.isNotEmpty) {
       requiredFieldText = widget.invalidText;
     }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.start,
       children: <Widget>[
         Container(
           padding: const EdgeInsets.only(top: 5, bottom: 5),
@@ -125,139 +117,135 @@ class _SearchSelectTextFieldState extends State<SearchSelectTextField> {
         ),
         SizedBox(
           height: widget.height,
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Container(
-                  clipBehavior: Clip.hardEdge,
-                  height: widget.height,
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: widget.isInvalid
-                          ? AppColors.red513
-                          : const Color(0xffE0E0E0),
-                      width: 1,
-                    ),
-                    borderRadius: const BorderRadius.all(Radius.circular(4)),
-                    color: widget.readOnly
-                        ? const Color(0xffEFEFEF)
-                        : widget.backgroundColor,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          onChanged: _onSearchChanged, // Direct function reference
-                          enabled: true,
-                          autofocus: widget.autoFocus,
-                          controller: widget.controller,
-                          onTap: widget.onPressed,
-                          readOnly: widget.readOnly,
-                          textAlignVertical: TextAlignVertical.center,
-                          textAlign: widget.textAlign,
-                          style: TextStyle(
-                            color: const Color(0xff333333),
-                            fontSize: widget.optionTextFontSize,
-                          ),
-                          decoration: InputDecoration(
-                            suffixIconConstraints: BoxConstraints.tightFor(
-                                width: 40, height: widget.height),
-                            contentPadding: widget.contentPadding,
-                            alignLabelWithHint: true,
-                            isDense: true,
-                            hintText: widget.hintText,
-                            labelText: widget.initialValue,
-                            labelStyle: const TextStyle(
-                                color: Color(0xff333333), fontSize: 14),
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            suffixIcon: _clearButton,
-                            hintStyle: TextStyle(
-                              color: Colors.grey,
-                              fontSize: widget.optionTextFontSize,
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (widget.showCircularProgressIndicator)
-                         Container(
-                          decoration: const BoxDecoration(
-                              border: Border(
-                                left: BorderSide( //                   <--- right side
-                                  color: AppColors.black0E0,
-                                  width: 1.0,
-                                ),
-                              )
-                          ),
-                          width: 33,
-                          height: 40.0,
-                          child: const Center(
-                            child: SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.0,
-                                color: AppColors.black0E0,
-                              ),
-                            ),
-                          ),
-                        ),
-                      if (!widget.showCircularProgressIndicator)
-                        GestureDetector(
-                          onTap: widget.onPressed,
-                          child:  Container(
-                            decoration: const BoxDecoration(
-                                border: Border(
-                                  left: BorderSide( //                   <--- right side
-                                    color: AppColors.black0E0,
-                                    width: 1.0,
-                                  ),
-                                )
-                            ),
-                            width: 33,
-                            height: 40.0,
-                            child: const Center(
-                              child: Icon(
-                                Icons.arrow_drop_down_outlined,
-                                size: 20,
-                                color: AppColors.todoTitle,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
+          child: Container(
+            clipBehavior: Clip.hardEdge,
+            height: widget.height,
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: widget.isInvalid
+                    ? AppColors.red513
+                    : const Color(0xffE0E0E0),
+                width: 1,
               ),
-              if(widget.showAddedWidget) ...[
-                gapW4,
-                MouseRegion(
-                  onEnter: (_) {
-                    setState(() {
-                      _containerColor = AppColors.blueCB7;
-                    });
-                  },
-                  onExit: (_) {
-                    setState(() {
-                      _containerColor = AppColors.green9A5;
-                    });
-                  },
-                  child: InkWell(
-                    onTap: widget.onAddPressed,
-                    child: Container(
-                      height: 32.0,
-                      width: 32.0,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(4.0),
-                        color: _containerColor,
+              borderRadius: const BorderRadius.all(Radius.circular(4)),
+              color: widget.readOnly
+                  ? const Color(0xffEFEFEF)
+                  : widget.backgroundColor,
+            ),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: TextFormField(
+                    onChanged: (value) {
+                      _onSearchChanged(value);
+                    },
+                    enabled: true,
+                    autofocus: widget.autoFocus,
+                    controller: widget.controller,
+                    onTap: widget.onPressed,
+                    readOnly: widget.readOnly,
+                    textAlignVertical: TextAlignVertical.center,
+                    textAlign: widget.textAlign,
+                    style: TextStyle(
+                        color: const Color(0xff333333),
+                        fontSize: widget.optionTextFontSize),
+                    decoration: InputDecoration(
+                      suffixIconConstraints: BoxConstraints.tightFor(
+                          width: 40, height: widget.height),
+                      contentPadding: widget.contentPadding,
+                      alignLabelWithHint: true,
+                      filled: false,
+                      isDense: true,
+                      fillColor: widget.readOnly
+                          ? const Color(0xffEFEFEF)
+                          : widget.backgroundColor,
+                      hintText: widget.hintText,
+                      labelText: widget.initialValue,
+                      labelStyle: const TextStyle(
+                          color: Color(0xff333333), fontSize: 14),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      suffixIcon: _clearButton,
+                      hintStyle: TextStyle(
+                        color: Colors.grey,
+                        fontSize: widget.optionTextFontSize,
                       ),
-                      child: const Icon(Icons.add, color: AppColors.white, size: 16.0,),
                     ),
                   ),
                 ),
-              ]
-            ],
+                if (widget.showCircularProgressIndicator) ...[
+                  Container(
+                    width: 1.0,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border(
+                        right: BorderSide(
+                            color: widget.isInvalid
+                                ? AppColors.red513
+                                : AppColors.black0E0,
+                            width: 1.0),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(
+                    width: 33,
+                    height: 40.0,
+                    child: Center(
+                        child: SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.0,
+                        color: AppColors.black0E0,
+                      ),
+                    )),
+                  )
+                ],
+                if (!widget.showCircularProgressIndicator) ...[
+                  Container(
+                    width: 1.0,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border(
+                        right: BorderSide(
+                            color: widget.isInvalid
+                                ? AppColors.red513
+                                : AppColors.black0E0,
+                            width: 1.0),
+                      ),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: widget.onPressed,
+                    // Trigger the same action as the text field
+                    child: const SizedBox(
+                      width: 33,
+                      height: 40.0,
+                      child: Center(
+                        child: Icon(
+                          Icons.arrow_drop_down_outlined,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Container(
+                    width: 1.0,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border(
+                        right: BorderSide(
+                            color: widget.isInvalid
+                                ? AppColors.red513
+                                : AppColors.black0E0,
+                            width: 1.0),
+                      ),
+                    ),
+                  )
+                ],
+              ],
+            ),
           ),
         ),
         if (widget.isRequired && widget.isInvalid) ...[
@@ -268,9 +256,7 @@ class _SearchSelectTextFieldState extends State<SearchSelectTextField> {
             color: AppColors.red513,
           )
         ] else ...{
-          if (widget.isAddedSpace) ...[
-            gapH16,
-          ],
+          gapH16,
         }
       ],
     );

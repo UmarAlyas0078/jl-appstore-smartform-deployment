@@ -1,7 +1,6 @@
 import 'dart:html' as html;
 
 import 'package:direct_sale/di/client_module.dart';
-import 'package:direct_sale/domain/entity/all_invoice_entity.dart';
 import 'package:direct_sale/domain/usecase/get_user_detail_use_case.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
@@ -17,7 +16,6 @@ class HomeController extends GetxController with ClientModule {
   var showSuccessMessage = false.obs;
   final AppStorage _appStorage = AppStorage.instance;
   var isRedirecting = false.obs;
-  var expandedItemList = <AllInvoiceEntity>[].obs;
 
   final GetUserDetailUseCase getUserDetailUseCase;
 

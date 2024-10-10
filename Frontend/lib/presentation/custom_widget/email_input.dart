@@ -2,7 +2,7 @@ import 'package:direct_sale/app/utils/sizes.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/config/app_colors.dart';
-import '../../widgets/app_text.dart';
+import '../widgets/app_text.dart';
 
 class EmailInputWithSuggestions extends StatefulWidget {
   const EmailInputWithSuggestions({super.key, required this.onAddEmails});

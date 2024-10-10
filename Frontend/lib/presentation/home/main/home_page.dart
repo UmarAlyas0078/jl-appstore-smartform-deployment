@@ -2,21 +2,16 @@ import 'package:direct_sale/app/config/app_colors.dart';
 import 'package:direct_sale/app/config/app_config.dart';
 import 'package:direct_sale/di/client_module.dart';
 import 'package:direct_sale/generated/locales.g.dart';
-import 'package:direct_sale/presentation/home/add_direct_sale/ui/add_direct_sale_page.dart';
-import 'package:direct_sale/presentation/home/all_sale/all_sale_controller.dart';
-import 'package:direct_sale/presentation/home/all_sale/all_sale_page.dart';
-import 'package:direct_sale/presentation/home/custom_widget/invoice_item_text.dart';
 import 'package:direct_sale/presentation/home/main/home_controller.dart';
-import 'package:direct_sale/presentation/invoice_detail/invoice_detail_page.dart';
-import 'package:direct_sale/presentation/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/config/app_icon.dart';
 import '../../../app/services/app_get_view_stateful.dart';
-import '../add_direct_sale/widget/overlay_manager.dart';
-import '../custom_widget/draw_text_view.dart';
+import '../../custom_widget/draw_text_view.dart';
+import '../../custom_widget/invoice_item_text.dart';
+import '../../widgets/app_text.dart';
 
 class HomePage extends GetStatefulWidget<HomeController> {
   const HomePage({super.key});
@@ -33,57 +28,19 @@ class _HomePageState extends State<HomePage> with ClientModule {
   String emailSupportTeam = 'support@joblogic.com';
 
   late List<Widget> _pages;
-  var selectedInvoiceId = "";
-  var selectedInvoiceNumber = "";
 
   @override
   void initState() {
     super.initState();
     _pages = [
-      AddDirectSalePage(onNavigate: _setInvoiceDetailPage),
-      AllSalePage(
-        onNavigate: _setInvoiceDetailPage,
-        onDirectSale: () {
-          _setSelectedPage(0);
-        },
-      ),
       const Placeholder(), // Placeholder for InvoiceDetailPage initially
     ];
-  }
-
-  void _setInvoiceDetailPage(String? invoiceNumber, String? invoiceId) {
-    if (invoiceNumber == null ||
-        invoiceNumber.isEmpty ||
-        invoiceId == null ||
-        invoiceId.isEmpty) {
-      return;
-    }
-
-    setState(() {
-      selectedInvoiceNumber = invoiceNumber;
-      selectedInvoiceId = invoiceId;
-      _selectedPage = 2;
-      _pages[2] = InvoiceDetailPage(
-        invoiceNumber: selectedInvoiceNumber,
-        invoiceId: selectedInvoiceId,
-        onDeleteInvoice: () async {
-          final controller = Get.find<AllSaleController>();
-          await controller.deleteInvoice(invoiceId);
-          _setSelectedPage(1);
-        },
-      );
-    });
   }
 
   void _setSelectedPage(int page) {
     setState(() {
       _selectedPage = page;
-      _resetSelectedInvoiceId();
     });
-  }
-
-  void _resetSelectedInvoiceId() {
-    selectedInvoiceNumber = "";
   }
 
   Future<void> _launchURL() async {
@@ -113,58 +70,6 @@ class _HomePageState extends State<HomePage> with ClientModule {
   Widget build(BuildContext context) {
     final bool isSmallScreen = MediaQuery.of(context).size.width < 600;
     return Scaffold(
-      drawer: isSmallScreen
-          ? Drawer(
-              child: ListView(
-                padding: EdgeInsets.zero,
-                children: <Widget>[
-                  ListTile(
-                    leading: AppIcon.icJoblogic.widget(),
-                    title: mobileMenuItem(
-                        LocaleKeys.txtDirectSales_txt_direct_sales),
-                    onTap: () {
-                      _setSelectedPage(0);
-                      Navigator.pop(context); // Close drawer after selection
-                    },
-                  ),
-                  ListTile(
-                    leading: AppIcon.icAdd.widget(),
-                    title: mobileMenuItem(
-                        LocaleKeys.txtAddDirectSale_txt_add_direct_sale),
-                    onTap: () {
-                      _setSelectedPage(0);
-                      Navigator.pop(context); // Close drawer after selection
-                    },
-                  ),
-                  ListTile(
-                    leading: AppIcon.icWallet.widget(),
-                    title: mobileMenuItem(LocaleKeys.txtAllSales_txt_all_sales),
-                    onTap: () {
-                      OverlayManager().overlayDropDownWidget.removeOverlay();
-                      _setSelectedPage(1);
-                      Navigator.pop(context); // Close drawer after selection
-                    },
-                  ),
-                  ListTile(
-                    leading: AppIcon.icHelp.widget(),
-                    title: mobileMenuItem(LocaleKeys.txtHelp_txt_help),
-                    onTap: () {
-                      _launchURL();
-                      Navigator.pop(context); // Close drawer after action
-                    },
-                  ),
-                  ListTile(
-                    leading: AppIcon.icSupport.widget(),
-                    title: mobileMenuItem(LocaleKeys.txtSupport_txt_support),
-                    onTap: () {
-                      _sendEmail();
-                      Navigator.pop(context); // Close drawer after action
-                    },
-                  ),
-                ],
-              ),
-            )
-          : null,
       body: Obx(() {
         if (controller.isRedirecting.value) {
           return const Center(
@@ -207,18 +112,13 @@ class _HomePageState extends State<HomePage> with ClientModule {
                           icon: AppIcon.icWallet,
                           fontWeightType: FontWeightType.regular,
                           selected: _selectedPage == 1,
-                          onTap: () {
-                            OverlayManager()
-                                .overlayDropDownWidget
-                                .removeOverlay();
-                            _setSelectedPage(1);
-                          },
+                          onTap: () {},
                         ),
                         Visibility(
-                          visible: selectedInvoiceNumber.isNotEmpty,
+                          visible: true,
                           child: InvoiceItemText(
-                            text: selectedInvoiceNumber,
-                            selected: selectedInvoiceNumber.isNotEmpty,
+                            text: "AAAA",
+                            selected: false,
                             onTap: () {},
                           ),
                         ),
@@ -255,15 +155,6 @@ class _HomePageState extends State<HomePage> with ClientModule {
                 ],
               );
       }),
-    );
-  }
-
-  Widget mobileMenuItem(String title) {
-    return AppText.primary(
-      title.tr,
-      fontWeight: FontWeightType.semiBold,
-      color: AppColors.black333,
-      fontSize: 13.0,
     );
   }
 }

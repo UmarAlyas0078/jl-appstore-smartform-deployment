@@ -127,8 +127,8 @@ class _PrimaryTextFieldState extends State<PrimaryTextField> {
                 ),
               ),
               hintStyle: const TextStyle(
-                color: AppColors.blackE8E,
-                fontSize: 13,
+                color: AppColors.todoTitle,
+                fontSize: 14,
               ),
             ),
           ),
