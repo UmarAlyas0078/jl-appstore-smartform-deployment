@@ -1,11 +1,9 @@
 import 'package:smart_form_deployment/app/config/app_colors.dart';
-import 'package:smart_form_deployment/app/config/app_config.dart';
 import 'package:smart_form_deployment/di/client_module.dart';
 import 'package:smart_form_deployment/generated/locales.g.dart';
 import 'package:smart_form_deployment/presentation/home/main/home_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/config/app_icon.dart';
 import '../../../app/services/app_get_view_stateful.dart';
@@ -41,29 +39,6 @@ class _HomePageState extends State<HomePage> with ClientModule {
     setState(() {
       _selectedPage = page;
     });
-  }
-
-  Future<void> _launchURL() async {
-    final Uri url = Uri.parse(AppConfig.shared.urlAppOverview);
-    if (await canLaunchUrl(url)) {
-      await launchUrl(url);
-    } else {
-      throw 'Could not launch $url';
-    }
-  }
-
-  Future<void> _sendEmail() async {
-    final Uri emailLaunchUri = Uri(
-      scheme: schemeMail,
-      path: emailSupportTeam, // Recipient email address
-      query: Uri.encodeFull(''), // Optional query subject and content of email
-    );
-
-    if (await canLaunchUrl(emailLaunchUri)) {
-      await launchUrl(emailLaunchUri);
-    } else {
-      throw 'Could not launch $emailLaunchUri'; // Handle errors
-    }
   }
 
   @override
@@ -137,7 +112,7 @@ class _HomePageState extends State<HomePage> with ClientModule {
                             icon: AppIcon.icHelp,
                             fontWeightType: FontWeightType.regular,
                             onTap: () {
-                              _launchURL();
+
                             }),
                       ],
                     ),

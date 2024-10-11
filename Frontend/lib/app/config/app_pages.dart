@@ -1,4 +1,5 @@
 import 'package:smart_form_deployment/app/config/app_routes.dart';
+import 'package:smart_form_deployment/presentation/add_rule/add_rule_page.dart';
 import 'package:smart_form_deployment/presentation/auth/auth_binding.dart';
 import 'package:smart_form_deployment/presentation/auth/auth_page.dart';
 import 'package:smart_form_deployment/presentation/home/main/home_binding.dart';
@@ -9,7 +10,7 @@ import 'package:get/get.dart';
 import '../../presentation/splash/splash_page.dart';
 
 class AppPages {
-  static const appInitialRoute = AppRoutes.splash;
+  static const appInitialRoute = AppRoutes.addRule;
 
   static final pages = [
     GetPage(
@@ -27,5 +28,6 @@ class AppPages {
       page: () => const HomePage(),
       binding: HomeBinding(),
     ),
+    GetPage(name: AppRoutes.addRule, page: () => const AddRulePage())
   ];
 }
