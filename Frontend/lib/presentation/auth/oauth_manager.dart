@@ -24,7 +24,7 @@ class OAuth2ClientManager with ClientModule {
       'https://staging-identityservice.joblogic.com/connect/authorize');
   final tokenEndpoint =
   Uri.parse('https://staging-identityservice.joblogic.com/connect/token');
-  final redirectUrl = Uri.parse('https://jlstgappdirectsaleweb.azurewebsites.net/auth/callback');
+  final redirectUrl = Uri.parse('http://localhost:3000/auth/callback');
   final clientId = 'app_direct_sale';
   final scopes = ['openid', 'profile', 'email', 'offline_access'];
 
