@@ -76,7 +76,7 @@ class _HomePageState extends State<HomePage> with ClientModule {
                   children: [
                     const SizedBox(height: 24),
                     DrawTextView(
-                      text: 'Smart Form Deployment',
+                      text: 'Smarts Form Deployment',
                       icon: AppIcon.icAppIcon,
                       iconWidth: 32,
                       iconHeight: 32,
@@ -149,67 +149,72 @@ class _HomePageState extends State<HomePage> with ClientModule {
           desktop: Row(
             children: [
               SizedBox(
-                width: 280, // Sidebar for desktop
-                child: Column(
-                  children: [
-                    const SizedBox(height: 24),
-                    DrawTextView(
-                      text: 'Smart Form Deployment',
-                      icon: AppIcon.icAppIcon,
-                      iconWidth: 32,
-                      iconHeight: 32,
-                      fontWeightType: FontWeightType.semiBold,
-                      onTap: () {
-                        _setSelectedPage(0);
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    DrawTextView(
-                      text: 'Add Rule',
-                      icon: AppIcon.icAdd,
-                      fontWeightType: FontWeightType.regular,
-                      selected: _selectedPage == 0,
-                      onTap: () {
-                        _setSelectedPage(0);
-                      },
-                    ),
-                    DrawTextView(
-                      text: 'Manage Rules',
-                      icon: AppIcon.icManage,
-                      fontWeightType: FontWeightType.regular,
-                      selected: _selectedPage == 1,
-                      onTap: () {
-                        _setSelectedPage(1);
-                      },
-                    ),
-                    Visibility(
-                      visible: true,
-                      child: InvoiceItemText(
-                        text: "Rule1",
-                        selected: false,
-                        onTap: () {},
+                width: 280,
+                height: double.infinity,
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(height: 24),
+                      DrawTextView(
+                        text: 'Smart Form Deployment',
+                        icon: AppIcon.icAppIcon,
+                        iconWidth: 32,
+                        iconHeight: 32,
+                        fontWeightType: FontWeightType.semiBold,
+                        onTap: () {
+                          _setSelectedPage(0);
+                        },
                       ),
-                    ),
-                    const SizedBox(height: 24),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: Container(
-                        height: 1.1,
-                        decoration: BoxDecoration(
-                          border: Border.all(color: AppColors.black0E0),
+                      const SizedBox(height: 12),
+                      DrawTextView(
+                        text: 'Add Rule',
+                        icon: AppIcon.icAdd,
+                        fontWeightType: FontWeightType.regular,
+                        selected: _selectedPage == 0,
+                        onTap: () {
+                          _setSelectedPage(0);
+                        },
+                      ),
+                      DrawTextView(
+                        text: 'Manage Rules',
+                        icon: AppIcon.icManage,
+                        fontWeightType: FontWeightType.regular,
+                        selected: _selectedPage == 1,
+                        onTap: () {
+                          _setSelectedPage(1);
+                        },
+                      ),
+                      Visibility(
+                        visible: true,
+                        child: InvoiceItemText(
+                          text: "Rule1",
+                          selected: false,
+                          onTap: () {},
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 24),
-                    DrawTextView(
-                      text: LocaleKeys.txtHelp_txt_help,
-                      icon: AppIcon.icHelp,
-                      fontWeightType: FontWeightType.regular,
-                      onTap: () {
-                        _launchURL();
-                      },
-                    ),
-                  ],
+                      const SizedBox(height: 24),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: Container(
+                          height: 1.1,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: AppColors.black0E0),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      DrawTextView(
+                        text: LocaleKeys.txtHelp_txt_help,
+                        icon: AppIcon.icHelp,
+                        fontWeightType: FontWeightType.regular,
+                        onTap: () {
+                          _launchURL();
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ),
               Container(
