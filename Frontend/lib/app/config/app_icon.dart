@@ -21,8 +21,7 @@ abstract class AppIcon {
   static AppIconBuilder get icJoblogic =>
       AppIconBuilder('${_assetPath}ic_logo_jl.svg');
 
-  static AppIconBuilder get icAdd =>
-      AppIconBuilder('${_assetPath}ic_add.svg');
+  static AppIconBuilder get icAdd => AppIconBuilder('${_assetPath}ic_add.svg');
 
   static AppIconBuilder get icWallet =>
       AppIconBuilder('${_assetPath}ic_wallet.svg');
@@ -33,8 +32,7 @@ abstract class AppIcon {
   static AppIconBuilder get icSupport =>
       AppIconBuilder('${_assetPath}ic_support.svg');
 
-  static AppIconBuilder get icDot =>
-      AppIconBuilder('${_assetPath}ic_dot.svg');
+  static AppIconBuilder get icDot => AppIconBuilder('${_assetPath}ic_dot.svg');
 
   static AppIconBuilder get icLogOut =>
       AppIconBuilder('${_assetPath}ic_logout.svg');
@@ -44,7 +42,6 @@ abstract class AppIcon {
 
   static AppIconBuilder get iconCalendar =>
       AppIconBuilder('${_assetPath}ic_calendar.svg');
-
 
   static AppIconBuilder get iconExpand =>
       AppIconBuilder('${_assetPath}ic_expand.svg');
@@ -61,8 +58,10 @@ abstract class AppIcon {
   static AppIconBuilder get iconDrag =>
       AppIconBuilder('${_assetPath}ic_drag.svg');
 
-  static AppIconBuilder get icPdf =>
-      AppIconBuilder('${_assetPath}ic_pdf.svg');
+  static AppIconBuilder get icPdf => AppIconBuilder('${_assetPath}ic_pdf.svg');
+
+  static AppIconBuilder get icManage =>
+      AppIconBuilder('${_assetPath}ic_manage.svg');
 }
 
 class AppIconBuilder {
