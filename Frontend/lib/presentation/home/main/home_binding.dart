@@ -5,12 +5,17 @@ import 'package:smart_form_deployment/di/datasource_module.dart';
 import 'package:smart_form_deployment/di/repository_module.dart';
 import 'package:smart_form_deployment/presentation/home/main/home_controller.dart';
 
+import '../../addRule/add_rule_controller.dart';
+
 class HomeBinding extends Bindings
     with ClientModule, DatasourceModule, RepositoryModule, ConfigModule {
   @override
   void dependencies() {
     Get.lazyPut(
       () => HomeController(),
+    );
+    Get.lazyPut(
+    () => AddRuleController(),
     );
   }
 }

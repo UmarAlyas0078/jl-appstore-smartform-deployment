@@ -5,4 +5,5 @@ class AppRoutes {
   static const callback = '/auth/callback';
   static const invoiceDetail = '/invoice-detail';
   static const allSale = '/all-sale';
+  static const addRule = '/add-rule';
 }
