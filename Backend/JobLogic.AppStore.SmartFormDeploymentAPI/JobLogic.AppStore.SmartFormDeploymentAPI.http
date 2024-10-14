@@ -1,0 +1,6 @@
+@JobLogic.AppStore.SmartFormDeploymentAPI_HostAddress = http://localhost:5081
+
+GET {{JobLogic.AppStore.SmartFormDeploymentAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
