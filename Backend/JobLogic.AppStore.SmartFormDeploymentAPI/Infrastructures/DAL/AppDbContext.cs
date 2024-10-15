@@ -1,7 +1,10 @@
 ﻿using Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL.Entities;
 using JobLogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL.Entities;
+using JobLogic.AppStore.SmartFormDeploymentAPI.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using System.Linq.Expressions;
+using System.Text.Json;
 
 namespace Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL
 {
@@ -36,6 +39,43 @@ namespace Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.Entity<Rule>()
+                .HasMany(rule => rule.Forms)
+                .WithOne(form => form.Rule)
+                .HasForeignKey(form => form.RuleId);
+
+            var valueComparer = new ValueComparer<List<Guid>>(
+                (c1, c2) => c1.SequenceEqual(c2),
+                c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
+                c => c.ToList());
+
+            var valueComparer2 = new ValueComparer<List<CompanyFormShowOnTypes>>(
+                (c1, c2) => c1.SequenceEqual(c2),
+                c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
+                c => c.ToList());
+
+            JsonSerializerOptions options = null!;
+            modelBuilder.Entity<Rule>()
+                .Property(rule => rule.JobTypeIds)
+                .HasConversion(
+                    v => JsonSerializer.Serialize(v, options),
+                    v => JsonSerializer.Deserialize<List<Guid>>(v, options) ?? new List<Guid>(),
+                    valueComparer);
+
+            modelBuilder.Entity<Rule>()
+                .Property(rule => rule.TradeIds)
+                .HasConversion(
+                    v => JsonSerializer.Serialize(v, options),
+                    v => JsonSerializer.Deserialize<List<Guid>>(v, options) ?? new List<Guid>(),
+                    valueComparer);
+
+            modelBuilder.Entity<Form>()
+                .Property(form => form.ShowOns)
+                .HasConversion(
+                    v => JsonSerializer.Serialize(v, options),
+                    v => JsonSerializer.Deserialize<List<CompanyFormShowOnTypes>>(v, options) ?? new List<CompanyFormShowOnTypes>(),
+                    valueComparer2);
+
             base.OnModelCreating(modelBuilder);
 
             foreach (var entityType in modelBuilder.Model.GetEntityTypes())
@@ -56,6 +96,9 @@ namespace Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL
                     .Property(nameof(BaseEntity.RowVersion))
                     .IsRowVersion();
             }
+
+            
+
         }
 
         private static LambdaExpression GetSoftDeleteFilterExpression(Type entityType)

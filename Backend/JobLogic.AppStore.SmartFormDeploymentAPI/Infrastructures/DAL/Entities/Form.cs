@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace JobLogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL.Entities
 {
-    [Table("SmartFormDeployment_Form")]
+    [Table("SmartFormDeployment_Form", Schema = "Apps")]
     public class Form : BaseEntity
     {
         [Key]
@@ -13,6 +13,8 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL.Entities
 
         public Guid UniqueId { get; set; }
 
+        [Required]
+        [ForeignKey(nameof(Rule))]
         public int RuleId { get; set; }
 
         [Required]
@@ -21,15 +23,11 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL.Entities
         public bool IsRequiredOnVisit { get; set; }
         public bool IsRequiredOnAsset { get; set; }
 
-        public bool IsAsset { get; set; }
-        public bool IsVisit { get; set; }
-
         public List<CompanyFormShowOnTypes> ShowOns { get; set; } = [];
 
         [Required]
         public Guid TenantId { get; set; }
 
-        [ForeignKey(nameof(RuleId))]
-        public virtual Rule Rule { get; set; } = null!;
+        public Rule Rule { get; set; } = null!;
     }
 }

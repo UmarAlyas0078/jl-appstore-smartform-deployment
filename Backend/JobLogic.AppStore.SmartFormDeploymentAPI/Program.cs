@@ -1,10 +1,9 @@
 using Hellang.Middleware.ProblemDetails;
 using Joblogic.AppStore.SmartFormDeploymentAPI.Configurations;
 using Joblogic.AppStore.SmartFormDeploymentAPI.Middlewares;
-using Joblogic.AppStore.SmartFormDeploymentAPI.Models;
 using JobLogic.AppStore.SmartFormDeploymentAPI.Models;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,7 +21,10 @@ builder.Services.AddMemoryCache();
 
 builder.Services.AddAppDbContext(appConfigFunc);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(options => {
+    options.JsonSerializerOptions.PropertyNamingPolicy = null;
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+});
 
 builder.Services.AddEndpointsApiExplorer();
 

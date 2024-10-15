@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace JobLogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL.Entities
 {
-    [Table("SmartFormDeployment_Rule")]
+    [Table("SmartFormDeployment_Rule", Schema = "Apps")]
     public class Rule : BaseEntity
     {
         [Key]
@@ -29,5 +29,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL.Entities
         public List<Guid> JobTypeIds { get; set; } = [];
 
         public List<Guid> TradeIds { get; set; } = [];
+
+        public ICollection<Form> Forms { get; set; } = [];
     }
 }
