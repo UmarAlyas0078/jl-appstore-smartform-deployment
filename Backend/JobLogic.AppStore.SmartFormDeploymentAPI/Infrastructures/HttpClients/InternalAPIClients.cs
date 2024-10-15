@@ -8309,18 +8309,18 @@ namespace Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.HttpClients
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<JobResponseModel> Tenancy_SmartForm_GetJobInfoAsync(int jobId, System.Guid tenantId)
+        public virtual System.Threading.Tasks.Task<JobResponseModel> Tenancy_SmartForm_GetJobInfoAsync(System.Guid jobUniqueId, System.Guid tenantId)
         {
-            return Tenancy_SmartForm_GetJobInfoAsync(jobId, tenantId, System.Threading.CancellationToken.None);
+            return Tenancy_SmartForm_GetJobInfoAsync(jobUniqueId, tenantId, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<JobResponseModel> Tenancy_SmartForm_GetJobInfoAsync(int jobId, System.Guid tenantId, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<JobResponseModel> Tenancy_SmartForm_GetJobInfoAsync(System.Guid jobUniqueId, System.Guid tenantId, System.Threading.CancellationToken cancellationToken)
         {
-            if (jobId == null)
-                throw new System.ArgumentNullException("jobId");
+            if (jobUniqueId == null)
+                throw new System.ArgumentNullException("jobUniqueId");
 
             if (tenantId == null)
                 throw new System.ArgumentNullException("tenantId");
@@ -8336,11 +8336,11 @@ namespace Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.HttpClients
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                     if (!string.IsNullOrEmpty(_baseUrl)) urlBuilder_.Append(_baseUrl);
-                    // Operation Path: "api/tenancy/{tenantId}/smartform/GetJob/{jobId}"
+                    // Operation Path: "api/tenancy/{tenantId}/smartform/GetJob/{jobUniqueId}"
                     urlBuilder_.Append("api/tenancy/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(tenantId, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/smartform/GetJob/");
-                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(jobId, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(jobUniqueId, System.Globalization.CultureInfo.InvariantCulture)));
 
                     PrepareRequest(client_, request_, urlBuilder_);
 

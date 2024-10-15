@@ -1,4 +1,6 @@
-﻿namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
+﻿using JobLogic.AppStore.SmartFormDeploymentAPI.Models;
+
+namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
 {
     public class WebhookPayload
     {
@@ -9,17 +11,19 @@
 
     public class JobUpdatedEvent
     {
-        public int JobId { get; set; }
+        public TypeOfJob TypeOfJob { get;set; }
+        public Guid JobUniqueId { get; set; }
     }
 
     public class JobCreatedEvent
     {
-        public int JobId { get; set; }
+        public TypeOfJob TypeOfJob { get; set; }
+        public Guid JobUniqueId { get; set; }
     }
 
     public class JobAssetAssignedEvent
     {
-        public int JobId { get; set; }
+        public Guid JobUniqueId { get; set; }
     }
 
     public class FormUndeployedEvent
