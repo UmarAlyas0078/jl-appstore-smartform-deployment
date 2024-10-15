@@ -1,6 +1,7 @@
 ﻿using Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL.Entities;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace JobLogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL.Entities
 {
@@ -10,8 +11,6 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL.Entities
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
-
-        public Guid UniqueId { get; set; }
 
         [Required]
         [MaxLength(1000)]
@@ -24,12 +23,13 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL.Entities
 
         public int? SiteId { get; set; }
 
-        public Guid? AssetClassId { get; set; }
+        public int? AssetClassId { get; set; }
 
-        public List<Guid> JobTypeIds { get; set; } = [];
+        public List<int> JobTypeIds { get; set; } = [];
 
-        public List<Guid> TradeIds { get; set; } = [];
+        public List<Guid> TradeGuids { get; set; } = [];
 
+        [JsonIgnore]
         public ICollection<Form> Forms { get; set; } = [];
     }
 }

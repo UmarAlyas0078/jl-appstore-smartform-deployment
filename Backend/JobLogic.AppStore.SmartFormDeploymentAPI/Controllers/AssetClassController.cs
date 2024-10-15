@@ -21,9 +21,9 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<SearchResponse<List<IdNameResponse>>>> GetAssetClassesAsync()
+        public async Task<ActionResult<SearchResponse<List<IdNameResponse>>>> GetAssetClassesAsync(string? searchFilter)
         {
-            var response = await _internalApiClient.Tenancy_SmartForm_GetAssetClassesAsync(null, [], 0, 0, _operationContext.Company.TenantId);
+            var response = await _internalApiClient.Tenancy_SmartForm_GetAssetClassesAsync(searchFilter, [], 0, 0, _operationContext.Company.TenantId);
 
             return response == null? new() : new SearchResponse<List<IdNameResponse>>()
             {

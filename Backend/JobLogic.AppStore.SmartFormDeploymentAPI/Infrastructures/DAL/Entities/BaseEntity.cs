@@ -2,6 +2,7 @@
 {
     public abstract class BaseEntity
     {
+        public Guid UniqueId { get; set; }
         public bool IsDeleted { get; set; }
         public DateTimeOffset UpdatedAt { get; set; }
         public DateTimeOffset CreatedAt { get; set; }

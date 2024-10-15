@@ -5,15 +5,21 @@
         public int Id { get; set; }
 
         public string Name { get; set; } = null!;
+
         public int? CustomerId { get; set; }
+
         public string CustomerName { get; set; } = null!;
+
         public string SiteName { get; set; } = null!;
+
         public int? SiteId { get; set; }
 
-        public Guid? AssetClassId { get; set; }
+        public int? AssetClassId { get; set; }
+
         public string AssetClassName { get; set; } = null!;
 
         public List<IdNameResponse> JobTypes { get; set; } = [];
+
         public List<IdNameResponse> Trades { get; set; } = [];
 
         public List<FormResponse> Forms { get; set; } = [];
@@ -42,7 +48,7 @@
 
     public class ShowOnResponse
     {
-        public CompanyFormShowOnTypes ShowOn { get; set; }
+        public int Id { get; set; }
         public string Name { get; set; } = null!;
     }
 }

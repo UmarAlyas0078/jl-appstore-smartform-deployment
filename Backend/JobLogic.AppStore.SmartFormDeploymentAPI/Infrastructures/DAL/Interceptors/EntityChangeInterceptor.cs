@@ -32,6 +32,7 @@ namespace Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL.Intercept
                         entry.Entity.CreatedAt <= minDate)
                     {
                         entry.Entity.CreatedAt = utcNow;
+                        entry.Entity.UniqueId = Guid.NewGuid();
                     }
                 }
             }

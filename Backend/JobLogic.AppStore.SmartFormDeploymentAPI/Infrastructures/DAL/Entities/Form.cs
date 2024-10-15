@@ -1,5 +1,6 @@
 ﻿using Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL.Entities;
 using JobLogic.AppStore.SmartFormDeploymentAPI.Models;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -10,8 +11,6 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL.Entities
     {
         [Key]
         public int Id { get; set; }
-
-        public Guid UniqueId { get; set; }
 
         [Required]
         [ForeignKey(nameof(Rule))]

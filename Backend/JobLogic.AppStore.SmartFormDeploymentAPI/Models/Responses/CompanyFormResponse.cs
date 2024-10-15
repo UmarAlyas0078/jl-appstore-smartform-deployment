@@ -10,10 +10,12 @@
 
         public string Type { get; set; } = null!;
 
-        public bool RequiredOnAsset { get; set; }
+        public string ReviewUrl { get; set; } = null!;
 
-        public bool RequiredOnVisit { get; set; }
+        public bool IsAsset { get; set; }
 
-        public List<int> ShowOn { get; set; } = [];
+        public bool IsVisit { get; set; }
+
+        public string Industry { get; set; } = null!;
     }
 }

@@ -12,10 +12,22 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Models
         public int? SiteId { get; set; }
 
         [Required]
-        public List<FormRequest> Forms { get; set; } = [];
-        public List<Guid> TradeIds { get; set; } = [];
-        public List<Guid> JobTypeIds { get; set; } = [];
-        public Guid? AssetClassId { get; set; }
+        public List<FormRuleRequest> Forms { get; set; } = [];
+        public List<Guid> TradeGuids { get; set; } = [];
+        public List<int> JobTypeIds { get; set; } = [];
+        public int? AssetClassId { get; set; }
+    }
+
+    public class FormRuleRequest
+    {
+        [Required]
+        public int FormId { get; set; }
+
+        public bool IsRequiredOnAsset { get; set; }
+        public bool IsRequiredOnVisit { get; set; }
+
+        [Required]
+        public List<CompanyFormShowOnTypes> ShowOns { get; set; } = [];
     }
 
     public class FormRequest

@@ -13,9 +13,9 @@ namespace Joblogic.AppStore.SmartFormDeploymentAPI.Configurations
             {
                 c.SwaggerDoc("v1", new OpenApiInfo
                 {
-                    Title = "Standalone App API",
+                    Title = "Smart Form Depployment API",
                     Version = "v1",
-                    Description = "API documentation for Standalone App."
+                    Description = "API documentation for Smart Form Depployment app."
                 });
 
                 c.AddSecurityDefinition(JwtBearerDefaults.AuthenticationScheme, new OpenApiSecurityScheme

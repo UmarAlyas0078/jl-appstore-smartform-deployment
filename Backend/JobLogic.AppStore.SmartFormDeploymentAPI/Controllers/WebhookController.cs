@@ -29,21 +29,33 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
         {
             switch (payload.WebhookEvent)
             {
-                case WebhookEvent.MarketAppIntegration_JobUpdatedEvent:
-                    var r = JsonSerializer.Deserialize<JobUpdatedEvent>(payload.WebhookPayloadString);
-                    await HandleJobUpdated(r.JobId);
-                    return;
                 case WebhookEvent.MarketAppIntegration_JobCreatedEvent:
-                    var r1 = JsonSerializer.Deserialize<JobCreatedEvent>(payload.WebhookPayloadString);
-                    await HandleJobCreated(r1.JobId);
+                    var jobCreatedEvent = JsonSerializer.Deserialize<JobCreatedEvent>(payload.WebhookPayloadString);
+                    if (jobCreatedEvent != null)
+                    {
+                        await HandleJobCreated(jobCreatedEvent.JobId);
+                    }
+                    return;
+                case WebhookEvent.MarketAppIntegration_JobUpdatedEvent:
+                    var jobUpdatedEvent = JsonSerializer.Deserialize<JobUpdatedEvent>(payload.WebhookPayloadString);
+                    if (jobUpdatedEvent != null)
+                    {
+                        await HandleJobUpdated(jobUpdatedEvent.JobId);
+                    }
                     return;
                 case WebhookEvent.MarketAppIntegration_JobAssetAsignedEvent:
-                    var r2 = JsonSerializer.Deserialize<JobAssetAssignedEvent>(payload.WebhookPayloadString);
-                    await HandleJobAssetAsigned(r2.JobId);
+                    var jobAssetAssignedEvent = JsonSerializer.Deserialize<JobAssetAssignedEvent>(payload.WebhookPayloadString);
+                    if (jobAssetAssignedEvent != null)
+                    {
+                        await HandleJobAssetAsigned(jobAssetAssignedEvent.JobId);
+                    }
                     return;
                 case WebhookEvent.MarketAppIntegration_FormUndeployedEvent:
-                    var r3 = JsonSerializer.Deserialize<FormUndeployedEvent>(payload.WebhookPayloadString);
-                    await HandleFormUndeployed(r3.FormId);
+                    var formUndeployedEvent = JsonSerializer.Deserialize<FormUndeployedEvent>(payload.WebhookPayloadString);
+                    if (formUndeployedEvent != null)
+                    {
+                        await HandleFormUndeployed(formUndeployedEvent.FormId);
+                    }
                     return;
                 default:
                     return;
@@ -54,14 +66,14 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
         {
             var tenantId = _operationContext.Company.TenantId;
             var res = await _context.Rules.Where(rule =>
-                rule.TenantId == tenantId &&
-                (rule.CustomerId == null || rule.CustomerId == jobInfo.CustomerId) &&
-                (rule.SiteId == null || rule.SiteId == jobInfo.SiteId) &&
-                (rule.TradeIds == null || rule.TradeIds.Contains(jobInfo.TradeId)) &&
-                (rule.JobTypeIds == null || rule.JobTypeIds.Contains(jobInfo.JobTypeId)) &&
-                (rule.AssetClassId == null || rule.AssetClassId == jobInfo.AssetClassId)
-                )
-                .Select(r => new Rule { Id = r.Id }).ToListAsync();
+                    rule.TenantId == tenantId &&
+                    (rule.CustomerId == null || rule.CustomerId == jobInfo.CustomerId) &&
+                    (rule.SiteId == null || rule.SiteId == jobInfo.SiteId) &&
+                    (rule.TradeGuids == null || jobInfo.TradeGuids.Any(tradeGuid => rule.TradeGuids.Contains(tradeGuid))) &&
+                    (rule.JobTypeIds == null || rule.JobTypeIds.Contains(jobInfo.JobTypeId)) &&
+                    (rule.AssetClassId == null || jobInfo.AssetClassIds.Contains(rule.AssetClassId.GetValueOrDefault()))
+                    )
+                .Select(rule => new Rule { Id = rule.Id }).ToListAsync();
 
             return res;
         }

@@ -21,9 +21,9 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<JobTypeModel>>> GetJobTypesAsync()
+        public async Task<ActionResult<List<JobTypeModel>>> GetJobTypesAsync(string? searchFilter)
         {
-            var response = await _internalApiClient.Tenancy_SmartForm_GetJobTypesAsync(null, null, 0, 0, _operationContext.Company.TenantId);
+            var response = await _internalApiClient.Tenancy_SmartForm_GetJobTypesAsync(searchFilter, null, 0, 0, _operationContext.Company.TenantId);
             if (response == null) return Ok(new SearchResponse<List<IdNameResponse>>());
 
             return Ok(new SearchResponse<List<IdNameResponse>>()

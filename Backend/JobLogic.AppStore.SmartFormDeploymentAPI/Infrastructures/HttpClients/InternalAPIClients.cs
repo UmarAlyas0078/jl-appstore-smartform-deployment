@@ -8608,15 +8608,15 @@ namespace Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.HttpClients
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<SearchAssetClassesModelResult> Tenancy_SmartForm_GetAssetClassesAsync(string searchFilter, System.Collections.Generic.IEnumerable<System.Guid> uniqueId, int? pageIndex, int? pageSize, System.Guid tenantId)
+        public virtual System.Threading.Tasks.Task<SearchAssetClassesModelResult> Tenancy_SmartForm_GetAssetClassesAsync(string searchFilter, System.Collections.Generic.IEnumerable<int> id, int? pageIndex, int? pageSize, System.Guid tenantId)
         {
-            return Tenancy_SmartForm_GetAssetClassesAsync(searchFilter, uniqueId, pageIndex, pageSize, tenantId, System.Threading.CancellationToken.None);
+            return Tenancy_SmartForm_GetAssetClassesAsync(searchFilter, id, pageIndex, pageSize, tenantId, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<SearchAssetClassesModelResult> Tenancy_SmartForm_GetAssetClassesAsync(string searchFilter, System.Collections.Generic.IEnumerable<System.Guid> uniqueId, int? pageIndex, int? pageSize, System.Guid tenantId, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<SearchAssetClassesModelResult> Tenancy_SmartForm_GetAssetClassesAsync(string searchFilter, System.Collections.Generic.IEnumerable<int> id, int? pageIndex, int? pageSize, System.Guid tenantId, System.Threading.CancellationToken cancellationToken)
         {
             if (tenantId == null)
                 throw new System.ArgumentNullException("tenantId");
@@ -8641,9 +8641,9 @@ namespace Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.HttpClients
                     {
                         urlBuilder_.Append(System.Uri.EscapeDataString("searchFilter")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(searchFilter, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
                     }
-                    if (uniqueId != null)
+                    if (id != null)
                     {
-                        foreach (var item_ in uniqueId) { urlBuilder_.Append(System.Uri.EscapeDataString("uniqueId")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
+                        foreach (var item_ in id) { urlBuilder_.Append(System.Uri.EscapeDataString("id")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
                     }
                     if (pageIndex != null)
                     {
@@ -8814,15 +8814,15 @@ namespace Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.HttpClients
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<SearchJobTypesModelResult> Tenancy_SmartForm_GetJobTypesAsync(string searchFilter, System.Collections.Generic.IEnumerable<System.Guid> uniqueId, int? pageIndex, int? pageSize, System.Guid tenantId)
+        public virtual System.Threading.Tasks.Task<SearchJobTypesModelResult> Tenancy_SmartForm_GetJobTypesAsync(string searchFilter, System.Collections.Generic.IEnumerable<int> id, int? pageIndex, int? pageSize, System.Guid tenantId)
         {
-            return Tenancy_SmartForm_GetJobTypesAsync(searchFilter, uniqueId, pageIndex, pageSize, tenantId, System.Threading.CancellationToken.None);
+            return Tenancy_SmartForm_GetJobTypesAsync(searchFilter, id, pageIndex, pageSize, tenantId, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<SearchJobTypesModelResult> Tenancy_SmartForm_GetJobTypesAsync(string searchFilter, System.Collections.Generic.IEnumerable<System.Guid> uniqueId, int? pageIndex, int? pageSize, System.Guid tenantId, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<SearchJobTypesModelResult> Tenancy_SmartForm_GetJobTypesAsync(string searchFilter, System.Collections.Generic.IEnumerable<int> id, int? pageIndex, int? pageSize, System.Guid tenantId, System.Threading.CancellationToken cancellationToken)
         {
             if (tenantId == null)
                 throw new System.ArgumentNullException("tenantId");
@@ -8847,9 +8847,9 @@ namespace Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.HttpClients
                     {
                         urlBuilder_.Append(System.Uri.EscapeDataString("searchFilter")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(searchFilter, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
                     }
-                    if (uniqueId != null)
+                    if (id != null)
                     {
-                        foreach (var item_ in uniqueId) { urlBuilder_.Append(System.Uri.EscapeDataString("uniqueId")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
+                        foreach (var item_ in id) { urlBuilder_.Append(System.Uri.EscapeDataString("id")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
                     }
                     if (pageIndex != null)
                     {
@@ -15152,14 +15152,14 @@ namespace Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.HttpClients
         [Newtonsoft.Json.JsonProperty("SiteId", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public int SiteId { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("TradeId", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public System.Guid TradeId { get; set; }
+        [Newtonsoft.Json.JsonProperty("TradeGuids", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public System.Collections.Generic.ICollection<System.Guid> TradeGuids { get; set; }
 
         [Newtonsoft.Json.JsonProperty("JobTypeId", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public System.Guid JobTypeId { get; set; }
+        public int JobTypeId { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("AssetClassId", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public System.Guid AssetClassId { get; set; }
+        [Newtonsoft.Json.JsonProperty("AssetClassIds", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public System.Collections.Generic.ICollection<int> AssetClassIds { get; set; }
 
     }
 

@@ -21,9 +21,9 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<IdNameResponse>>> GetSitesAsync()
+        public async Task<ActionResult<List<IdNameResponse>>> GetSitesAsync(string? searchFilter)
         {
-            var response = await _internalApiClient.Tenancy_SmartForm_GetSitesAsync(null, null, 0, 0, null, _operationContext.Company.TenantId);
+            var response = await _internalApiClient.Tenancy_SmartForm_GetSitesAsync(searchFilter, null, 0, 0, null, _operationContext.Company.TenantId);
             if (response == null) return Ok(new SearchResponse<List<IdNameResponse>>());
 
             return Ok(new SearchResponse<List<IdNameResponse>>()

@@ -25,54 +25,83 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<RuleResponse>>> GetRules()
+        public async Task<ActionResult<IEnumerable<RuleResponse>>> GetRules(string? searchFilter)
         {
             var tenantId = _operationContext.Company.TenantId;
-            var ruleResponse = await _context.Rules.Where(rule => rule.TenantId == tenantId).ToListAsync();
+            var ruleResponse = await _context.Rules.Where(rule => rule.TenantId == tenantId).ToListAsync() ?? [];
 
-            var assetClassIds = ruleResponse.Select(a => a.AssetClassId.GetValueOrDefault());
-            var customerIds = ruleResponse.Select(a => a.CustomerId.GetValueOrDefault());
-            var siteIds = ruleResponse.Select(a => a.SiteId.GetValueOrDefault()).ToList();
-            var tradeIds = ruleResponse.SelectMany(a => a.TradeIds).ToList();
+            var assetClassIds = ruleResponse.ConvertAll(a => a.AssetClassId.GetValueOrDefault());
+            var customerIds = ruleResponse.ConvertAll(a => a.CustomerId.GetValueOrDefault());
+            var siteIds = ruleResponse.ConvertAll(a => a.SiteId.GetValueOrDefault());
+            var tradeGuids = ruleResponse.SelectMany(a => a.TradeGuids).ToList();
             var jobTypeIds = ruleResponse.SelectMany(a => a.JobTypeIds).ToList();
 
             var assetClasses = await _internalApiClient.Tenancy_SmartForm_GetAssetClassesAsync(null, assetClassIds, null, null, tenantId);
-            var trades = await _internalApiClient.Tenancy_SmartForm_GetTradesAsync(null, tradeIds, null, null, tenantId);
+            var trades = await _internalApiClient.Tenancy_SmartForm_GetTradesAsync(null, tradeGuids, null, null, tenantId);
             var customers = await _internalApiClient.Tenancy_SmartForm_GetCustomersAsync(null, customerIds, null, null, tenantId);
             var sites = await _internalApiClient.Tenancy_SmartForm_GetSitesAsync(null, siteIds, null, null, null, tenantId);
             var jobTypes = await _internalApiClient.Tenancy_SmartForm_GetJobTypesAsync(null, jobTypeIds, null, null, tenantId);
 
-            return ruleResponse.ConvertAll(rule => new RuleResponse()
+            var form_Ids = ruleResponse.ConvertAll(rule => rule.Id);
+
+            var forms = await _context.Forms.Where(form => form_Ids.Contains(form.Id)).ToListAsync();
+
+            var companyForms = await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(null, 0, 0, _operationContext.Company.TenantId);
+
+            var rules = ruleResponse.Select(rule => new RuleResponse()
             {
                 Id = rule.Id,
                 Name = rule.Name,
                 CustomerId = rule.CustomerId,
                 AssetClassId = rule.AssetClassId,
-                AssetClassName = assetClasses?.Items?.FirstOrDefault(i => i?.UniqueId == rule.AssetClassId)?.Name ?? string.Empty,
+                AssetClassName = assetClasses?.Items?.FirstOrDefault(item => item?.Id == rule.AssetClassId)?.Name ?? string.Empty,
                 CustomerName = customers?.Items.FirstOrDefault(item => item?.Id == rule.CustomerId)?.Name ?? string.Empty,
-                //Forms =
+                Forms = forms.Where(form => form.RuleId == rule.Id).Select(form => new FormResponse()
+                {
+                    Id = form.Id,
+                    FormId = form.FormId,
+                    Name = companyForms?.FirstOrDefault(companyForm => companyForm.Id == form.FormId)?.Name ?? string.Empty,
+                    IsRequiredOnAsset = form.IsRequiredOnAsset,
+                    IsRequiredOnVisit = form.IsRequiredOnVisit,
+                    ShowOns = form.ShowOns.ConvertAll(showOn => new ShowOnResponse() { Name = showOn.ToString(), Id = (int)showOn  }),
+                }).ToList(),
                 SiteId = rule.SiteId,
                 SiteName = sites?.Items.FirstOrDefault(item => item?.Id == rule.SiteId)?.Name ?? string.Empty,
-                JobTypes = rule.JobTypeIds.Select(jobType =>
+                JobTypes = rule.JobTypeIds.ConvertAll(jobType =>
                 {
                     return new IdNameResponse()
                     {
-                        UniqueId = jobType,
-                        Name = jobTypes?.Items?.FirstOrDefault(item => item.UniqueId == jobType)?.Name ?? string.Empty,
+                        Id = jobType,
+                        Name = jobTypes?.Items?.FirstOrDefault(item => item.Id == jobType)?.Name ?? string.Empty,
                     };
-                }).ToList(),
-                Trades = rule.TradeIds.Select(trade =>
+                }),
+                Trades = rule.TradeGuids.ConvertAll(trade =>
                 {
                     return new IdNameResponse()
                     {
                         UniqueId = trade,
                         Name = trades?.Items?.FirstOrDefault(item => item.UniqueId == trade)?.Name ?? string.Empty,
                     };
-                }).ToList(),
+                }),
             });
+            if (string.IsNullOrEmpty(searchFilter))
+            {
+                return rules.ToList();
+            }
+            bool hasTerm(string name) => name.Contains(searchFilter, StringComparison.InvariantCultureIgnoreCase);
+
+            rules = rules.Where(rule =>
+                hasTerm(rule.Name) ||
+                rule.JobTypes.Any(jobType => hasTerm(jobType.Name)) ||
+                rule.Trades.Any(trade => hasTerm(trade.Name)) ||
+                hasTerm(rule.SiteName) ||
+                hasTerm(rule.CustomerName) ||
+                hasTerm(rule.AssetClassName) ||
+                rule.Forms.Any(form => hasTerm(form.Name))
+            );
+            return rules.ToList();
         }
 
-        // GET: api/SmartFormDeploymentRule/id
         [HttpGet("{id}")]
         public async Task<ActionResult<RuleResponse>> GetRule(int id)
         {
@@ -105,11 +134,12 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
                 Forms = companyForms,
                 Name = rule.Name,
                 SiteId = rule.SiteId,
+                
+                //TODO: get names
                 //TradeIds = rule.TradeIds
             };
         }
 
-        // POST: api/SmartFormDeploymentRule
         [HttpPost]
         public async Task<ActionResult> PostRule([FromBody]RuleRequest rule)
         {
@@ -118,7 +148,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
             {
                 SiteId = rule.SiteId,
                 Name = rule.Name,
-                TradeIds = rule.TradeIds,
+                TradeGuids = rule.TradeGuids,
                 CustomerId = rule.CustomerId,
                 AssetClassId = rule.AssetClassId,
                 JobTypeIds = rule.JobTypeIds,
@@ -146,7 +176,6 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
             return CreatedAtAction(nameof(GetRule), new { id = newRule.Id }, newRule);
         }
 
-        // PUT: api/SmartFormDeploymentRule/5
         [HttpPut("{id}")]
         public async Task<IActionResult> PutRule(int id, [FromBody]RuleRequest rule)
         {
@@ -163,12 +192,11 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
             }
 
             ruleEntity.Name = rule.Name;
-            ruleEntity.TradeIds = rule.TradeIds;
+            ruleEntity.TradeGuids = rule.TradeGuids;
             ruleEntity.SiteId = rule.SiteId;
             ruleEntity.CustomerId = rule.CustomerId;
             ruleEntity.JobTypeIds = rule.JobTypeIds;
             ruleEntity.AssetClassId = rule.AssetClassId;
-            //FormIds ??
 
             _context.Entry(rule).State = EntityState.Modified;
 
@@ -191,7 +219,6 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
             return NoContent();
         }
 
-        // DELETE: api/SmartFormDeploymentRule/5
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteRule(int id)
         {
