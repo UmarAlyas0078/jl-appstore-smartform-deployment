@@ -7,6 +7,7 @@ using Joblogic.AppStore.SmartFormDeploymentAPI.Shared.Constants;
 using Joblogic.AppStore.SmartFormDeploymentAPI.Shared.Extensions;
 using Joblogic.AppStore.SmartFormDeploymentAPI.Shared.Helpers;
 using Joblogic.AppStore.SmartFormDeploymentAPI.Shared.Utilities;
+using Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.HttpClients;
 
 namespace Joblogic.AppStore.SmartFormDeploymentAPI.Middlewares
 {
@@ -25,19 +26,21 @@ namespace Joblogic.AppStore.SmartFormDeploymentAPI.Middlewares
 
         public async Task InvokeAsync(HttpContext context)
         {
-            var userId = context.User?.FindFirstValue(ClaimTypes.NameIdentifier);
+            //var userId = context.User?.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            if (string.IsNullOrWhiteSpace(userId))
-            {
-                ReturnUnauthorizedAccess(context);
-                return;
-            }
+            //if (string.IsNullOrWhiteSpace(userId))
+            //{
+            //    ReturnUnauthorizedAccess(context);
+            //    return;
+            //}
 
-            if (context.HasAttribute<IgnoreTenantVerificationAttribute>())
-            {
-                await _next(context);
-                return;
-            }
+            //if (context.HasAttribute<IgnoreTenantVerificationAttribute>())
+            //{
+            //    await _next(context);
+            //    return;
+            //}
+
+            var userId = context.Request.Headers["UserId"].FirstOrDefault();
 
             var tenantId = context.Request.Headers[AuthConstants.TenantIDHeaderKey].FirstOrDefault();
 
@@ -51,22 +54,26 @@ namespace Joblogic.AppStore.SmartFormDeploymentAPI.Middlewares
 
             string cacheKey = _memoryCache.GetUserInfoCacheKey(tenantId, userId);
 
-            if (!_memoryCache.TryGetCacheItem(cacheKey, out IOperationContext userContext))
-            {
-                var companyService = context.RequestServices.GetRequiredService<ICompanyService>();
+            //if (!_memoryCache.TryGetCacheItem(cacheKey, out IOperationContext userContext))
+            //{
+                //var companyService = context.RequestServices.GetRequiredService<ICompanyService>();
 
-                var userInfo = await companyService.GetUserInfoAsync(userId, tenantGuid);
+                //var userInfo = await companyService.GetUserInfoAsync(userId, tenantGuid);
 
-                var companyInfo = await companyService.GetCompanyInfoAsync(userId, tenantGuid);
+                //var companyInfo = await companyService.GetCompanyInfoAsync(userId, tenantGuid);
+
+                var userInfo = new UserInfo() { UserId = int.Parse(userId) };
+
+                var companyInfo = new CompanyInfo() { TenantId = tenantGuid };
 
                 operationContext.SetContext(userInfo, companyInfo);
 
-                CacheUserContext(cacheKey, operationContext);
-            }
-            else
-            {
-                operationContext.SetContext(userContext.User, userContext.Company);
-            }
+                //CacheUserContext(cacheKey, operationContext);
+            //}
+            //else
+            //{
+            //    operationContext.SetContext(userContext.User, userContext.Company);
+            //}
 
             await _next(context);
         }

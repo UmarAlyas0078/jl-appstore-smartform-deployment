@@ -51,10 +51,10 @@ namespace Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.HttpClients.D
 
         private async Task AddAppTokenHeaderAsync(HttpRequestMessage request)
         {
-            var tokenResponse = await _identityServerClient.GetTokenAsync(_clientCredentials);
+            //var tokenResponse = await _identityServerClient.GetTokenAsync(_clientCredentials);
 
-            request.Headers.Remove(AuthConstants.AppTokenHeaderKey);
-            request.Headers.Add(AuthConstants.AppTokenHeaderKey, tokenResponse.AccessToken);
+            //request.Headers.Remove(AuthConstants.AppTokenHeaderKey);
+            //request.Headers.Add(AuthConstants.AppTokenHeaderKey, tokenResponse.AccessToken);
         }
 
         private static string GetTokenString(StringValues token)
