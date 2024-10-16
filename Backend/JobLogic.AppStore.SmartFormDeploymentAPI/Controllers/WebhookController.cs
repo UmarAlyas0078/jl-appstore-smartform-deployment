@@ -6,7 +6,6 @@ using Joblogic.AppStore.SmartFormDeploymentAPI.Shared.Extensions;
 using JobLogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL.Entities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Runtime;
 using System.Text.Json;
 
 namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
@@ -47,7 +46,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
                     }
                     return;
                 case WebhookEvent.MarketAppIntegration_JobAssetAsignedEvent:
-                    var jobAssetAssignedEvent = JsonSerializer.Deserialize<JobAssetAssignedEvent>(payloadString);
+                    var jobAssetAssignedEvent = JsonSerializer.Deserialize<JobAssetChangedEvent>(payloadString);
                     if (jobAssetAssignedEvent != null)
                     {
                         await HandleJobAssetAsigned(jobAssetAssignedEvent.JobUniqueId);
@@ -57,7 +56,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
                     var formUndeployedEvent = JsonSerializer.Deserialize<FormUndeployedEvent>(payloadString);
                     if (formUndeployedEvent != null)
                     {
-                        await HandleFormUndeployed(formUndeployedEvent.FormId);
+                        await HandleFormUndeployed(formUndeployedEvent.FormUniqueIds);
                     }
                     return;
                 default:
@@ -117,9 +116,9 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
             await AssignFormsToJob(jobInfo.JobId, jobInfo.FormIds);
         }
 
-        private async Task HandleFormUndeployed(int formId)
+        private async Task HandleFormUndeployed(List<Guid> formUniqueIds)
         {
-            await RemoveFormsFromRuleAsync(formId);
+            await RemoveFormsFromRuleAsync(formUniqueIds);
         }
 
         private async Task AssignFormsToJob(int jobId, List<int> formIds)
@@ -135,10 +134,19 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
             });
         }
 
-        private async Task RemoveFormsFromRuleAsync(int formID)
+        private async Task RemoveFormsFromRuleAsync(List<Guid> formUniqueIds)
         {
+            if (formUniqueIds.IsNullOrEmpty())
+                return;
+            var response = await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(null, 0, 0, _operationContext.Company.TenantId);
+            if (response == null)
+                return;
+
+            var formIds = response.Where(form => formUniqueIds.Contains(form.UniqueId)).Select(form => form.Id);
+
             var tenantId = _operationContext.Company.TenantId;
-            var forms = await _context.Forms.Where(form => form.TenantId == tenantId && form.FormId == formID).ToListAsync();
+            var forms = await _context.Forms.Where(form => form.TenantId == tenantId).ToListAsync();
+            forms = forms.Where(form => formIds.Contains(form.FormId)).ToList();
             var rules = forms?.Select(form => new { RuleID = form.RuleId }).ToList() ?? [];
 
             if (forms?.Count > 0)
@@ -147,9 +155,10 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
 
                 foreach (var ruleId in rules)
                 {
-                    var formsInRule = await _context.Forms.Where(form => form.TenantId == tenantId && form.RuleId == ruleId.RuleID && form.FormId != formID).AnyAsync();
+                    var formsInRule = await _context.Forms.Where(form => form.TenantId == tenantId && form.RuleId == ruleId.RuleID).ToListAsync();
+                    var noOtherFormsInRule = formsInRule.IsNullOrEmpty() || formsInRule.All(form => formIds.Contains(form.FormId));
 
-                    if (!formsInRule)
+                    if (noOtherFormsInRule)
                     {
                         var rule = _context.Rules.FirstOrDefault(rule => rule.TenantId == tenantId && rule.Id == ruleId.RuleID);
                         if (rule != null)

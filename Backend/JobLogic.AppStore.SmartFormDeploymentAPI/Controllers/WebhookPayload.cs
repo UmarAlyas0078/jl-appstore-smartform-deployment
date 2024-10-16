@@ -63,6 +63,6 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
 
     public class FormUndeployedEvent
     {
-        public int FormId { get; set; }
+        public List<Guid> FormUniqueIds { get; set; } = [];
     }
 }
