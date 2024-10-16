@@ -16,7 +16,11 @@ class AddRulePage extends StatelessWidget {
               await showDialog(
                 context: context,
                 builder: (BuildContext context) {
-                  return const AddFormPopUp();
+                  return AddFormPopUp(
+                    onAddForm: (formList) {
+                      print('selected form list: ${formList.length}');
+                    },x
+                  );
                 },
               );
             },

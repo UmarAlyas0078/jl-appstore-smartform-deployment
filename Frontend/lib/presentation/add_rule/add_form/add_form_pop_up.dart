@@ -10,13 +10,17 @@ import '../../widgets/indicator/pagination_indicator_widget.dart';
 import 'filter_section_widget.dart';
 import 'form_table_widget.dart';
 
+typedef OnAddForm = Function(List<FormModel>);
 typedef OnSelectedChanged = Function(bool, int);
 typedef ToggleSelectAll = Function(bool?);
 
 class AddFormPopUp extends StatefulWidget {
   const AddFormPopUp({
     super.key,
+    required this.onAddForm,
   });
+
+  final OnAddForm onAddForm;
 
   @override
   State<AddFormPopUp> createState() => _AddFormPopUpState();
@@ -27,8 +31,12 @@ class _AddFormPopUpState extends State<AddFormPopUp> {
 
   List<FormModel> get _formList => _controller.formList.toList();
 
+  List<FormModel> get _selectedFormList =>
+      _controller.formList.where((f) => f.isCheck).toList();
+
   bool get _isSelectAll => _controller.isSelectAll.value;
-  final bool _isValidated = false;
+
+  bool get _isValidated => _selectedFormList.isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +88,7 @@ class _AddFormPopUpState extends State<AddFormPopUp> {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     alignment: Alignment.centerLeft,
                     child: AppText.primary(
-                      '${_formList.where((f) => f.isCheck).length}/20 selected',
+                      '${_selectedFormList.length}/20 selected',
                       fontSize: 13,
                       color: AppColors.black54,
                     ),
@@ -133,7 +141,10 @@ class _AddFormPopUpState extends State<AddFormPopUp> {
                         const SizedBox(width: 12),
                         PrimaryButton(
                           title: 'Add',
-                          onPressed: () {},
+                          onPressed: () {
+                            widget.onAddForm(_selectedFormList);
+                            Get.back();
+                          },
                           color: _isValidated
                               ? AppColors.green9A5
                               : AppColors.greyFEF,
