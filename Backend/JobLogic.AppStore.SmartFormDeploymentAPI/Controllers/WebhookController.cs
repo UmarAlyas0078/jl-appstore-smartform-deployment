@@ -29,31 +29,32 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
         [HttpPost]
         public async Task Post([FromBody] WebhookPayload payload)
         {
+            var payloadString = payload.WebhookPayloadString;
             switch (payload.WebhookEvent)
             {
                 case WebhookEvent.MarketAppIntegration_JobCreatedEvent:
-                    var jobCreatedEvent = JsonSerializer.Deserialize<JobCreatedEvent>(payload.WebhookPayloadString);
+                    var jobCreatedEvent = JsonSerializer.Deserialize<JobCreatedEvent>(payloadString);
                     if (jobCreatedEvent != null)
                     {
                         await HandleJobCreated(jobCreatedEvent.JobUniqueId);
                     }
                     return;
                 case WebhookEvent.MarketAppIntegration_JobUpdatedEvent:
-                    var jobUpdatedEvent = JsonSerializer.Deserialize<JobUpdatedEvent>(payload.WebhookPayloadString);
+                    var jobUpdatedEvent = JsonSerializer.Deserialize<JobUpdatedEvent>(payloadString);
                     if (jobUpdatedEvent != null)
                     {
-                        await HandleJobUpdated(jobUpdatedEvent.JobUniqueId);
+                        await HandleJobUpdated(jobUpdatedEvent.UniqueId);
                     }
                     return;
                 case WebhookEvent.MarketAppIntegration_JobAssetAsignedEvent:
-                    var jobAssetAssignedEvent = JsonSerializer.Deserialize<JobAssetAssignedEvent>(payload.WebhookPayloadString);
+                    var jobAssetAssignedEvent = JsonSerializer.Deserialize<JobAssetAssignedEvent>(payloadString);
                     if (jobAssetAssignedEvent != null)
                     {
                         await HandleJobAssetAsigned(jobAssetAssignedEvent.JobUniqueId);
                     }
                     return;
                 case WebhookEvent.MarketAppIntegration_FormUndeployedEvent:
-                    var formUndeployedEvent = JsonSerializer.Deserialize<FormUndeployedEvent>(payload.WebhookPayloadString);
+                    var formUndeployedEvent = JsonSerializer.Deserialize<FormUndeployedEvent>(payloadString);
                     if (formUndeployedEvent != null)
                     {
                         await HandleFormUndeployed(formUndeployedEvent.FormId);
