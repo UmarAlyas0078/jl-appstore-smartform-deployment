@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
+import 'add_form/add_form_controller.dart';
 import 'add_form/add_form_pop_up.dart';
 
 class AddRulePage extends StatelessWidget {

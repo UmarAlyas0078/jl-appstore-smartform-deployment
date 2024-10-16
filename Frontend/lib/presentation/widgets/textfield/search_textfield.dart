@@ -10,6 +10,7 @@ class SearchTextField extends StatelessWidget {
     this.initialValue,
     this.hintText,
     this.height = 40,
+    this.fontSize = 14,
     this.backgroundColor = AppColors.greyFEF,
     this.labelColor = Colors.black,
     this.autoFocus = false,
@@ -29,6 +30,7 @@ class SearchTextField extends StatelessWidget {
   final Color backgroundColor;
   final Color labelColor;
   final bool autoFocus;
+  final double fontSize;
   final TextInputType? textInputType;
   final OnChangedSearchTextField? onChanged;
   final OnChangedSearchTextField? onFieldSubmitted;
@@ -51,7 +53,7 @@ class SearchTextField extends StatelessWidget {
         textInputAction: TextInputAction.search,
         textCapitalization: TextCapitalization.sentences,
         textAlign: textAlign,
-        style: const TextStyle(color: Colors.black, fontSize: 14),
+        style: TextStyle(color: Colors.black, fontSize: fontSize),
         decoration: InputDecoration(
           isDense: true,
           alignLabelWithHint: true,
@@ -75,7 +77,7 @@ class SearchTextField extends StatelessWidget {
           hintStyle: AppText.primary(
             '',
             color: AppColors.grey60,
-            fontSize: 14,
+            fontSize: fontSize,
           ).textStyle,
         ),
       ),
