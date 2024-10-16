@@ -47,7 +47,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
                     }
                     return;
                 case WebhookEvent.MarketAppIntegration_JobAssetAsignedEvent:
-                    var jobAssetAssignedEvent = JsonSerializer.Deserialize<JobAssetAssignedEvent>(payloadString);
+                    var jobAssetAssignedEvent = JsonSerializer.Deserialize<JobAssetChangedEvent>(payloadString);
                     if (jobAssetAssignedEvent != null)
                     {
                         await HandleJobAssetAsigned(jobAssetAssignedEvent.JobUniqueId);
