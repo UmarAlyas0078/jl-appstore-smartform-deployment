@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 ThemeData primaryTheme = ThemeData(
-    primarySwatch: MaterialColor(0xff072E55, color), useMaterial3: false);
+    primarySwatch: MaterialColor(0xFFFFFFFF, color), useMaterial3: false);
 
 RouteObserver<ModalRoute<void>> navigationObserver =
     RouteObserver<ModalRoute<void>>();

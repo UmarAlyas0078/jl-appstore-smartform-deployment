@@ -41,6 +41,7 @@ class AppText extends StatelessWidget {
   final int? maxLines;
   final bool scalable;
   final String? configKey;
+  final bool? isMandatory;
 
   const AppText._(
     this.text, {
@@ -51,6 +52,7 @@ class AppText extends StatelessWidget {
     this.maxLines,
     this.configKey,
     this.scalable = false,
+    this.isMandatory = false,
   }) : super(key: key);
 
   factory AppText.primary(
@@ -147,17 +149,17 @@ class AppText extends StatelessWidget {
   }
 
   factory AppText.body_2(
-      String text, {
-        Color? color = AppColors.black,
-        FontWeightType? fontWeight = FontWeightType.regular,
-        bool scalable = false,
-        String? configKey,
-        TextAlign? textAlign,
-        int? maxLines,
-        double? fontSize = 13.0,
-        FontFamilyType? fontFamily = FontFamilyType.openSan,
-        TextDecoration decoration = TextDecoration.none,
-      }) {
+    String text, {
+    Color? color = AppColors.black,
+    FontWeightType? fontWeight = FontWeightType.regular,
+    bool scalable = false,
+    String? configKey,
+    TextAlign? textAlign,
+    int? maxLines,
+    double? fontSize = 13.0,
+    FontFamilyType? fontFamily = FontFamilyType.openSan,
+    TextDecoration decoration = TextDecoration.none,
+  }) {
     return AppText._(
       text,
       textStyle: TextStyle(
@@ -338,17 +340,18 @@ class AppText extends StatelessWidget {
   }
 
   factory AppText.mandatory(
-      String text, {
-        Color? color = AppColors.black,
-        FontWeightType? fontWeight = FontWeightType.regular,
-        bool scalable = false,
-        String? configKey,
-        TextAlign? textAlign,
-        int? maxLines,
-        double? fontSize = 16.0,
-        FontFamilyType? fontFamily = FontFamilyType.openSan,
-        TextDecoration decoration = TextDecoration.none,
-      }) {
+    String text, {
+    Color? color = AppColors.black,
+    FontWeightType? fontWeight = FontWeightType.regular,
+    bool scalable = false,
+    String? configKey,
+    TextAlign? textAlign,
+    int? maxLines,
+    double? fontSize = 16.0,
+    FontFamilyType? fontFamily = FontFamilyType.openSan,
+    TextDecoration decoration = TextDecoration.none,
+    bool isMandatory = false,
+  }) {
     return AppText._(
       text,
       textStyle: TextStyle(
@@ -363,18 +366,42 @@ class AppText extends StatelessWidget {
       textAlign: textAlign,
       maxLines: maxLines,
       overflow: maxLines != null ? TextOverflow.ellipsis : null,
+      isMandatory: isMandatory,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: textStyle,
-      textAlign: textAlign,
-      overflow: overflow,
-      maxLines: maxLines,
-      textScaler: scalable ? TextScaler.noScaling : TextScaler.linear(1),
-    );
+    bool isHasMandatory = isMandatory ?? false;
+    if (isHasMandatory) {
+      return RichText(
+        text: TextSpan(
+          children: [
+            TextSpan(
+              text: text,
+              style: textStyle,
+            ),
+            TextSpan(
+              text: ' *', // The asterisk
+              style: textStyle?.copyWith(
+                  color: Colors.red), // Make the asterisk red
+            ),
+          ],
+        ),
+        textAlign: textAlign ?? TextAlign.start,
+        overflow: overflow ?? TextOverflow.ellipsis,
+        maxLines: maxLines,
+        textScaleFactor: scalable ? 1.0 : 1.0,
+      );
+    } else {
+      return Text(
+        text,
+        style: textStyle,
+        textAlign: textAlign,
+        overflow: overflow,
+        maxLines: maxLines,
+        textScaler: scalable ? TextScaler.noScaling : TextScaler.linear(1),
+      );
+    }
   }
 }
