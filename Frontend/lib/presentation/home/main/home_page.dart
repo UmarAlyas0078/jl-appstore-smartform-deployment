@@ -4,6 +4,7 @@ import 'package:smart_form_deployment/app/config/app_colors.dart';
 import 'package:smart_form_deployment/app/config/app_config.dart';
 import 'package:smart_form_deployment/di/client_module.dart';
 import 'package:smart_form_deployment/generated/locales.g.dart';
+import 'package:smart_form_deployment/presentation/addRule/add_rule_page.dart';
 import 'package:smart_form_deployment/presentation/home/main/home_controller.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -25,8 +26,6 @@ class _HomePageState extends State<HomePage> with ClientModule {
   HomeController get controller => widget.controller;
 
   int _selectedPage = 0;
-  String schemeMail = 'mailto';
-  String emailSupportTeam = 'support@joblogic.com';
 
   late List<Widget> _pages;
 
@@ -34,6 +33,7 @@ class _HomePageState extends State<HomePage> with ClientModule {
   void initState() {
     super.initState();
     _pages = [
+      const AddRulePage(),
       const Placeholder(), // Placeholder for InvoiceDetailPage initially
     ];
   }
@@ -56,6 +56,7 @@ class _HomePageState extends State<HomePage> with ClientModule {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.white,
       body: Obx(() {
         if (controller.isRedirecting.value) {
           return const Center(

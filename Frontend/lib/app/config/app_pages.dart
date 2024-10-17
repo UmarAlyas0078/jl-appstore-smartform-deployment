@@ -1,10 +1,12 @@
+import 'package:get/get.dart';
 import 'package:smart_form_deployment/app/config/app_routes.dart';
+import 'package:smart_form_deployment/presentation/addRule/add_rule_binding.dart';
+import 'package:smart_form_deployment/presentation/addRule/add_rule_page.dart';
 import 'package:smart_form_deployment/presentation/auth/auth_binding.dart';
 import 'package:smart_form_deployment/presentation/auth/auth_page.dart';
 import 'package:smart_form_deployment/presentation/home/main/home_binding.dart';
 import 'package:smart_form_deployment/presentation/home/main/home_page.dart';
 import 'package:smart_form_deployment/presentation/splash/splash_binding.dart';
-import 'package:get/get.dart';
 
 import '../../presentation/splash/splash_page.dart';
 
@@ -26,6 +28,11 @@ class AppPages {
       name: AppRoutes.home,
       page: () => const HomePage(),
       binding: HomeBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.addRule,
+      page: () => const AddRulePage(),
+      binding: AddRuleBinding(),
     ),
   ];
 }
