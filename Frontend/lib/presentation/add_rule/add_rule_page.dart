@@ -411,7 +411,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
               builder: (BuildContext context) {
                 return AddFormPopUp(
                   onAddForm: (formList) {
-                    print('selected form list: ${formList.length}');
+                    addRuleController.onAddForm(formList);
                   },
                 );
               },
@@ -424,121 +424,163 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
 
   final ScrollController _scrollHorizontal = ScrollController();
   final ScrollController _scrollVertical = ScrollController();
-  final formList = List.generate(
-    10,
-    (i) => FormModel(
-        id: "$i",
-        industry: "Air Conditioning & Refrigerator",
-        formName: "CD/10 Oil firing installation & commissioning reposition",
-        formRefNo: "CD10",
-        type: "Asset/Visit",
-        isCheck: false),
-  );
 
   /// form table
   Widget _buildFormTable() {
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.all(
-          color: AppColors.grey90,
-          width: 1.0,
-        ),
-        borderRadius: BorderRadius.circular(3.0),
-      ),
-      child: Scrollbar(
-        controller: _scrollVertical,
-        thumbVisibility: true,
-        scrollbarOrientation: ScrollbarOrientation.right,
-        child: SingleChildScrollView(
-          controller: _scrollVertical,
-          scrollDirection: Axis.vertical,
+    return Obx(() => Container(
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: AppColors.grey90,
+              width: 1.0,
+            ),
+            borderRadius: BorderRadius.circular(3.0),
+          ),
           child: Scrollbar(
-            controller: _scrollHorizontal,
+            controller: _scrollVertical,
             thumbVisibility: true,
-            scrollbarOrientation: ScrollbarOrientation.bottom,
+            scrollbarOrientation: ScrollbarOrientation.right,
             child: SingleChildScrollView(
-              controller: _scrollHorizontal,
-              scrollDirection: Axis.horizontal,
-              child: DataTable(
-                headingRowHeight: 40.0,
-                headingRowColor:
-                    WidgetStateColor.resolveWith((states) => AppColors.greyFEF),
-                horizontalMargin: 12,
-                dataRowMinHeight: 48.0,
-                dataRowMaxHeight: 48.0,
-                columnSpacing: 8,
-                columns: [
-                  dataColumn(
-                    value: 'Form Name',
-                    width: 410, // 82
-                    fontWeight: FontWeightType.semiBold,
-                  ),
-                  dataColumn(
-                    value: 'Type',
-                    width: 176,
-                    fontWeight: FontWeightType.semiBold,
-                  ),
-                  dataColumn(
-                    value: 'Required on Asset',
-                    width: 218,
-                    fontWeight: FontWeightType.semiBold,
-                  ),
-                  dataColumn(
-                    value: 'Required on Visit',
-                    width: 212,
-                    fontWeight: FontWeightType.semiBold,
-                  ),
-                  dataColumn(
-                    value: 'Show On',
-                    width: 464,
-                    fontWeight: FontWeightType.semiBold,
-                  ),
-                ],
-                rows: formList
-                    .map((e) => DataRow(
-                          cells: [
-                            dataCell(
-                              value: e.formName,
-                              width: 328,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            dataCell(
-                              value: e.type,
-                              width: 96,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            DataCell(
-                              SizedBox(
-                                width: 40,
-                                child: cellCheckBox(
-                                    value: false, onChanged: (v) {}),
-                              ),
-                            ),
-                            DataCell(
-                              SizedBox(
-                                width: 40,
-                                child: cellCheckBox(
-                                    value: false, onChanged: (v) {}),
-                              ),
-                            ),
-                            DataCell(Row(
-                              children: [
-                                Expanded(child: AppText.primary('aaaaa')),
-                                IconButton(
-                                  onPressed: () {},
-                                  icon: const Icon(Icons.delete, size: 18,),
+              controller: _scrollVertical,
+              scrollDirection: Axis.vertical,
+              child: Scrollbar(
+                controller: _scrollHorizontal,
+                thumbVisibility: true,
+                scrollbarOrientation: ScrollbarOrientation.bottom,
+                child: SingleChildScrollView(
+                  controller: _scrollHorizontal,
+                  scrollDirection: Axis.horizontal,
+                  child: DataTable(
+                    headingRowHeight: 40.0,
+                    headingRowColor: WidgetStateColor.resolveWith(
+                        (states) => AppColors.greyFEF),
+                    horizontalMargin: 12,
+                    dataRowMinHeight: 48.0,
+                    dataRowMaxHeight: 48.0,
+                    columnSpacing: 8,
+                    columns: [
+                      dataColumn(
+                        value: 'Form Name',
+                        width: 410, // 82
+                        fontWeight: FontWeightType.semiBold,
+                      ),
+                      dataColumn(
+                        value: 'Type',
+                        width: 176,
+                        fontWeight: FontWeightType.semiBold,
+                      ),
+                      dataColumn(
+                        value: 'Required on Asset',
+                        width: 218,
+                        fontWeight: FontWeightType.semiBold,
+                      ),
+                      dataColumn(
+                        value: 'Required on Visit',
+                        width: 212,
+                        fontWeight: FontWeightType.semiBold,
+                      ),
+                      dataColumn(
+                        value: 'Show On',
+                        width: 464,
+                        fontWeight: FontWeightType.semiBold,
+                      ),
+                    ],
+                    rows: addRuleController.formList
+                        .map((e) => DataRow(
+                              cells: [
+                                dataCell(
+                                  value: e.formName,
+                                  width: 328,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                dataCell(
+                                  value: e.type,
+                                  width: 96,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                DataCell(
+                                  SizedBox(
+                                    width: 40,
+                                    child: cellCheckBox(
+                                        value: e.requiredAsset,
+                                        onChanged: (v) {
+                                          addRuleController.setSelectedAssets(
+                                              selected: v,
+                                              index: addRuleController.formList
+                                                  .indexOf(e));
+                                        }),
+                                  ),
+                                ),
+                                DataCell(
+                                  SizedBox(
+                                    width: 40,
+                                    child: cellCheckBox(
+                                        value: e.requiredVisit,
+                                        onChanged: (v) {
+                                          addRuleController.setSelectedVisit(
+                                              selected: v,
+                                              index: addRuleController.formList
+                                                  .indexOf(e));
+                                        }),
+                                  ),
+                                ),
+                                DataCell(
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Wrap(
+                                          crossAxisAlignment:
+                                              WrapCrossAlignment.center,
+                                          runSpacing: 2,
+                                          spacing: 2,
+                                          children: [
+                                            // Display the chips in the row
+                                            ...e.showOn.map((s) => Chip(
+                                                  backgroundColor:
+                                                      AppColors.green8DB,
+                                                  padding:
+                                                      const EdgeInsets.all(4),
+                                                  label: AppText.primary(
+                                                    s,
+                                                    fontSize: 13.0,
+                                                    color: AppColors.whiteF5,
+                                                  ),
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            4), // Set the border radius here
+                                                  ),
+                                                  deleteIconColor:
+                                                      AppColors.whiteF5,
+                                                  deleteIcon: const Icon(
+                                                    Icons.close,
+                                                    size: 14,
+                                                  ),
+                                                  onDeleted: () {},
+                                                )),
+                                          ],
+                                        ),
+                                      ),
+                                      IconButton(
+                                        onPressed: () {
+                                          addRuleController.onRemoveForm(e);
+                                        },
+                                        icon: const Icon(
+                                          Icons.delete,
+                                          size: 18,
+                                        ),
+                                      )
+                                    ],
+                                  ),
                                 )
                               ],
                             ))
-                          ],
-                        ))
-                    .toList(),
+                        .toList(),
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-      ),
-    );
+        ));
   }
 
   Widget _buildActionColumn(

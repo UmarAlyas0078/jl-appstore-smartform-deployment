@@ -10,12 +10,14 @@ class AddFormController extends GetxController {
     formList.value = List.generate(
       10,
       (i) => FormModel(
-          id: "$i",
-          industry: "Air Conditioning & Refrigerator",
-          formName: "CD/10 Oil firing installation & commissioning reposition",
-          formRefNo: "CD10",
-          type: "Asset/Visit",
-          isCheck: false),
+        id: "$i",
+        industry: "Air Conditioning & Refrigerator",
+        formName: "CD/10 Oil firing installation & commissioning reposition",
+        formRefNo: "CD10",
+        type: "Asset/Visit",
+        isCheck: false,
+        showOn: ['Accept', 'Travel'],
+      ),
     );
   }
 
@@ -28,6 +30,7 @@ class AddFormController extends GetxController {
           formName: "CD/10 Oil firing installation & commissioning reposition",
           formRefNo: "CD10",
           type: "Asset/Visit",
+          showOn: ['Accept', 'Travel'],
           isCheck: false),
     );
   }
@@ -37,7 +40,7 @@ class AddFormController extends GetxController {
     formList.refresh();
   }
 
-  void toggleSelectAll({required bool? selectAll}){
+  void toggleSelectAll({required bool? selectAll}) {
     isSelectAll.value = selectAll ?? false;
     for (var item in formList) {
       item.isCheck = isSelectAll.value;
@@ -51,6 +54,9 @@ class FormModel {
   final String formName;
   final String formRefNo;
   final String type;
+  bool requiredAsset;
+  bool requiredVisit;
+  List<String> showOn;
   bool isCheck;
 
   FormModel({
@@ -60,5 +66,8 @@ class FormModel {
     required this.formRefNo,
     required this.type,
     required this.isCheck,
+    this.requiredAsset = false,
+    this.requiredVisit = false,
+    required this.showOn,
   });
 }
