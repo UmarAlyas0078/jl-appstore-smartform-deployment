@@ -30,7 +30,7 @@ builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerDocumentation();
 
-builder.Services.AddCors(configuration, env);
+//builder.Services.AddCors(configuration, env);
 
 builder.Services.ConfigureProblemDetails();
 
@@ -47,6 +47,9 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddAppLifetimeLogging();
 
 builder.Services.AddAppServices();
+
+builder.Logging.AddConsole();      // Logs to console
+builder.Logging.AddDebug();        // Logs to Debug window (useful for development)
 
 var app = builder.Build();
 

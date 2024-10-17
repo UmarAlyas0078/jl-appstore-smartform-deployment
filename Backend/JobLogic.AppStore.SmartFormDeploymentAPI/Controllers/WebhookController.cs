@@ -12,55 +12,67 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public class WebhookController : ControllerBase
     {
         private readonly InternalApiClient _internalApiClient;
         private readonly IOperationContext _operationContext;
         private readonly AppDbContext _context;
+        private readonly ILogger<WebhookController> _logger;
 
-        public WebhookController(AppDbContext context, IProxyClientFactory proxyClientFactory, IOperationContext operationContext)
+        public WebhookController(AppDbContext context, IProxyClientFactory proxyClientFactory, IOperationContext operationContext, ILogger<WebhookController> logger)
         {
             _context = context;
             _operationContext = operationContext;
             _internalApiClient = proxyClientFactory.CreateClient<InternalApiClient>();
+            _logger = logger;
         }
 
         [HttpPost]
-        public async Task Post([FromBody] WebhookPayload payload)
+        public async Task<IActionResult> Post([FromBody] WebhookPayload payload)
         {
-            var payloadString = payload.WebhookPayloadString;
-            switch (payload.WebhookEvent)
+            try
             {
-                case WebhookEvent.MarketAppIntegration_JobCreatedEvent:
-                    var jobCreatedEvent = JsonSerializer.Deserialize<JobCreatedEvent>(payloadString);
-                    if (jobCreatedEvent != null)
-                    {
-                        await HandleJobChanged(jobCreatedEvent.JobUniqueId);
-                    }
-                    return;
-                case WebhookEvent.MarketAppIntegration_JobUpdatedEvent:
-                    var jobUpdatedEvent = JsonSerializer.Deserialize<JobUpdatedEvent>(payloadString);
-                    if (jobUpdatedEvent != null)
-                    {
-                        await HandleJobChanged(jobUpdatedEvent.UniqueId);
-                    }
-                    return;
-                case WebhookEvent.MarketAppIntegration_JobAssetAsignedEvent:
-                    var jobAssetAssignedEvent = JsonSerializer.Deserialize<JobAssetChangedEvent>(payloadString);
-                    if (jobAssetAssignedEvent != null)
-                    {
-                        await HandleJobChanged(jobAssetAssignedEvent.JobUniqueId);
-                    }
-                    return;
-                case WebhookEvent.MarketAppIntegration_FormUndeployedEvent:
-                    var formUndeployedEvent = JsonSerializer.Deserialize<FormUndeployedEvent>(payloadString);
-                    if (formUndeployedEvent != null)
-                    {
-                        await HandleFormUndeployed(formUndeployedEvent.FormUniqueIds);
-                    }
-                    return;
-                default:
-                    return;
+                var payloadString = payload.WebhookPayloadString;
+                switch (payload.WebhookEvent)
+                {
+                    case WebhookEvent.MarketAppIntegration_JobCreatedEvent:
+                        var jobCreatedEvent = JsonSerializer.Deserialize<JobCreatedEvent>(payloadString);
+                        if (jobCreatedEvent != null)
+                        {
+                            await HandleJobChanged(jobCreatedEvent.JobUniqueId);
+                        }
+                        return Ok();
+                    case WebhookEvent.MarketAppIntegration_JobUpdatedEvent:
+                        var jobUpdatedEvent = JsonSerializer.Deserialize<JobUpdatedEvent>(payloadString);
+                        if (jobUpdatedEvent != null)
+                        {
+                            await HandleJobChanged(jobUpdatedEvent.UniqueId);
+                        }
+                        return Ok();
+                    case WebhookEvent.MarketAppIntegration_JobAssetAsignedEvent:
+                        var jobAssetAssignedEvent = JsonSerializer.Deserialize<JobAssetChangedEvent>(payloadString);
+                        if (jobAssetAssignedEvent != null)
+                        {
+                            await HandleJobChanged(jobAssetAssignedEvent.JobUniqueId);
+                        }
+                        return Ok();
+                    case WebhookEvent.MarketAppIntegration_FormUndeployedEvent:
+                        var formUndeployedEvent = JsonSerializer.Deserialize<FormUndeployedEvent>(payloadString);
+                        if (formUndeployedEvent != null)
+                        {
+                            await HandleFormUndeployed(formUndeployedEvent.FormUniqueIds);
+                        }
+                        return new OkResult();
+                    default:
+                        return new OkResult();
+                }
+            }
+            catch (Exception ex)
+            {
+                var errorMessage = $"An error occurred while processing the event {payload.WebhookEvent} with payload: {payload.WebhookPayloadString}";
+                _logger.LogError(ex, errorMessage);
+                return StatusCode(StatusCodes.Status500InternalServerError);
             }
         }
 

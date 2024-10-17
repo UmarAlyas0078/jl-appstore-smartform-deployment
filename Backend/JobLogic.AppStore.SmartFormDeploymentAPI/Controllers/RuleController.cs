@@ -133,10 +133,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
                 CustomerId = rule.CustomerId,
                 Forms = companyForms,
                 Name = rule.Name,
-                SiteId = rule.SiteId,
-                
-                //TODO: get names
-                //TradeIds = rule.TradeIds
+                SiteId = rule.SiteId
             };
         }
 
@@ -166,7 +163,6 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
                     IsRequiredOnAsset = form.IsRequiredOnAsset,
                     IsRequiredOnVisit = form.IsRequiredOnVisit,
                     ShowOns = form.ShowOns,
-                    //IsAsset = 
                     TenantId = tenantId
                 };
                 _context.Forms.Add(newForm);
