@@ -1,17 +1,17 @@
 import 'package:get/get.dart';
 import 'package:smart_form_deployment/app/config/app_routes.dart';
-import 'package:smart_form_deployment/presentation/addRule/add_rule_binding.dart';
-import 'package:smart_form_deployment/presentation/addRule/add_rule_page.dart';
 import 'package:smart_form_deployment/presentation/auth/auth_binding.dart';
 import 'package:smart_form_deployment/presentation/auth/auth_page.dart';
 import 'package:smart_form_deployment/presentation/home/main/home_binding.dart';
 import 'package:smart_form_deployment/presentation/home/main/home_page.dart';
 import 'package:smart_form_deployment/presentation/splash/splash_binding.dart';
 
+import '../../presentation/add_rule/add_rule_binding.dart';
+import '../../presentation/add_rule/add_rule_page.dart';
 import '../../presentation/splash/splash_page.dart';
 
 class AppPages {
-  static const appInitialRoute = AppRoutes.splash;
+  static const appInitialRoute = AppRoutes.home;
 
   static final pages = [
     GetPage(

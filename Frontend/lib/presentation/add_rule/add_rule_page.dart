@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 import 'package:smart_form_deployment/app/config/app_colors.dart';
 import 'package:smart_form_deployment/app/config/app_icon.dart';
 import 'package:smart_form_deployment/app/services/app_get_view_stateful.dart';
-import 'package:smart_form_deployment/presentation/addRule/add_rule_controller.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/add_form_button.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/app_text_builder.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/tag_select_widget.dart';
@@ -18,8 +17,10 @@ import 'package:smart_form_deployment/presentation/widgets/app_text.dart';
 import '../../app/services/responsive.dart';
 import '../../app/utils/widget_extension.dart';
 import '../../di/client_module.dart';
+import '../add_rule/add_form/add_form_pop_up.dart';
 import '../custom_widget/bottom_nav_bar.dart';
 import '../custom_widget/overlay_manager.dart';
+import 'add_rule_controller.dart';
 
 class AddRulePage extends GetStatefulWidget<AddRuleController> {
   const AddRulePage({super.key});
@@ -399,7 +400,18 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
           ],
         ),
         const SizedBox(width: 10),
-        AddFormsButton(onPressed: () => {}),
+        AddFormsButton(onPressed: () async {
+          await showDialog(
+            context: context,
+            builder: (BuildContext context) {
+              return AddFormPopUp(
+                onAddForm: (formList) {
+                  print('selected form list: ${formList.length}');
+                },
+              );
+            },
+          );
+        },),
       ],
     );
   }

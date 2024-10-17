@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_form_deployment/app/config/app_colors.dart';
-import 'package:smart_form_deployment/app/config/app_config.dart';
 import 'package:smart_form_deployment/di/client_module.dart';
 import 'package:smart_form_deployment/generated/locales.g.dart';
-import 'package:smart_form_deployment/presentation/addRule/add_rule_page.dart';
 import 'package:smart_form_deployment/presentation/home/main/home_controller.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/config/app_icon.dart';
 import '../../../app/services/app_get_view_stateful.dart';
 import '../../../app/services/responsive.dart';
+import '../../add_rule/add_rule_page.dart';
 import '../../custom_widget/draw_text_view.dart';
 import '../../custom_widget/invoice_item_text.dart';
 import '../../widgets/app_text.dart';
@@ -42,15 +40,6 @@ class _HomePageState extends State<HomePage> with ClientModule {
     setState(() {
       _selectedPage = page;
     });
-  }
-
-  Future<void> _launchURL() async {
-    final Uri url = Uri.parse(AppConfig.shared.urlAppOverview);
-    if (await canLaunchUrl(url)) {
-      await launchUrl(url);
-    } else {
-      throw 'Could not launch $url';
-    }
   }
 
   @override
@@ -129,7 +118,7 @@ class _HomePageState extends State<HomePage> with ClientModule {
                       icon: AppIcon.icHelp,
                       fontWeightType: FontWeightType.regular,
                       onTap: () {
-                        _launchURL();
+
                       },
                     ),
                   ],
@@ -211,7 +200,7 @@ class _HomePageState extends State<HomePage> with ClientModule {
                         icon: AppIcon.icHelp,
                         fontWeightType: FontWeightType.regular,
                         onTap: () {
-                          _launchURL();
+
                         },
                       ),
                     ],
