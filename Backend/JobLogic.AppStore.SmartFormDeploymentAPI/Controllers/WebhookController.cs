@@ -150,9 +150,10 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
 
                 foreach (var ruleId in ruleIDs)
                 {
-                    var formsInRule = await _context.Forms.Where(form => form.TenantId == tenantId && form.RuleId == ruleId && !formIds.Contains(form.FormId)).AnyAsync();
+                    var formsOfRule = await _context.Forms.Where(form => form.TenantId == tenantId && form.RuleId == ruleId).ToListAsync();
+                    bool anyOtherFormsInRule = formsOfRule.Any(frm => !formIds.Contains(frm.FormId));
 
-                    if (!formsInRule)
+                    if (!anyOtherFormsInRule)
                     {
                         var rule = _context.Rules.FirstOrDefault(rule => rule.TenantId == tenantId && rule.Id == ruleId);
                         if (rule != null)
