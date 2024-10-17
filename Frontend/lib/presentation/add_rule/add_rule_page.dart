@@ -19,7 +19,7 @@ class AddRulePage extends StatelessWidget {
                   return AddFormPopUp(
                     onAddForm: (formList) {
                       print('selected form list: ${formList.length}');
-                    },x
+                    },
                   );
                 },
               );
