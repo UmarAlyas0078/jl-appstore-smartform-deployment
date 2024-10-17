@@ -11,7 +11,7 @@ import '../../presentation/add_rule/add_rule_page.dart';
 import '../../presentation/splash/splash_page.dart';
 
 class AppPages {
-  static const appInitialRoute = AppRoutes.splash;
+  static const appInitialRoute = AppRoutes.home;
 
   static final pages = [
     GetPage(

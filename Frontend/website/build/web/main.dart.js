@@ -97159,7 +97159,7 @@ case 1:return A.I(q,r)}})
 return A.J($async$BP,r)}}
 A.V9.prototype={
 J(a){var s=$.b1k,r=$.aXZ(),q=$.aWl(),p=$.b0A(),o=A.a([$.b0v()],t.tc),n=$.b0B()
-return new A.DN($.b0w(),n,"/splash",o,p,s,r,!1,q,null)}}
+return new A.DN($.b0w(),n,"/home",o,p,s,r,!1,q,null)}}
 A.rD.prototype={
 kO(){var s,r
 this.yA()
