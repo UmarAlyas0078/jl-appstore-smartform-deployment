@@ -35,21 +35,21 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
                     var jobCreatedEvent = JsonSerializer.Deserialize<JobCreatedEvent>(payloadString);
                     if (jobCreatedEvent != null)
                     {
-                        await HandleJobCreated(jobCreatedEvent.JobUniqueId);
+                        await HandleJobChanged(jobCreatedEvent.JobUniqueId);
                     }
                     return;
                 case WebhookEvent.MarketAppIntegration_JobUpdatedEvent:
                     var jobUpdatedEvent = JsonSerializer.Deserialize<JobUpdatedEvent>(payloadString);
                     if (jobUpdatedEvent != null)
                     {
-                        await HandleJobUpdated(jobUpdatedEvent.UniqueId);
+                        await HandleJobChanged(jobUpdatedEvent.UniqueId);
                     }
                     return;
                 case WebhookEvent.MarketAppIntegration_JobAssetAsignedEvent:
                     var jobAssetAssignedEvent = JsonSerializer.Deserialize<JobAssetChangedEvent>(payloadString);
                     if (jobAssetAssignedEvent != null)
                     {
-                        await HandleJobAssetAsigned(jobAssetAssignedEvent.JobUniqueId);
+                        await HandleJobChanged(jobAssetAssignedEvent.JobUniqueId);
                     }
                     return;
                 case WebhookEvent.MarketAppIntegration_FormUndeployedEvent:
@@ -67,17 +67,17 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
         private async Task<List<Rule>> FindRulesAsync(JobResponseModel jobInfo)
         {
             var tenantId = _operationContext.Company.TenantId;
-            var rules = await _context.Rules.Where(rule => rule.TenantId == tenantId).ToListAsync();
-            var res = rules.Where(rule =>
+            var rules = await _context.Rules.Include(rule => rule.Forms).Where(rule => rule.TenantId == tenantId).ToListAsync();
+            var result = rules.Where(rule =>
                     (rule.CustomerId == null || rule.CustomerId == jobInfo.CustomerId) &&
                     (rule.SiteId == null || rule.SiteId == jobInfo.SiteId) &&
                     (rule.TradeGuids.IsNullOrEmpty() || jobInfo.TradeGuids.Any(tradeGuid => rule.TradeGuids.Contains(tradeGuid))) &&
                     (rule.JobTypeIds.IsNullOrEmpty() || rule.JobTypeIds.Contains(jobInfo.JobTypeId)) &&
                     (rule.AssetClassId == null || jobInfo.AssetClassIds.Contains(rule.AssetClassId.GetValueOrDefault()))
                     )
-                .Select(rule => new Rule { Id = rule.Id }).ToList();
+                .Select(rule => new Rule { Id = rule.Id, Forms = rule.Forms }).ToList();
 
-            return res;
+            return result;
         }
 
         private async Task<JobInfoDTO> FindFormIdsAsync(Guid jobUniqueId)
@@ -87,80 +87,74 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
 
             var rules = await FindRulesAsync(jobInfo);
 
-            List<int> formIds = [];
-            rules.ToList().ForEach(rule =>
+            var forms = rules.SelectMany(rule => rule.Forms.Select(form => new FormInfoDTO()
             {
-                var forms = _context.Forms.Where(form => form.TenantId == tenantId && form.RuleId == rule.Id).Select(form => form.FormId);
-                formIds.AddRange(forms);
-            });
+                FormId = form.FormId,
+                IsRequiredOnAsset = form.IsRequiredOnAsset,
+                IsRequiredOnVisit = form.IsRequiredOnVisit,
+                ShowOns = form.ShowOns
+            })).ToList();
 
-            return new JobInfoDTO() { FormIds = formIds.Distinct().ToList(), JobId = jobInfo.Id };
+            return new JobInfoDTO() { Forms = forms, UniqueId = jobUniqueId, JobId = jobInfo.Id };
         }
 
-        private async Task HandleJobUpdated(Guid jobUniqueId)
+        private async Task HandleJobChanged(Guid jobUniqueId)
         {
             var jobInfo = await FindFormIdsAsync(jobUniqueId);
-
-            await AssignFormsToJob(jobInfo.JobId, jobInfo.FormIds);
+            await AssignFormsToJob(jobInfo.JobId, jobInfo.UniqueId, jobInfo.Forms);
         }
 
-        private async Task HandleJobCreated(Guid jobUniqueId)
+        private async Task HandleFormUndeployed(List<Guid> formGuids)
         {
-            var jobInfo = await FindFormIdsAsync(jobUniqueId);
-            await AssignFormsToJob(jobInfo.JobId, jobInfo.FormIds);
+            if (!formGuids.IsNullOrEmpty())
+            {
+                await RemoveFormsFromRuleAsync(formGuids);
+            }
         }
 
-        private async Task HandleJobAssetAsigned(Guid jobUniqueId)
+        private async Task AssignFormsToJob(int jobId, Guid uniqueId, List<FormInfoDTO> forms)
         {
-            var jobInfo = await FindFormIdsAsync(jobUniqueId);
-            await AssignFormsToJob(jobInfo.JobId, jobInfo.FormIds);
-        }
-
-        private async Task HandleFormUndeployed(List<Guid> formUniqueIds)
-        {
-            await RemoveFormsFromRuleAsync(formUniqueIds);
-        }
-
-        private async Task AssignFormsToJob(int jobId, List<int> formIds)
-        {
-            if (formIds.IsNullOrEmpty())
+            if (forms.IsNullOrEmpty())
             {
                 return;
             }
             await _internalApiClient.Tenancy_SmartForm_AssignFormsToJobAsync(_operationContext.Company.TenantId, new AssignFormsToJobRequest()
             {
-                FormIDs = formIds,
-                JobID = jobId
+                JobID = jobId,
+                JobUniqueId = uniqueId,
+                Forms = forms.ConvertAll(form => new AssignFormDetailRequest()
+                {
+                    FormID = form.FormId,
+                    ShowOns = form.ShowOns.ConvertAll(so => (CompanyFormShowOnTypes)so),
+                    IsRequiredOnAsset = form.IsRequiredOnAsset,
+                    IsRequiredOnVisit = form.IsRequiredOnVisit,
+                })
             });
         }
 
-        private async Task RemoveFormsFromRuleAsync(List<Guid> formUniqueIds)
+        private async Task RemoveFormsFromRuleAsync(List<Guid> formGuids)
         {
-            if (formUniqueIds.IsNullOrEmpty())
-                return;
-            var response = await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(null, 0, 0, _operationContext.Company.TenantId);
-            if (response == null)
-                return;
-
-            var formIds = response.Where(form => formUniqueIds.Contains(form.UniqueId)).Select(form => form.Id);
-
             var tenantId = _operationContext.Company.TenantId;
+            
+            var companyForms = (await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(null, 0, 0, tenantId))
+                .Where(form => formGuids.Contains(form.UniqueId));
+
             var forms = await _context.Forms.Where(form => form.TenantId == tenantId).ToListAsync();
-            forms = forms.Where(form => formIds.Contains(form.FormId)).ToList();
-            var rules = forms?.Select(form => new { RuleID = form.RuleId }).ToList() ?? [];
+            forms = forms?.Where(frm => companyForms.Any(cf => cf.Id == frm.FormId)).ToList() ?? [];
+            var ruleIDs = forms.ConvertAll(form => form.RuleId);
 
             if (forms?.Count > 0)
             {
                 forms.ForEach(form => _context.Forms.Remove(form));
+                var formIds = forms.ConvertAll(f => f.FormId);
 
-                foreach (var ruleId in rules)
+                foreach (var ruleId in ruleIDs)
                 {
-                    var formsInRule = await _context.Forms.Where(form => form.TenantId == tenantId && form.RuleId == ruleId.RuleID).ToListAsync();
-                    var noOtherFormsInRule = formsInRule.IsNullOrEmpty() || formsInRule.All(form => formIds.Contains(form.FormId));
+                    var formsInRule = await _context.Forms.Where(form => form.TenantId == tenantId && form.RuleId == ruleId && !formIds.Contains(form.FormId)).AnyAsync();
 
-                    if (noOtherFormsInRule)
+                    if (!formsInRule)
                     {
-                        var rule = _context.Rules.FirstOrDefault(rule => rule.TenantId == tenantId && rule.Id == ruleId.RuleID);
+                        var rule = _context.Rules.FirstOrDefault(rule => rule.TenantId == tenantId && rule.Id == ruleId);
                         if (rule != null)
                             _context.Rules.Remove(rule);
                     }

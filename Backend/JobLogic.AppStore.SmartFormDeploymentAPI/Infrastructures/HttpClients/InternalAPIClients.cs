@@ -11793,14 +11793,36 @@ namespace Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.HttpClients
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.1.0.0 (NJsonSchema v11.0.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class AssignFormDetailRequest
+    {
+        [Newtonsoft.Json.JsonProperty("FormID", Required = Newtonsoft.Json.Required.Always)]
+        public int FormID { get; set; }
+
+        [Newtonsoft.Json.JsonProperty("ShowOns", Required = Newtonsoft.Json.Required.Always, ItemConverterType = typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.Generic.ICollection<CompanyFormShowOnTypes> ShowOns { get; set; } = new System.Collections.ObjectModel.Collection<CompanyFormShowOnTypes>();
+
+        [Newtonsoft.Json.JsonProperty("IsRequiredOnAsset", Required = Newtonsoft.Json.Required.Always)]
+        public bool IsRequiredOnAsset { get; set; }
+
+        [Newtonsoft.Json.JsonProperty("IsRequiredOnVisit", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public bool IsRequiredOnVisit { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.1.0.0 (NJsonSchema v11.0.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class AssignFormsToJobRequest
     {
         [Newtonsoft.Json.JsonProperty("JobID", Required = Newtonsoft.Json.Required.Always)]
         public int JobID { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("FormIDs", Required = Newtonsoft.Json.Required.Always)]
+        [Newtonsoft.Json.JsonProperty("JobUniqueId", Required = Newtonsoft.Json.Required.Always)]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public System.Guid JobUniqueId { get; set; }
+
+        [Newtonsoft.Json.JsonProperty("Forms", Required = Newtonsoft.Json.Required.Always)]
         [System.ComponentModel.DataAnnotations.Required]
-        public System.Collections.Generic.ICollection<int> FormIDs { get; set; } = new System.Collections.ObjectModel.Collection<int>();
+        public System.Collections.Generic.ICollection<AssignFormDetailRequest> Forms { get; set; } = new System.Collections.ObjectModel.Collection<AssignFormDetailRequest>();
 
     }
 
@@ -16732,6 +16754,9 @@ namespace Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.HttpClients
         [Newtonsoft.Json.JsonProperty("AccountManagerId", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public int? AccountManagerId { get; set; }
 
+        [Newtonsoft.Json.JsonProperty("AttributeDescriptions", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public string AttributeDescriptions { get; set; }
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.1.0.0 (NJsonSchema v11.0.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -16805,6 +16830,39 @@ namespace Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.HttpClients
 
         [System.Runtime.Serialization.EnumMember(Value = @"GoCardless")]
         GoCardless = 2,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.1.0.0 (NJsonSchema v11.0.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum CompanyFormShowOnTypes
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Accept")]
+        Accept = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Travel")]
+        Travel = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Arrive")]
+        Arrive = 2,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Complete")]
+        Complete = 3,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"AbandonTravel")]
+        AbandonTravel = 4,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"LeaveSite")]
+        LeaveSite = 5,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Reject")]
+        Reject = 6,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Abort")]
+        Abort = 7,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"NoAccess")]
+        NoAccess = 8,
 
     }
 
