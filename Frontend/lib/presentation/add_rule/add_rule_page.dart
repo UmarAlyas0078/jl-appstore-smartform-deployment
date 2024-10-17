@@ -7,6 +7,7 @@ import 'package:smart_form_deployment/app/config/app_icon.dart';
 import 'package:smart_form_deployment/app/services/app_get_view_stateful.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/add_form_button.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/app_text_builder.dart';
+import 'package:smart_form_deployment/presentation/custom_widget/custom_drop_down.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/tag_select_widget.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/text_field_no_drop_down.dart';
 import 'package:smart_form_deployment/presentation/model/drop_down_item.dart';
@@ -55,7 +56,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                 Expanded(
                   child: GestureDetector(
                     onTap: () {
-                      OverlayManager().overlayDropDownWidget.removeOverlay();
+                      addRuleController.handleTouchOutside();
                     },
                     child: Responsive(
                       mobile: _buildMainScreen(),
@@ -121,11 +122,16 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildColumn('Trade', child: const TagSelectorWidget()),
+        _buildColumn('Trade',
+            child: const TagSelectorWidget(
+              fieldKey: FieldKey.trade,
+            )),
         const SizedBox(width: 25),
         _buildColumn(
           'Job Types',
-          child: const TagSelectorWidget(),
+          child: const TagSelectorWidget(
+            fieldKey: FieldKey.jobType,
+          ),
         ),
       ],
     );
@@ -179,8 +185,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
 
     return GestureDetector(
       onTap: () {
-        OverlayManager().overlayDropDownWidget.removeOverlay();
-        dropDownIcon.value = false; // Hide dropdown on tap outside
+        addRuleController.handleTouchOutside();
       },
       child: Container(
         key: dropdownKey,
@@ -205,9 +210,16 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                     hintStyle: AppTextBuilder.buildTextStyle(AppColors.grey60),
                     contentPadding: const EdgeInsets.symmetric(
                       vertical: 12,
-                      // Same vertical padding as RuleNameTextField
                       horizontal: 12,
                     ),
+                    suffixIcon: textRx.value.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear),
+                            onPressed: () {
+                              textRx.value = ''; // Clear the text
+                            },
+                          )
+                        : null, // Only show the clear icon when there's text
                   ),
                   style: AppTextBuilder.buildTextStyle(AppColors.black),
                   cursorColor: AppColors.black,
@@ -228,36 +240,38 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
               }),
             ),
             Obx(() {
-              return IconButton(
-                icon: isLoading.value
-                    ? const CircularProgressIndicator(
-                        backgroundColor: AppColors.grey30,
-                      ) // Show loading spinner
-                    : Icon(
-                        dropDownIcon.value
-                            ? Icons.arrow_drop_up
-                            : Icons.arrow_drop_down,
-                      ),
-                onPressed: () {
-                  if (isLoading.value) return; // Disable if loading
-                  isLoading.value = true;
-                  Timer(const Duration(seconds: 2), () {
-                    isLoading.value = false;
-                    if (dropDownIcon.value) {
-                      dropDownIcon.value = false;
-                      OverlayManager().overlayDropDownWidget.removeOverlay();
-                    } else {
-                      dropDownIcon.value = true;
-                      _handleDropdownTap(
-                        dropdownKey,
-                        context,
-                        textRx,
-                        dropDownIcon,
-                        key,
-                      );
-                    }
-                  });
+              return GestureDetector(
+                onTap: () {
+                  if (dropDownIcon.value) {
+                    dropDownIcon.value = false;
+                    OverlayManager().overlayDropDownWidget.removeOverlay();
+                  } else {
+                    dropDownIcon.value = true;
+                    _handleDropdownTap(
+                      dropdownKey,
+                      context,
+                      textRx,
+                      dropDownIcon,
+                      key,
+                    );
+                  }
                 },
+                child: isLoading.value
+                    ? const Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: CircularProgressIndicator(
+                          backgroundColor: AppColors.grey30,
+                          strokeWidth: 2.0,
+                        ),
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Icon(
+                          dropDownIcon.value
+                              ? Icons.arrow_drop_up
+                              : Icons.arrow_drop_down,
+                        ),
+                      ),
               );
             }),
           ],
@@ -268,9 +282,9 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
 
   void _handleDropdownTap(GlobalKey dropdownKey, BuildContext context,
       RxString value, RxBool dropdownIcon, FieldKey key) {
-    addRuleController.updateIconDropDown(key);
-    OverlayManager().overlayDropDownWidget.removeOverlay();
+    addRuleController.setOffAnotherDropDown(key);
     OverlayManager().overlayDropDownWidget.showOverlay(
+          menu: MenuDropDown.single,
           context: context,
           buttonKey: dropdownKey,
           items: mockItems(),

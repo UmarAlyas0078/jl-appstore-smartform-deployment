@@ -3,11 +3,12 @@ import 'package:get/get.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/radio_group_select.dart';
 
 import '../../di/client_module.dart';
+import '../custom_widget/overlay_manager.dart';
 
 class AddRuleController extends GetxController with ClientModule {
   final isAssetVisible = false.obs;
   final TextEditingController editRuleNameController = TextEditingController();
-  var editRuleName = ''.obs; // Reactive variable for editing rule name
+  var editRuleName = ''.obs;
 
   final isAssetClassEmpty = false.obs;
   bool isTradeOpen = false;
@@ -36,21 +37,18 @@ class AddRuleController extends GetxController with ClientModule {
   var isLoading = false.obs;
   var dropDownIcon = false.obs;
 
-  void toggleItemSelection(String item) {
-    if (selectedItems.contains(item)) {
-      selectedItems.remove(item);
-    } else {
-      selectedItems.add(item);
-    }
-    // Update the TextField content with selected items
-    editTradeController.text = selectedItems.join(', ');
-  }
+  RxList<String> selectedTradeTags = <String>[].obs;
+  TextEditingController searchTradeController = TextEditingController();
+  RxBool isDropdownTradeOpen = false.obs;
+
+  RxList<String> selectedJobTypeTags = <String>[].obs;
+  TextEditingController searchJobTypeController = TextEditingController();
+  RxBool isDropdownJobTypeOpen = false.obs;
 
   @override
   void onInit() {
     super.onInit();
     editTradeController.text = '';
-    // Listen to changes in the TextEditingController and update the reactive variable
     editRuleNameController.addListener(() {
       editRuleName.value = editRuleNameController.text;
       _updateAddButtonState();
@@ -61,42 +59,107 @@ class AddRuleController extends GetxController with ClientModule {
     ever(selectedJobType, (_) => _updateAddButtonState());
   }
 
+  void toggleTradeTag(String tag) {
+    if (selectedTradeTags.contains(tag)) {
+      selectedTradeTags.remove(tag);
+    } else {
+      selectedTradeTags.add(tag);
+    }
+  }
+
+  TextEditingController getSearchController(FieldKey fieldKey) {
+    if (fieldKey == FieldKey.trade) {
+      return searchTradeController;
+    } else {
+      return searchJobTypeController;
+    }
+  }
+
+  void clearSelectedTagsByKey(FieldKey fieldKey) {
+    if (fieldKey == FieldKey.trade) {
+      selectedTradeTags.clear();
+    } else {
+      selectedJobTypeTags.clear();
+    }
+  }
+
+  RxBool getDropDownState(FieldKey fieldKey) {
+    if (fieldKey == FieldKey.trade) {
+      return isDropdownTradeOpen;
+    } else {
+      return isDropdownJobTypeOpen;
+    }
+  }
+
+  RxList<String> getSelectedTagsByKey(FieldKey fieldKey) {
+    if (fieldKey == FieldKey.trade) {
+      return selectedTradeTags;
+    } else {
+      return selectedJobTypeTags;
+    }
+  }
+
+  void toggleJobTypeTag(String tag) {
+    if (selectedJobTypeTags.contains(tag)) {
+      selectedJobTypeTags.remove(tag);
+    } else {
+      selectedJobTypeTags.add(tag);
+    }
+  }
+
+  void toggleItemSelection(String item) {
+    if (selectedItems.contains(item)) {
+      selectedItems.remove(item);
+    } else {
+      selectedItems.add(item);
+    }
+    // Update the TextField content with selected items
+    editTradeController.text = selectedItems.join(', ');
+  }
+
+  void setOffAnotherDropDown(FieldKey fieldKey) {
+    _closeAllDropdownsExcept(fieldKey);
+  }
+
+  void handleTouchOutside() {
+    OverlayManager().overlayDropDownWidget.removeOverlay();
+    _closeAllDropdowns();
+  }
+
+  void _closeAllDropdownsExcept(FieldKey fieldKey) {
+    final Map<FieldKey, RxBool> dropdownMap = _getDropdownMap();
+    dropdownMap.forEach((key, dropdown) {
+      if (key != fieldKey) {
+        dropdown.value = false;
+      }
+    });
+  }
+
+  void _closeAllDropdowns() {
+    final Map<FieldKey, RxBool> dropdownMap = _getDropdownMap();
+    bool anyDropdownOpen = dropdownMap.values.any((dropdown) => dropdown.value);
+    if (anyDropdownOpen) {
+      dropdownMap.forEach((key, dropdown) {
+        dropdown.value = false;
+      });
+    }
+  }
+
+// Utility method to return the dropdown map
+  Map<FieldKey, RxBool> _getDropdownMap() {
+    return {
+      FieldKey.trade: isDropdownTradeOpen,
+      FieldKey.jobType: isDropdownJobTypeOpen,
+      FieldKey.site: isDropDownSiteOpen,
+      FieldKey.customer: isDropdownCustomerOpen,
+    };
+  }
+
   void _updateAddButtonState() {
     isEnableAddButton.value = selectedTrade.value.isNotEmpty &&
         selectedJobType.value.isNotEmpty &&
         editRuleName.value.isNotEmpty &&
         errorMessage.value.isEmpty;
-  }
-
-  void updateIconDropDown(FieldKey key) {
-    final dropdownStates = {
-      FieldKey.customer: [
-        isDropDownSiteOpen,
-        isDropdownTrade,
-        isDropdownJob,
-      ],
-      FieldKey.site: [
-        isDropdownCustomerOpen,
-        isDropdownTrade,
-        isDropdownJob,
-      ],
-      FieldKey.jobType: [
-        isDropdownCustomerOpen,
-        isDropdownTrade,
-        isDropDownSiteOpen,
-      ],
-      FieldKey.trade: [
-        isDropdownCustomerOpen,
-        isDropdownJob,
-        isDropDownSiteOpen,
-      ],
-    };
-
-    if (dropdownStates.containsKey(key)) {
-      for (var dropdown in dropdownStates[key]!) {
-        dropdown.value = false;
-      }
-    }
   }
 
   void validateRuleName() {
@@ -130,6 +193,7 @@ class AddRuleController extends GetxController with ClientModule {
   @override
   void onClose() {
     editRuleNameController.dispose();
+    editTradeController.dispose();
     super.onClose();
   }
 }

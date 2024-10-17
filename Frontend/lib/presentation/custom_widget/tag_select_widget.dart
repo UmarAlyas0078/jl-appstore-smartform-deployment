@@ -1,70 +1,58 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:smart_form_deployment/presentation/custom_widget/custom_drop_down.dart';
 import 'package:smart_form_deployment/presentation/model/drop_down_item.dart';
 
 import '../../app/config/app_colors.dart';
+import '../add_rule/add_rule_controller.dart';
 import 'app_text_builder.dart';
 import 'overlay_manager.dart';
 
 class TagSelectorWidget extends StatefulWidget {
-  const TagSelectorWidget({super.key});
+  const TagSelectorWidget({super.key, required this.fieldKey});
+
+  final FieldKey fieldKey;
 
   @override
   _TagSelectorWidgetState createState() => _TagSelectorWidgetState();
 }
 
 class _TagSelectorWidgetState extends State<TagSelectorWidget>
-    with SingleTickerProviderStateMixin {
-  final RxList<String> selectedTags = <String>[].obs;
-  final TextEditingController searchController = TextEditingController();
-  RxBool isDropdownOpen = false.obs;
+    with TickerProviderStateMixin {
+  final AddRuleController controller = Get.put(AddRuleController());
 
   final GlobalKey globalKey = GlobalKey();
 
-  late AnimationController _controller;
-  late Animation<double> _animation;
+  late AnimationController controllerTrade;
+  late Animation<double> animationTrade;
+
+  late AnimationController controllerJobType;
+  late Animation<double> animationJobType;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 200),
-      vsync: this,
-    );
-
-    _animation = Tween<double>(begin: 0.0, end: 0.5).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOut,
-    ));
-
-    isDropdownOpen.listen((isOpen) {
-      if (isOpen) {
-        _controller.forward();
-      } else {
-        _controller.reverse();
-      }
-    });
+    initAnimationState();
   }
 
-  void toggleDropdown() {
-    _handleDropdownTap(globalKey, context, isDropdownOpen);
-  }
+  void _handleDropdownTap(GlobalKey dropdownKey, BuildContext context,
+      RxBool dropdownIcon, FieldKey fieldKey, LayerLink link) {
+    dropdownIcon.value = !dropdownIcon.value;
 
-  void _handleDropdownTap(
-      GlobalKey dropdownKey, BuildContext context, RxBool dropdownIcon) {
-    setState(() {
-      dropdownIcon.value = !dropdownIcon.value;
-    });
     if (dropdownIcon.value) {
+      controller.setOffAnotherDropDown(fieldKey);
       OverlayManager().overlayDropDownWidget.showOverlay(
+            menu: MenuDropDown.multi,
             context: context,
             buttonKey: dropdownKey,
             items: mockItems(),
             onItemSelect: (selectedItem) {
               setState(() {
-                selectedTags.add(selectedItem.title);
+                controller
+                    .getSelectedTagsByKey(widget.fieldKey)
+                    .add(selectedItem.title);
               });
-              isDropdownOpen.value = false;
+              controller.getDropDownState(widget.fieldKey).value = false;
             },
           );
     } else {
@@ -73,15 +61,17 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
   }
 
   void selectTag(String tag) {
-    if (selectedTags.contains(tag)) {
-      selectedTags.remove(tag);
+    if (controller.getSelectedTagsByKey(widget.fieldKey).contains(tag)) {
+      controller.getSelectedTagsByKey(widget.fieldKey).remove(tag);
     } else {
-      selectedTags.add(tag);
+      controller.getSelectedTagsByKey(widget.fieldKey).add(tag);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    FieldKey key = widget.fieldKey;
+
     return Container(
       key: globalKey,
       decoration: BoxDecoration(
@@ -93,80 +83,161 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Obx(() {
-            return Visibility(
-              visible: selectedTags.isNotEmpty,
-              child: Padding(
-                padding: const EdgeInsets.all(3.0),
-                child: IntrinsicHeight(
-                  child: Wrap(
-                    spacing: 4.0,
-                    runSpacing: 2.0,
-                    children: selectedTags.map((tag) {
-                      return Chip(
-                        label: Text(
-                          tag,
-                          style: const TextStyle(color: Colors.white),
-                        ),
-                        backgroundColor: AppColors.oceanShade11,
-                        shape: RoundedRectangleBorder(
-                          side: const BorderSide(
-                            color: AppColors.oceanShade11,
-                            width: 0.5,
-                          ),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        deleteIcon:
-                            const Icon(Icons.clear, color: Colors.white),
-                        onDeleted: () => selectTag(tag),
-                      );
-                    }).toList(),
-                  ),
-                ),
-              ),
-            );
+            final selectedTags = controller.getSelectedTagsByKey(key);
+            if (selectedTags.isEmpty) {
+              return const SizedBox.shrink();
+            }
+
+            return _buildChipsView(key);
           }),
           Row(
             children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  child: TextField(
-                    style: AppTextBuilder.buildTextStyle(AppColors.black),
-                    cursorColor: Colors.black,
-                    controller: searchController,
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      hintText: 'Select options',
-                      // Adjust vertical padding
-                      suffixIcon: AnimatedBuilder(
-                        animation: _animation,
-                        builder: (context, child) {
-                          return Transform.rotate(
-                            angle: _animation.value * 2 * 3.14159,
-                            child: IconButton(
-                              icon: const Icon(Icons.arrow_drop_down),
-                              onPressed: () {
-                                _handleDropdownTap(
-                                    globalKey, context, isDropdownOpen);
-                              },
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    onTap: () {
-                      _handleDropdownTap(globalKey, context, isDropdownOpen);
-                    },
-                    onChanged: (value) {
-                      setState(() {});
-                    },
-                  ),
-                ),
-              ),
+              _buildTextField(key),
             ],
           ),
         ],
       ),
     );
+  }
+
+  Widget _buildChipsView(FieldKey key) {
+    return Visibility(
+      visible: controller.getSelectedTagsByKey(key).isNotEmpty,
+      child: Padding(
+        padding: const EdgeInsets.all(3.0),
+        child: IntrinsicHeight(
+          child: Wrap(
+            spacing: 4.0,
+            runSpacing: 2.0,
+            children: controller.getSelectedTagsByKey(key).map((tag) {
+              return Chip(
+                label: Text(
+                  tag,
+                  style: const TextStyle(color: Colors.white),
+                ),
+                backgroundColor: AppColors.oceanShade11,
+                shape: RoundedRectangleBorder(
+                  side: const BorderSide(
+                    color: AppColors.oceanShade11,
+                    width: 0.5,
+                  ),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                deleteIcon: const Icon(Icons.clear, color: Colors.white),
+                onDeleted: () => selectTag(tag),
+              );
+            }).toList(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTextField(FieldKey key) {
+    final LayerLink _layerLink = LayerLink();
+
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 5),
+        child: CompositedTransformTarget(
+          link: _layerLink, // Link to synchronize with the dropdown
+          child: TextField(
+            style: AppTextBuilder.buildTextStyle(AppColors.black),
+            cursorColor: Colors.black,
+            controller: controller.getSearchController(key),
+            decoration: InputDecoration(
+              border: InputBorder.none,
+              hintText: 'Select options',
+              suffixIcon: getAnimationBuilder(key, _layerLink),
+            ),
+            onTap: () {
+              _handleDropdownTap(
+                globalKey,
+                context,
+                controller.getDropDownState(key),
+                key,
+                _layerLink,
+              );
+            },
+            onChanged: (value) {
+              setState(() {}); // Trigger rebuild if necessary
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  AnimatedBuilder getAnimationBuilder(FieldKey key, LayerLink link) {
+    return AnimatedBuilder(
+      animation: getAnimation(key),
+      builder: (context, child) {
+        return Transform.rotate(
+          angle: getAnimation(key).value * 2 * 3.14159,
+          child: GestureDetector(
+            onTap: () {
+              _handleDropdownTap(
+                globalKey,
+                context,
+                controller.getDropDownState(key),
+                key,
+              );
+            },
+            child: const Icon(
+              Icons.arrow_drop_down,
+              color: AppColors.black,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void initAnimationState() {
+    controllerTrade = AnimationController(
+      duration: const Duration(milliseconds: 200),
+      vsync: this,
+    );
+
+    animationTrade =
+        Tween<double>(begin: 0.0, end: 0.5).animate(CurvedAnimation(
+      parent: controllerTrade,
+      curve: Curves.easeInOut,
+    ));
+
+    controllerJobType = AnimationController(
+      duration: const Duration(milliseconds: 200),
+      vsync: this,
+    );
+
+    animationJobType =
+        Tween<double>(begin: 0.0, end: 0.5).animate(CurvedAnimation(
+      parent: controllerJobType,
+      curve: Curves.easeInOut,
+    ));
+
+    controller.isDropdownTradeOpen.listen((isOpen) {
+      if (isOpen) {
+        controllerTrade.forward();
+      } else {
+        controllerTrade.reverse();
+      }
+    });
+
+    controller.isDropdownJobTypeOpen.listen((isOpen) {
+      if (isOpen) {
+        controllerJobType.forward();
+      } else {
+        controllerJobType.reverse();
+      }
+    });
+  }
+
+  Animation<double> getAnimation(FieldKey fieldKey) {
+    if (fieldKey == FieldKey.trade) {
+      return animationTrade;
+    } else {
+      return animationJobType;
+    }
   }
 }
