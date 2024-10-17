@@ -20,6 +20,8 @@ import '../../di/client_module.dart';
 import '../add_rule/add_form/add_form_pop_up.dart';
 import '../custom_widget/bottom_nav_bar.dart';
 import '../custom_widget/overlay_manager.dart';
+import '../custom_widget/table_common_widget.dart';
+import 'add_form/add_form_controller.dart';
 import 'add_rule_controller.dart';
 
 class AddRulePage extends GetStatefulWidget<AddRuleController> {
@@ -363,6 +365,8 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
               _buildNoteCustomerRow(),
               const SizedBox(height: 20),
               _buildJobFormsRow(),
+              const SizedBox(height: 20),
+              _buildFormTable(),
             ],
           ),
         ),
@@ -400,19 +404,140 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
           ],
         ),
         const SizedBox(width: 10),
-        AddFormsButton(onPressed: () async {
-          await showDialog(
-            context: context,
-            builder: (BuildContext context) {
-              return AddFormPopUp(
-                onAddForm: (formList) {
-                  print('selected form list: ${formList.length}');
-                },
-              );
-            },
-          );
-        },),
+        AddFormsButton(
+          onPressed: () async {
+            await showDialog(
+              context: context,
+              builder: (BuildContext context) {
+                return AddFormPopUp(
+                  onAddForm: (formList) {
+                    print('selected form list: ${formList.length}');
+                  },
+                );
+              },
+            );
+          },
+        ),
       ],
+    );
+  }
+
+  final ScrollController _scrollHorizontal = ScrollController();
+  final ScrollController _scrollVertical = ScrollController();
+  final formList = List.generate(
+    10,
+    (i) => FormModel(
+        id: "$i",
+        industry: "Air Conditioning & Refrigerator",
+        formName: "CD/10 Oil firing installation & commissioning reposition",
+        formRefNo: "CD10",
+        type: "Asset/Visit",
+        isCheck: false),
+  );
+
+  /// form table
+  Widget _buildFormTable() {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(
+          color: AppColors.grey90,
+          width: 1.0,
+        ),
+        borderRadius: BorderRadius.circular(3.0),
+      ),
+      child: Scrollbar(
+        controller: _scrollVertical,
+        thumbVisibility: true,
+        scrollbarOrientation: ScrollbarOrientation.right,
+        child: SingleChildScrollView(
+          controller: _scrollVertical,
+          scrollDirection: Axis.vertical,
+          child: Scrollbar(
+            controller: _scrollHorizontal,
+            thumbVisibility: true,
+            scrollbarOrientation: ScrollbarOrientation.bottom,
+            child: SingleChildScrollView(
+              controller: _scrollHorizontal,
+              scrollDirection: Axis.horizontal,
+              child: DataTable(
+                headingRowHeight: 40.0,
+                headingRowColor:
+                    WidgetStateColor.resolveWith((states) => AppColors.greyFEF),
+                horizontalMargin: 12,
+                dataRowMinHeight: 48.0,
+                dataRowMaxHeight: 48.0,
+                columnSpacing: 8,
+                columns: [
+                  dataColumn(
+                    value: 'Form Name',
+                    width: 410, // 82
+                    fontWeight: FontWeightType.semiBold,
+                  ),
+                  dataColumn(
+                    value: 'Type',
+                    width: 176,
+                    fontWeight: FontWeightType.semiBold,
+                  ),
+                  dataColumn(
+                    value: 'Required on Asset',
+                    width: 218,
+                    fontWeight: FontWeightType.semiBold,
+                  ),
+                  dataColumn(
+                    value: 'Required on Visit',
+                    width: 212,
+                    fontWeight: FontWeightType.semiBold,
+                  ),
+                  dataColumn(
+                    value: 'Show On',
+                    width: 464,
+                    fontWeight: FontWeightType.semiBold,
+                  ),
+                ],
+                rows: formList
+                    .map((e) => DataRow(
+                          cells: [
+                            dataCell(
+                              value: e.formName,
+                              width: 328,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            dataCell(
+                              value: e.type,
+                              width: 96,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            DataCell(
+                              SizedBox(
+                                width: 40,
+                                child: cellCheckBox(
+                                    value: false, onChanged: (v) {}),
+                              ),
+                            ),
+                            DataCell(
+                              SizedBox(
+                                width: 40,
+                                child: cellCheckBox(
+                                    value: false, onChanged: (v) {}),
+                              ),
+                            ),
+                            DataCell(Row(
+                              children: [
+                                Expanded(child: AppText.primary('aaaaa')),
+                                IconButton(
+                                  onPressed: () {},
+                                  icon: const Icon(Icons.delete, size: 18,),
+                                )
+                              ],
+                            ))
+                          ],
+                        ))
+                    .toList(),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/config/app_colors.dart';
+import '../../custom_widget/table_common_widget.dart';
 import '../../widgets/app_text.dart';
 import 'add_form_controller.dart';
 import 'add_form_pop_up.dart';
@@ -65,41 +66,28 @@ class _FormTableWidgetState extends State<FormTableWidget> {
                   DataColumn(
                     label: SizedBox(
                       width: 40,
-                      child: SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: Checkbox(
-                          checkColor: AppColors.white,
-                          hoverColor: AppColors.greyCCC,
-                          activeColor: AppColors.green9A5,
-                          side: WidgetStateBorderSide.resolveWith(
-                            (states) => const BorderSide(
-                              width: 1.0,
-                              color: AppColors.greyCCC,
-                            ),
-                          ),
-                          value: widget.isSelectAll,
-                          onChanged: widget.toggleSelectAll,
-                        ),
+                      child: cellCheckBox(
+                        value: widget.isSelectAll,
+                        onChanged: widget.toggleSelectAll,
                       ),
                     ),
                   ),
-                  _dataColumn(
+                  dataColumn(
                     value: 'Industry',
                     width: 249,
                     fontWeight: FontWeightType.semiBold,
                   ),
-                  _dataColumn(
+                  dataColumn(
                     value: 'Form Name',
                     width: 249,
                     fontWeight: FontWeightType.semiBold,
                   ),
-                  _dataColumn(
+                  dataColumn(
                     value: 'Form Ref.No',
                     width: 120,
                     fontWeight: FontWeightType.semiBold,
                   ),
-                  _dataColumn(
+                  dataColumn(
                     value: 'Type',
                     width: 120,
                     fontWeight: FontWeightType.semiBold,
@@ -121,37 +109,25 @@ class _FormTableWidgetState extends State<FormTableWidget> {
                             DataCell(
                               SizedBox(
                                 width: 40,
-                                child: SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: Checkbox(
-                                      checkColor: AppColors.white,
-                                      hoverColor: AppColors.greyCCC,
-                                      activeColor: AppColors.green9A5,
-                                      side: WidgetStateBorderSide.resolveWith(
-                                        (states) => const BorderSide(
-                                          width: 1.0,
-                                          color: AppColors.greyCCC,
-                                        ),
-                                      ),
-                                      value: e.isCheck,
-                                      onChanged: (v) {
-                                        widget.onSelectedChanged(
-                                            v!, widget.formList.indexOf(e));
-                                      }),
+                                child: cellCheckBox(
+                                  value: e.isCheck,
+                                  onChanged: (v) {
+                                    widget.onSelectedChanged(
+                                        v!, widget.formList.indexOf(e));
+                                  },
                                 ),
                               ),
                             ),
-                            _dataCell(
+                            dataCell(
                                 value: e.industry,
                                 width: 249,
                                 overflow: TextOverflow.ellipsis),
-                            _dataCell(
+                            dataCell(
                                 value: e.formName,
                                 width: 249,
                                 overflow: TextOverflow.ellipsis),
-                            _dataCell(value: e.formRefNo, width: 120),
-                            _dataCell(value: e.type, width: 120),
+                            dataCell(value: e.formRefNo, width: 120),
+                            dataCell(value: e.type, width: 120),
                             const DataCell(
                               SizedBox(
                                 width: 74,
@@ -169,62 +145,6 @@ class _FormTableWidgetState extends State<FormTableWidget> {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  DataCell _dataCell({
-    required String value,
-    required double width,
-    FontWeightType fontWeight = FontWeightType.regular,
-    int maxLine = 1,
-    TextOverflow? overflow,
-  }) {
-    return DataCell(
-      _content(
-        value: value,
-        width: width,
-        fontWeight: fontWeight,
-        maxLine: maxLine,
-        overflow: overflow,
-      ),
-    );
-  }
-
-  DataColumn _dataColumn({
-    required String value,
-    required double width,
-    FontWeightType fontWeight = FontWeightType.regular,
-    int maxLine = 1,
-    TextOverflow? overflow,
-  }) {
-    return DataColumn(
-      label: _content(
-        value: value,
-        width: width,
-        fontWeight: fontWeight,
-        maxLine: maxLine,
-        overflow: overflow,
-      ),
-    );
-  }
-
-  Widget _content({
-    required String value,
-    required double width,
-    FontWeightType fontWeight = FontWeightType.regular,
-    int maxLine = 1,
-    TextOverflow? overflow,
-  }) {
-    return SizedBox(
-      width: width,
-      child: AppText.primary(
-        value,
-        fontSize: 13,
-        overflow: overflow,
-        fontWeight: fontWeight,
-        maxLines: maxLine,
-        color: AppColors.black54,
       ),
     );
   }
