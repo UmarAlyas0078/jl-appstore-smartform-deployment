@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
-import '../addRule/add_rule_controller.dart';
+import '../add_rule/add_rule_controller.dart';
 import 'button_smart_form.dart';
 
 class BottomNavBar extends StatelessWidget {

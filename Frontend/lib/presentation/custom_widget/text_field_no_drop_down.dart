@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 
 import '../../app/config/app_colors.dart';
 import '../../app/utils/widget_extension.dart';
-import '../addRule/add_rule_controller.dart';
+import '../add_rule/add_rule_controller.dart';
 import 'app_text_builder.dart';
 
 class RuleNameTextField extends StatelessWidget {
