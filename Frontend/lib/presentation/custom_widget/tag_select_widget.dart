@@ -36,7 +36,7 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
   }
 
   void _handleDropdownTap(GlobalKey dropdownKey, BuildContext context,
-      RxBool dropdownIcon, FieldKey fieldKey, LayerLink link) {
+      RxBool dropdownIcon, FieldKey fieldKey) {
     dropdownIcon.value = !dropdownIcon.value;
 
     if (dropdownIcon.value) {
@@ -134,21 +134,17 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
   }
 
   Widget _buildTextField(FieldKey key) {
-    final LayerLink _layerLink = LayerLink();
-
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 5),
-        child: CompositedTransformTarget(
-          link: _layerLink, // Link to synchronize with the dropdown
-          child: TextField(
+        child: TextField(
             style: AppTextBuilder.buildTextStyle(AppColors.black),
             cursorColor: Colors.black,
             controller: controller.getSearchController(key),
             decoration: InputDecoration(
               border: InputBorder.none,
               hintText: 'Select options',
-              suffixIcon: getAnimationBuilder(key, _layerLink),
+              suffixIcon: getAnimationBuilder(key),
             ),
             onTap: () {
               _handleDropdownTap(
@@ -156,19 +152,17 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
                 context,
                 controller.getDropDownState(key),
                 key,
-                _layerLink,
               );
             },
             onChanged: (value) {
               setState(() {}); // Trigger rebuild if necessary
             },
           ),
-        ),
       ),
     );
   }
 
-  AnimatedBuilder getAnimationBuilder(FieldKey key, LayerLink link) {
+  AnimatedBuilder getAnimationBuilder(FieldKey key) {
     return AnimatedBuilder(
       animation: getAnimation(key),
       builder: (context, child) {
