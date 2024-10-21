@@ -22,6 +22,45 @@ class _APIClientType implements APIClientType {
   final ParseErrorLogger? errorLogger;
 
   @override
+  Future<BasePagingResponse<CompanyFormResponse>> getCompanyForms(
+      Map<String, dynamic> queries) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    queryParameters.addAll(queries);
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options =
+        _setStreamType<BasePagingResponse<CompanyFormResponse>>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+            .compose(
+              _dio.options,
+              '/Form/GetCompanyForms',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(
+                baseUrl: _combineBaseUrls(
+              _dio.options.baseUrl,
+              baseUrl,
+            )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late BasePagingResponse<CompanyFormResponse> _value;
+    try {
+      _value = BasePagingResponse<CompanyFormResponse>.fromJson(
+        _result.data!,
+        (json) => CompanyFormResponse.fromJson(json as Map<String, dynamic>),
+      );
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<BaseResponse<UserDetailResponse>> getUserDetail(String email) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'email': email};

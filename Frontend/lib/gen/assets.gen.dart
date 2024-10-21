@@ -43,11 +43,17 @@ class $AssetsIconsGen {
   /// File path: assets/icons/ic_help.svg
   String get icHelp => 'assets/icons/ic_help.svg';
 
+  /// File path: assets/icons/ic_information.svg
+  String get icInformation => 'assets/icons/ic_information.svg';
+
   /// File path: assets/icons/ic_logo_jl.svg
   String get icLogoJl => 'assets/icons/ic_logo_jl.svg';
 
   /// File path: assets/icons/ic_logout.svg
   String get icLogout => 'assets/icons/ic_logout.svg';
+
+  /// File path: assets/icons/ic_manage.svg
+  String get icManage => 'assets/icons/ic_manage.svg';
 
   /// File path: assets/icons/ic_no_data.svg
   String get icNoData => 'assets/icons/ic_no_data.svg';
@@ -73,6 +79,9 @@ class $AssetsIconsGen {
   /// File path: assets/icons/ic_wallet.svg
   String get icWallet => 'assets/icons/ic_wallet.svg';
 
+  /// File path: assets/icons/ic_warning_error.svg
+  String get icWarningError => 'assets/icons/ic_warning_error.svg';
+
   /// List of all assets
   List<dynamic> get values => [
         icExportOutline,
@@ -85,8 +94,10 @@ class $AssetsIconsGen {
         icEditInvoice,
         icExpand,
         icHelp,
+        icInformation,
         icLogoJl,
         icLogout,
+        icManage,
         icNoData,
         icPart,
         icPdf,
@@ -94,7 +105,8 @@ class $AssetsIconsGen {
         icStepDown,
         icStepUp,
         icSupport,
-        icWallet
+        icWallet,
+        icWarningError
       ];
 }
 

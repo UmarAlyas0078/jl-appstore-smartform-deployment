@@ -1,6 +1,11 @@
 import 'package:get/get.dart';
+import 'package:smart_form_deployment/domain/usecase/get_company_form_use_case.dart';
 
 class AddFormController extends GetxController {
+  final GetCompanyFormUseCase getCompanyFormUseCase;
+
+  AddFormController({required this.getCompanyFormUseCase});
+
   var formList = RxList<FormModel>();
   var isSelectAll = false.obs;
 
