@@ -288,7 +288,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
           context: context,
           buttonKey: dropdownKey,
           items: mockItems(),
-          onItemSelect: (selectedItem) {
+          onItemSelect: (selectedItem, isCheck) {
             value.value = selectedItem.title;
             dropdownIcon.value = false;
           },
@@ -414,18 +414,20 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
           ],
         ),
         const SizedBox(width: 10),
-        AddFormsButton(onPressed: () async {
-          await showDialog(
-            context: context,
-            builder: (BuildContext context) {
-              return AddFormPopUp(
-                onAddForm: (formList) {
-                  print('selected form list: ${formList.length}');
-                },
-              );
-            },
-          );
-        },),
+        AddFormsButton(
+          onPressed: () async {
+            await showDialog(
+              context: context,
+              builder: (BuildContext context) {
+                return AddFormPopUp(
+                  onAddForm: (formList) {
+                    print('selected form list: ${formList.length}');
+                  },
+                );
+              },
+            );
+          },
+        ),
       ],
     );
   }

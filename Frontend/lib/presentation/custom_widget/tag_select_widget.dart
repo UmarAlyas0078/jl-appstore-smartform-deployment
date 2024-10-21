@@ -46,12 +46,17 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
             context: context,
             buttonKey: dropdownKey,
             items: mockItems(),
-            onItemSelect: (selectedItem) {
+            onItemSelect: (selectedItem, isCheck) {
               setState(() {
-                controller
-                    .getSelectedTagsByKey(widget.fieldKey)
-                    .add(selectedItem.title);
+                final selectedTags =
+                    controller.getSelectedTagsByKey(widget.fieldKey);
+                if (selectedTags.contains(selectedItem)) {
+                  selectedTags.remove(selectedItem);
+                } else {
+                  selectedTags.add(selectedItem);
+                }
               });
+
               controller.getDropDownState(widget.fieldKey).value = false;
             },
           );
@@ -60,11 +65,11 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
     }
   }
 
-  void selectTag(String tag) {
-    if (controller.getSelectedTagsByKey(widget.fieldKey).contains(tag)) {
-      controller.getSelectedTagsByKey(widget.fieldKey).remove(tag);
+  void selectTag(DropDownItem item) {
+    if (controller.getSelectedTagsByKey(widget.fieldKey).contains(item)) {
+      controller.getSelectedTagsByKey(widget.fieldKey).remove(item);
     } else {
-      controller.getSelectedTagsByKey(widget.fieldKey).add(tag);
+      controller.getSelectedTagsByKey(widget.fieldKey).add(item);
     }
   }
 
@@ -112,7 +117,7 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
             children: controller.getSelectedTagsByKey(key).map((tag) {
               return Chip(
                 label: Text(
-                  tag,
+                  tag.title,
                   style: const TextStyle(color: Colors.white),
                 ),
                 backgroundColor: AppColors.oceanShade11,
@@ -138,26 +143,26 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 5),
         child: TextField(
-            style: AppTextBuilder.buildTextStyle(AppColors.black),
-            cursorColor: Colors.black,
-            controller: controller.getSearchController(key),
-            decoration: InputDecoration(
-              border: InputBorder.none,
-              hintText: 'Select options',
-              suffixIcon: getAnimationBuilder(key),
-            ),
-            onTap: () {
-              _handleDropdownTap(
-                globalKey,
-                context,
-                controller.getDropDownState(key),
-                key,
-              );
-            },
-            onChanged: (value) {
-              setState(() {}); // Trigger rebuild if necessary
-            },
+          style: AppTextBuilder.buildTextStyle(AppColors.black),
+          cursorColor: Colors.black,
+          controller: controller.getSearchController(key),
+          decoration: InputDecoration(
+            border: InputBorder.none,
+            hintText: 'Select options',
+            suffixIcon: getAnimationBuilder(key),
           ),
+          onTap: () {
+            _handleDropdownTap(
+              globalKey,
+              context,
+              controller.getDropDownState(key),
+              key,
+            );
+          },
+          onChanged: (value) {
+            setState(() {}); // Trigger rebuild if necessary
+          },
+        ),
       ),
     );
   }

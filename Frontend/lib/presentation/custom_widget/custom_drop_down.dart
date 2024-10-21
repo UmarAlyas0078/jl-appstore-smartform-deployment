@@ -10,7 +10,7 @@ class OverlayDropDownWidget {
     required BuildContext context,
     required GlobalKey buttonKey,
     required List<DropDownItem> items,
-    required ValueChanged<DropDownItem> onItemSelect,
+    required ItemSelectionCallback onItemSelect, // Updated to new callback type
     bool showSubtitle = true,
     bool? isShowingError,
     required MenuDropDown menu, // Assuming MenuDropDown is an enum or similar
@@ -71,7 +71,7 @@ class OverlayDropDownWidget {
                         ? DropDownMenuWidget(
                             width: dropdownWidth,
                             onItemSelect: (selectedItem) {
-                              onItemSelect(selectedItem);
+                              onItemSelect(selectedItem, true);
                               removeOverlay();
                             },
                             items: items,
@@ -117,8 +117,9 @@ class OverlayDropDownWidget {
                           )
                         : DropDownMenuWithCheckboxWidget(
                             width: dropdownWidth,
-                            onItemSelect: (selectedItem) {
-                              onItemSelect(selectedItem);
+                            onItemSelect: (selectedItem, isCheck) {
+                              onItemSelect(selectedItem,
+                                  isCheck); // Pass item to parent callback
                             },
                             items: items,
                             itemBuilder: (item) {
@@ -174,7 +175,7 @@ class OverlayDropDownWidget {
     Overlay.of(context).insert(_overlayEntry!);
   }
 
-  // Method to remove the overlay when it's no longer needed
+// Method to remove the overlay when it's no longer needed
   void removeOverlay() {
     if (_overlayEntry != null) {
       _overlayEntry!.remove();
@@ -184,3 +185,6 @@ class OverlayDropDownWidget {
 }
 
 enum MenuDropDown { multi, single }
+
+typedef ItemSelectionCallback = void Function(
+    DropDownItem item, bool? isChecked);

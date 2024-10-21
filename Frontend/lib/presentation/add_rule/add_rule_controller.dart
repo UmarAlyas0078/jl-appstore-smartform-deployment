@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/radio_group_select.dart';
+import 'package:smart_form_deployment/presentation/model/drop_down_item.dart';
 
 import '../../di/client_module.dart';
 import '../custom_widget/overlay_manager.dart';
@@ -37,11 +38,11 @@ class AddRuleController extends GetxController with ClientModule {
   var isLoading = false.obs;
   var dropDownIcon = false.obs;
 
-  RxList<String> selectedTradeTags = <String>[].obs;
+  RxList<DropDownItem> selectedTradeTags = <DropDownItem>[].obs;
   TextEditingController searchTradeController = TextEditingController();
   RxBool isDropdownTradeOpen = false.obs;
 
-  RxList<String> selectedJobTypeTags = <String>[].obs;
+  RxList<DropDownItem> selectedJobTypeTags = <DropDownItem>[].obs;
   TextEditingController searchJobTypeController = TextEditingController();
   RxBool isDropdownJobTypeOpen = false.obs;
 
@@ -57,14 +58,6 @@ class AddRuleController extends GetxController with ClientModule {
     // Use ever to observe changes in selectedTrade and selectedJobType
     ever(selectedTrade, (_) => _updateAddButtonState());
     ever(selectedJobType, (_) => _updateAddButtonState());
-  }
-
-  void toggleTradeTag(String tag) {
-    if (selectedTradeTags.contains(tag)) {
-      selectedTradeTags.remove(tag);
-    } else {
-      selectedTradeTags.add(tag);
-    }
   }
 
   TextEditingController getSearchController(FieldKey fieldKey) {
@@ -91,19 +84,11 @@ class AddRuleController extends GetxController with ClientModule {
     }
   }
 
-  RxList<String> getSelectedTagsByKey(FieldKey fieldKey) {
+  RxList<DropDownItem> getSelectedTagsByKey(FieldKey fieldKey) {
     if (fieldKey == FieldKey.trade) {
       return selectedTradeTags;
     } else {
       return selectedJobTypeTags;
-    }
-  }
-
-  void toggleJobTypeTag(String tag) {
-    if (selectedJobTypeTags.contains(tag)) {
-      selectedJobTypeTags.remove(tag);
-    } else {
-      selectedJobTypeTags.add(tag);
     }
   }
 

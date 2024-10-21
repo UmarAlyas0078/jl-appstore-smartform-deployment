@@ -12,7 +12,7 @@ class DropDownMenuWithCheckboxWidget extends StatefulWidget {
   });
 
   final double? width;
-  final Function(DropDownItem) onItemSelect; // Callback for item selection
+  final Function(DropDownItem, bool) onItemSelect; // Callback to include state (selected/unselected)
   final List<DropDownItem> items; // List of items
   final Widget Function(DropDownItem) itemBuilder; // Function to build item UI
 
@@ -79,19 +79,18 @@ class _DropDownMenuWithCheckboxWidgetState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: List.generate(widget.items.length, (index) {
                   final DropDownItem currentItem = widget.items[index];
-
                   return MouseRegion(
                     onEnter: (_) => _updateHoveredIndex(index),
                     onExit: (_) => _updateHoveredIndex(null),
                     child: InkWell(
                       onTap: () {
-                        // Update checkbox state when the item is clicked
+                        // Handle item selection
                         setState(() {
                           _selectedCheckboxValues![index] =
-                          !_selectedCheckboxValues![index];
+                          !_selectedCheckboxValues![index]; // Toggle state
                         });
-                        // Notify parent about the selection
-                        widget.onItemSelect(currentItem);
+                        // Notify the parent about the selection
+                        widget.onItemSelect(currentItem, _selectedCheckboxValues![index]);
                       },
                       child: Container(
                         decoration: BoxDecoration(
@@ -108,11 +107,12 @@ class _DropDownMenuWithCheckboxWidgetState
                               activeColor: AppColors.cyanShade30,
                               value: _selectedCheckboxValues![index],
                               onChanged: (bool? value) {
+                                // Update checkbox state and notify parent
                                 setState(() {
                                   _selectedCheckboxValues![index] = value!;
                                 });
-                                // Notify parent about the selection
-                                widget.onItemSelect(currentItem);
+                                // Notify the parent about the selection
+                                widget.onItemSelect(currentItem, value!);
                               },
                             ),
                             const SizedBox(width: 6),
