@@ -172,9 +172,10 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
   // Method for creating a Column for Asset
   Widget _buildAssetField(String title) {
     return _buildColumn(
-      title,
-      isMandatory: true,
-      child: _buildTextEditAssetSection(),
+      'Assets Class',
+      child: const TagSelectorWidget(
+        fieldKey: FieldKey.asset,
+      ),
     );
   }
 
@@ -292,22 +293,12 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
           menu: MenuDropDown.single,
           context: context,
           buttonKey: dropdownKey,
-          items: mockItems(),
+          items: addRuleController.dropdownItems,
           onItemSelect: (selectedItem, isCheck) {
             value.value = selectedItem.title;
             dropdownIcon.value = false;
           },
         );
-  }
-
-// Specific method for building the asset section
-  Widget _buildTextEditAssetSection() {
-    return _buildColumn(
-      'Assets Class',
-      child: const TagSelectorWidget(
-        fieldKey: FieldKey.asset,
-      ),
-    );
   }
 
 // Specific method for text view with an option

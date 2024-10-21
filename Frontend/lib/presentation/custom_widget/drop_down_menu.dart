@@ -33,7 +33,6 @@ class _DropDownMenuWidgetState extends State<DropDownMenuWidget> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Calculate the width based on the longest item
         double dropdownWidth = widget.width ?? 200;
         if (widget.items.isNotEmpty) {
           final double maxItemWidth = widget.items

@@ -1,7 +1,9 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/radio_group_select.dart';
 import 'package:smart_form_deployment/presentation/model/drop_down_item.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../di/client_module.dart';
 import '../custom_widget/overlay_manager.dart';
@@ -37,6 +39,20 @@ class AddRuleController extends GetxController with ClientModule {
 
   /// form
   var formList = RxList<FormModel>();
+
+  final RxList<DropDownItem<User>> dropdownItems = <DropDownItem<User>>[].obs;
+
+  void loadItems() {
+    if (dropdownItems.isEmpty) {
+      var user1 = User("1", "John Doe");
+      var user2 = User("2", "Jane Smith");
+
+      dropdownItems.addAll([
+        DropDownItem<User>(title: "User 1", model: user1),
+        DropDownItem<User>(title: "User 2", model: user2),
+      ]);
+    }
+  }
 
   RxList<DropDownItem> selectedTradeTags = <DropDownItem>[].obs;
   TextEditingController searchTradeController = TextEditingController();
@@ -99,6 +115,7 @@ class AddRuleController extends GetxController with ClientModule {
     // Use ever to observe changes in selectedTrade and selectedJobType
     ever(selectedTrade, (_) => _updateAddButtonState());
     ever(selectedJobType, (_) => _updateAddButtonState());
+    loadItems();
   }
 
   TextEditingController getSearchController(FieldKey fieldKey) {
@@ -141,17 +158,20 @@ class AddRuleController extends GetxController with ClientModule {
     }
   }
 
-  // Method to check if an item is selected
   bool isSelected(DropDownItem item, FieldKey fieldKey) {
     switch (fieldKey) {
       case FieldKey.trade:
+        if (kDebugMode) {
+          print(
+              "IS contains or not: ${item.hashCode} ${selectedTradeTags.contains(item)} ${selectedTradeTags.length}");
+        }
         return selectedTradeTags.contains(item);
       case FieldKey.jobType:
         return selectedJobTypeTags.contains(item);
       case FieldKey.asset:
         return selectedAssetClassTags.contains(item);
       default:
-        return false; // Or handle as appropriate for your application
+        return false;
     }
   }
 

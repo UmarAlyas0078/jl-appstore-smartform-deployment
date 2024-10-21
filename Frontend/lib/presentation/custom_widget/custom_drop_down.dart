@@ -121,8 +121,10 @@ class OverlayDropDownWidget {
                             fieldKey: fieldKey,
                             width: dropdownWidth,
                             onItemSelect: (selectedItem, isCheck) {
-                              onItemSelect(selectedItem,
-                                  isCheck); // Pass item to parent callback
+                              onItemSelect(
+                                selectedItem,
+                                isCheck,
+                              ); // Pass item to parent callback
                             },
                             items: items,
                             itemBuilder: (item) {

@@ -40,8 +40,7 @@ class _DropDownMenuWithCheckboxWidgetState
   @override
   Widget build(BuildContext context) {
     double maxHeight =
-    widget.items.length > 8 ? 300.0 : widget.items.length * 50.0;
-
+        widget.items.length > 8 ? 300.0 : widget.items.length * 50.0;
     return LayoutBuilder(
       builder: (context, constraints) {
         double dropdownWidth = widget.width ?? 200;
@@ -50,7 +49,7 @@ class _DropDownMenuWithCheckboxWidgetState
               .map((item) => _getItemWidth(item))
               .reduce((a, b) => a > b ? a : b);
           dropdownWidth =
-          maxItemWidth > dropdownWidth ? maxItemWidth : dropdownWidth;
+              maxItemWidth > dropdownWidth ? maxItemWidth : dropdownWidth;
         }
 
         return Container(
@@ -80,18 +79,11 @@ class _DropDownMenuWithCheckboxWidgetState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: List.generate(widget.items.length, (index) {
                   final DropDownItem currentItem = widget.items[index];
-
                   return MouseRegion(
                     onEnter: (_) => _updateHoveredIndex(index),
                     onExit: (_) => _updateHoveredIndex(null),
                     child: InkWell(
-                      onTap: () {
-                        // Notify the parent about the selection
-                        widget.onItemSelect(
-                            currentItem,
-                            controller.isSelected(
-                                currentItem, widget.fieldKey));
-                      },
+                      onTap: () {},
                       child: Container(
                         decoration: BoxDecoration(
                           color: _hoveredIndex == index
@@ -104,13 +96,16 @@ class _DropDownMenuWithCheckboxWidgetState
                         child: Row(
                           children: [
                             Obx(() {
-                              // Use Obx to reactively update the checkbox
                               return Checkbox(
                                 activeColor: AppColors.cyanShade30,
                                 value: controller.isSelected(
-                                    currentItem, widget.fieldKey),
+                                  currentItem,
+                                  widget.fieldKey,
+                                ),
                                 onChanged: (bool? value) {
-                                  widget.onItemSelect(currentItem, value!);
+                                  if (value != null) {
+                                    widget.onItemSelect(currentItem, value);
+                                  }
                                 },
                               );
                             }),
