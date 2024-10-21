@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
+import 'package:smart_form_deployment/data/api/request/rule_request.dart';
 import 'package:smart_form_deployment/data/api/response/base_response.dart';
+import 'package:smart_form_deployment/data/api/response/rule_response.dart';
 import 'package:smart_form_deployment/data/api/response/user_detail_response.dart';
 import 'package:retrofit/dio.dart';
 import 'package:retrofit/error_logger.dart';
@@ -34,6 +36,10 @@ abstract class APIClientType {
     @retrofit.Path('ruleId') String ruleId,
     @retrofit.Path('id') String id,
   );
+
+  @retrofit.POST('/rule')
+  Future<BaseResponse<RuleResponse>> addRule(
+      @retrofit.Body() RuleRequest request);
 
   @retrofit.GET('/user')
   Future<BaseResponse<UserDetailResponse>> getUserDetail(
