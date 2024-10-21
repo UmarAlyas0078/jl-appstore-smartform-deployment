@@ -39,7 +39,6 @@ class Environment {
     required this.envName,
     required this.baseDomain,
     required this.urlAppOverview,
-    required this.appTokenClientId,
     required this.oAuthClientId,
     required this.oAuthClientSecret,
     required this.googleApiKey,
@@ -48,7 +47,6 @@ class Environment {
   final String envName;
   final String baseDomain;
   final String urlAppOverview;
-  final String appTokenClientId;
   final String oAuthClientId;
   final String oAuthClientSecret;
   final String googleApiKey;
