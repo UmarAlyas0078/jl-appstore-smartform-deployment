@@ -16,6 +16,7 @@ class AddFormController extends GetxController {
         formRefNo: "CD10",
         type: "Asset/Visit",
         isCheck: false,
+        requiredAsset: false,
         showOn: ['Accept', 'Travel'],
       ),
     );
@@ -54,8 +55,8 @@ class FormModel {
   final String formName;
   final String formRefNo;
   final String type;
-  bool requiredAsset;
-  bool requiredVisit;
+  bool? requiredAsset;
+  bool? requiredVisit;
   List<String> showOn;
   bool isCheck;
 
@@ -66,8 +67,8 @@ class FormModel {
     required this.formRefNo,
     required this.type,
     required this.isCheck,
-    this.requiredAsset = false,
-    this.requiredVisit = false,
+    this.requiredAsset,
+    this.requiredVisit,
     required this.showOn,
   });
 }

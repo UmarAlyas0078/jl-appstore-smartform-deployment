@@ -131,22 +131,29 @@ class AddRuleController extends GetxController with ClientModule {
     validateRuleName();
   }
 
-  void onAddForm(List<FormModel> forms){
+  void onAddForm(List<FormModel> forms) {
     formList.assignAll(forms);
   }
 
-  void setSelectedAssets({required selected, required int index}) {
-    print('setSelectedAssets: $index');
+  void setSelectedAssets({required selected, required FormModel form}) {
+    final index = _returnIndex(form: form);
+    if (index == -1) return;
     formList[index].requiredAsset = selected;
     formList.refresh();
   }
 
-  void setSelectedVisit({required selected, required int index}) {
+  void setSelectedVisit({required selected, required FormModel form}) {
+    final index = _returnIndex(form: form);
+    if (index == -1) return;
     formList[index].requiredVisit = selected;
     formList.refresh();
   }
 
-  void onRemoveForm(FormModel form){
+  int _returnIndex({required FormModel form}) {
+    return formList.indexOf(form);
+  }
+
+  void onRemoveForm(FormModel form) {
     formList.remove(form);
     formList.refresh();
   }

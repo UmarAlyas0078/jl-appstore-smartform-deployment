@@ -35,6 +35,10 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
   AddRuleController get addRuleController => widget.controller;
   late ScrollController _scrollController;
 
+  List<FormModel> get _formList => addRuleController.formList.toList();
+
+  int get _jobForm => _formList.length;
+
   @override
   void initState() {
     super.initState();
@@ -400,7 +404,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
           children: [
             AppTextBuilder.textViewTrigger('Job Forms'),
             const SizedBox(width: 3),
-            AppTextBuilder.semiBoldTitle('(5)', AppColors.grey30),
+            AppTextBuilder.semiBoldTitle('($_jobForm)', AppColors.grey30),
           ],
         ),
         const SizedBox(width: 10),
@@ -484,7 +488,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                         fontWeight: FontWeightType.semiBold,
                       ),
                     ],
-                    rows: addRuleController.formList
+                    rows: _formList
                         .map((e) => DataRow(
                               cells: [
                                 dataCell(
@@ -500,27 +504,31 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                                 DataCell(
                                   SizedBox(
                                     width: 40,
-                                    child: cellCheckBox(
-                                        value: e.requiredAsset,
-                                        onChanged: (v) {
-                                          addRuleController.setSelectedAssets(
-                                              selected: v,
-                                              index: addRuleController.formList
-                                                  .indexOf(e));
-                                        }),
+                                    child: e.requiredAsset != null
+                                        ? cellCheckBox(
+                                            value: e.requiredAsset,
+                                            onChanged: (v) {
+                                              addRuleController
+                                                  .setSelectedAssets(
+                                                      selected: v, form: e);
+                                            })
+                                        : const SizedBox.shrink(),
                                   ),
                                 ),
                                 DataCell(
                                   SizedBox(
                                     width: 40,
-                                    child: cellCheckBox(
-                                        value: e.requiredVisit,
-                                        onChanged: (v) {
-                                          addRuleController.setSelectedVisit(
-                                              selected: v,
-                                              index: addRuleController.formList
-                                                  .indexOf(e));
-                                        }),
+                                    child: e.requiredVisit != null
+                                        ? cellCheckBox(
+                                            value: e.requiredVisit,
+                                            onChanged: (v) {
+                                              addRuleController
+                                                  .setSelectedVisit(
+                                                selected: v,
+                                                form: e,
+                                              );
+                                            })
+                                        : const SizedBox.shrink(),
                                   ),
                                 ),
                                 DataCell(
