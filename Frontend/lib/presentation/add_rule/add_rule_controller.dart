@@ -5,6 +5,7 @@ import 'package:smart_form_deployment/presentation/model/drop_down_item.dart';
 
 import '../../di/client_module.dart';
 import '../custom_widget/overlay_manager.dart';
+import 'add_form/add_form_controller.dart';
 
 class AddRuleController extends GetxController with ClientModule {
   final isAssetVisible = false.obs;
@@ -38,6 +39,9 @@ class AddRuleController extends GetxController with ClientModule {
   var isLoading = false.obs;
   var dropDownIcon = false.obs;
 
+  /// form
+  var formList = RxList<FormModel>();
+
   RxList<DropDownItem> selectedTradeTags = <DropDownItem>[].obs;
   TextEditingController searchTradeController = TextEditingController();
   RxBool isDropdownTradeOpen = false.obs;
@@ -45,6 +49,43 @@ class AddRuleController extends GetxController with ClientModule {
   RxList<DropDownItem> selectedJobTypeTags = <DropDownItem>[].obs;
   TextEditingController searchJobTypeController = TextEditingController();
   RxBool isDropdownJobTypeOpen = false.obs;
+
+  void toggleItemSelection(String item) {
+    if (selectedItems.contains(item)) {
+      selectedItems.remove(item);
+    } else {
+      selectedItems.add(item);
+    }
+    // Update the TextField content with selected items
+    editTradeController.text = selectedItems.join(', ');
+  }
+
+  void onAddForm(List<FormModel> forms) {
+    formList.assignAll(forms);
+  }
+
+  void setSelectedAssets({required selected, required FormModel form}) {
+    final index = _returnIndex(form: form);
+    if (index == -1) return;
+    formList[index].requiredAsset = selected;
+    formList.refresh();
+  }
+
+  void setSelectedVisit({required selected, required FormModel form}) {
+    final index = _returnIndex(form: form);
+    if (index == -1) return;
+    formList[index].requiredVisit = selected;
+    formList.refresh();
+  }
+
+  int _returnIndex({required FormModel form}) {
+    return formList.indexOf(form);
+  }
+
+  void onRemoveForm(FormModel form) {
+    formList.remove(form);
+    formList.refresh();
+  }
 
   @override
   void onInit() {
@@ -90,16 +131,6 @@ class AddRuleController extends GetxController with ClientModule {
     } else {
       return selectedJobTypeTags;
     }
-  }
-
-  void toggleItemSelection(String item) {
-    if (selectedItems.contains(item)) {
-      selectedItems.remove(item);
-    } else {
-      selectedItems.add(item);
-    }
-    // Update the TextField content with selected items
-    editTradeController.text = selectedItems.join(', ');
   }
 
   void setOffAnotherDropDown(FieldKey fieldKey) {
