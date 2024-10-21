@@ -21,13 +21,9 @@ class AddRuleController extends GetxController with ClientModule {
   final selectedSite = ''.obs;
   final selectedJobType = ''.obs;
   final selectedTrade = ''.obs;
-  final selectedAsset = ''.obs;
 
-  final isDropdownCustomerOpen = false.obs;
-  final isDropDownSiteOpen = false.obs;
-  final isDropdownTrade = false.obs;
-  final isDropdownJob = false.obs;
-  final isAssetDropDown = false.obs;
+  RxBool isDropdownCustomerOpen = false.obs;
+  RxBool isDropDownSiteOpen = false.obs;
 
   final isEnableAddButton = false.obs;
 
@@ -49,6 +45,10 @@ class AddRuleController extends GetxController with ClientModule {
   RxList<DropDownItem> selectedJobTypeTags = <DropDownItem>[].obs;
   TextEditingController searchJobTypeController = TextEditingController();
   RxBool isDropdownJobTypeOpen = false.obs;
+
+  RxList<DropDownItem> selectedAssetClassTags = <DropDownItem>[].obs;
+  TextEditingController searchAssetClassController = TextEditingController();
+  RxBool isAssetDropDownOpen = false.obs;
 
   void toggleItemSelection(String item) {
     if (selectedItems.contains(item)) {
@@ -104,32 +104,54 @@ class AddRuleController extends GetxController with ClientModule {
   TextEditingController getSearchController(FieldKey fieldKey) {
     if (fieldKey == FieldKey.trade) {
       return searchTradeController;
-    } else {
+    } else if (fieldKey == FieldKey.jobType) {
       return searchJobTypeController;
+    } else {
+      return searchAssetClassController;
     }
   }
 
   void clearSelectedTagsByKey(FieldKey fieldKey) {
     if (fieldKey == FieldKey.trade) {
       selectedTradeTags.clear();
-    } else {
+    } else if (fieldKey == FieldKey.jobType) {
       selectedJobTypeTags.clear();
+    } else {
+      selectedAssetClassTags.clear();
     }
   }
 
   RxBool getDropDownState(FieldKey fieldKey) {
     if (fieldKey == FieldKey.trade) {
       return isDropdownTradeOpen;
-    } else {
+    } else if (fieldKey == FieldKey.jobType) {
       return isDropdownJobTypeOpen;
+    } else {
+      return isAssetDropDownOpen;
     }
   }
 
   RxList<DropDownItem> getSelectedTagsByKey(FieldKey fieldKey) {
     if (fieldKey == FieldKey.trade) {
       return selectedTradeTags;
-    } else {
+    } else if (fieldKey == FieldKey.jobType) {
       return selectedJobTypeTags;
+    } else {
+      return selectedAssetClassTags;
+    }
+  }
+
+  // Method to check if an item is selected
+  bool isSelected(DropDownItem item, FieldKey fieldKey) {
+    switch (fieldKey) {
+      case FieldKey.trade:
+        return selectedTradeTags.contains(item);
+      case FieldKey.jobType:
+        return selectedJobTypeTags.contains(item);
+      case FieldKey.asset:
+        return selectedAssetClassTags.contains(item);
+      default:
+        return false; // Or handle as appropriate for your application
     }
   }
 

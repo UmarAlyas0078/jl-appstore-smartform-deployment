@@ -42,6 +42,7 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
     if (dropdownIcon.value) {
       controller.setOffAnotherDropDown(fieldKey);
       OverlayManager().overlayDropDownWidget.showOverlay(
+            fieldKey: fieldKey,
             menu: MenuDropDown.multi,
             context: context,
             buttonKey: dropdownKey,
