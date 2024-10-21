@@ -4,6 +4,7 @@ import 'package:smart_form_deployment/di/config_module.dart';
 import 'package:smart_form_deployment/di/datasource_module.dart';
 import 'package:smart_form_deployment/di/repository_module.dart';
 import 'package:smart_form_deployment/presentation/home/main/home_controller.dart';
+import 'package:smart_form_deployment/presentation/manage_rules/all_sale_controller.dart';
 
 import '../../add_rule/add_form/add_form_controller.dart';
 import '../../add_rule/add_rule_controller.dart';
@@ -15,5 +16,6 @@ class HomeBinding extends Bindings
     Get.lazyPut(() => HomeController());
     Get.lazyPut(() => AddRuleController());
     Get.lazyPut(() => AddFormController());
+    Get.lazyPut(() => AllSaleController());
   }
 }
