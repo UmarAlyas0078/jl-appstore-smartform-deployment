@@ -161,10 +161,6 @@ class AddRuleController extends GetxController with ClientModule {
   bool isSelected(DropDownItem item, FieldKey fieldKey) {
     switch (fieldKey) {
       case FieldKey.trade:
-        if (kDebugMode) {
-          print(
-              "IS contains or not: ${item.hashCode} ${selectedTradeTags.contains(item)} ${selectedTradeTags.length}");
-        }
         return selectedTradeTags.contains(item);
       case FieldKey.jobType:
         return selectedJobTypeTags.contains(item);
