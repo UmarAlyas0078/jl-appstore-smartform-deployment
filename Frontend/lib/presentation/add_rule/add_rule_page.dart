@@ -20,6 +20,8 @@ import '../../di/client_module.dart';
 import '../add_rule/add_form/add_form_pop_up.dart';
 import '../custom_widget/bottom_nav_bar.dart';
 import '../custom_widget/overlay_manager.dart';
+import '../custom_widget/table_common_widget.dart';
+import 'add_form/add_form_controller.dart';
 import 'add_rule_controller.dart';
 
 class AddRulePage extends GetStatefulWidget<AddRuleController> {
@@ -32,6 +34,10 @@ class AddRulePage extends GetStatefulWidget<AddRuleController> {
 class _AddRulePageState extends State<AddRulePage> with ClientModule {
   AddRuleController get addRuleController => widget.controller;
   late ScrollController _scrollController;
+
+  List<FormModel> get _formList => addRuleController.formList.toList();
+
+  int get _jobForm => _formList.length;
 
   @override
   void initState() {
@@ -363,6 +369,8 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
               _buildNoteCustomerRow(),
               const SizedBox(height: 20),
               _buildJobFormsRow(),
+              const SizedBox(height: 20),
+              _buildFormTable(),
             ],
           ),
         ),
@@ -396,24 +404,191 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
           children: [
             AppTextBuilder.textViewTrigger('Job Forms'),
             const SizedBox(width: 3),
-            AppTextBuilder.semiBoldTitle('(5)', AppColors.grey30),
+            AppTextBuilder.semiBoldTitle('($_jobForm)', AppColors.grey30),
           ],
         ),
         const SizedBox(width: 10),
-        AddFormsButton(onPressed: () async {
-          await showDialog(
-            context: context,
-            builder: (BuildContext context) {
-              return AddFormPopUp(
-                onAddForm: (formList) {
-                  print('selected form list: ${formList.length}');
-                },
-              );
-            },
-          );
-        },),
+        AddFormsButton(
+          onPressed: () async {
+            await showDialog(
+              context: context,
+              builder: (BuildContext context) {
+                return AddFormPopUp(
+                  onAddForm: (formList) {
+                    addRuleController.onAddForm(formList);
+                  },
+                );
+              },
+            );
+          },
+        ),
       ],
     );
+  }
+
+  final ScrollController _scrollHorizontal = ScrollController();
+  final ScrollController _scrollVertical = ScrollController();
+
+  /// form table
+  Widget _buildFormTable() {
+    return Obx(() => Container(
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: AppColors.grey90,
+              width: 1.0,
+            ),
+            borderRadius: BorderRadius.circular(3.0),
+          ),
+          child: Scrollbar(
+            controller: _scrollVertical,
+            thumbVisibility: true,
+            scrollbarOrientation: ScrollbarOrientation.right,
+            child: SingleChildScrollView(
+              controller: _scrollVertical,
+              scrollDirection: Axis.vertical,
+              child: Scrollbar(
+                controller: _scrollHorizontal,
+                thumbVisibility: true,
+                scrollbarOrientation: ScrollbarOrientation.bottom,
+                child: SingleChildScrollView(
+                  controller: _scrollHorizontal,
+                  scrollDirection: Axis.horizontal,
+                  child: DataTable(
+                    headingRowHeight: 40.0,
+                    headingRowColor: WidgetStateColor.resolveWith(
+                        (states) => AppColors.greyFEF),
+                    horizontalMargin: 12,
+                    dataRowMinHeight: 48.0,
+                    dataRowMaxHeight: 48.0,
+                    columnSpacing: 8,
+                    columns: [
+                      dataColumn(
+                        value: 'Form Name',
+                        width: 410, // 82
+                        fontWeight: FontWeightType.semiBold,
+                      ),
+                      dataColumn(
+                        value: 'Type',
+                        width: 176,
+                        fontWeight: FontWeightType.semiBold,
+                      ),
+                      dataColumn(
+                        value: 'Required on Asset',
+                        width: 218,
+                        fontWeight: FontWeightType.semiBold,
+                      ),
+                      dataColumn(
+                        value: 'Required on Visit',
+                        width: 212,
+                        fontWeight: FontWeightType.semiBold,
+                      ),
+                      dataColumn(
+                        value: 'Show On',
+                        width: 464,
+                        fontWeight: FontWeightType.semiBold,
+                      ),
+                    ],
+                    rows: _formList
+                        .map((e) => DataRow(
+                              cells: [
+                                dataCell(
+                                  value: e.formName,
+                                  width: 328,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                dataCell(
+                                  value: e.type,
+                                  width: 96,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                DataCell(
+                                  SizedBox(
+                                    width: 40,
+                                    child: e.requiredAsset != null
+                                        ? cellCheckBox(
+                                            value: e.requiredAsset,
+                                            onChanged: (v) {
+                                              addRuleController
+                                                  .setSelectedAssets(
+                                                      selected: v, form: e);
+                                            })
+                                        : const SizedBox.shrink(),
+                                  ),
+                                ),
+                                DataCell(
+                                  SizedBox(
+                                    width: 40,
+                                    child: e.requiredVisit != null
+                                        ? cellCheckBox(
+                                            value: e.requiredVisit,
+                                            onChanged: (v) {
+                                              addRuleController
+                                                  .setSelectedVisit(
+                                                selected: v,
+                                                form: e,
+                                              );
+                                            })
+                                        : const SizedBox.shrink(),
+                                  ),
+                                ),
+                                DataCell(
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Wrap(
+                                          crossAxisAlignment:
+                                              WrapCrossAlignment.center,
+                                          runSpacing: 2,
+                                          spacing: 2,
+                                          children: [
+                                            // Display the chips in the row
+                                            ...e.showOn.map((s) => Chip(
+                                                  backgroundColor:
+                                                      AppColors.green8DB,
+                                                  padding:
+                                                      const EdgeInsets.all(4),
+                                                  label: AppText.primary(
+                                                    s,
+                                                    fontSize: 13.0,
+                                                    color: AppColors.whiteF5,
+                                                  ),
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            4), // Set the border radius here
+                                                  ),
+                                                  deleteIconColor:
+                                                      AppColors.whiteF5,
+                                                  deleteIcon: const Icon(
+                                                    Icons.close,
+                                                    size: 14,
+                                                  ),
+                                                  onDeleted: () {},
+                                                )),
+                                          ],
+                                        ),
+                                      ),
+                                      IconButton(
+                                        onPressed: () {
+                                          addRuleController.onRemoveForm(e);
+                                        },
+                                        icon: const Icon(
+                                          Icons.delete,
+                                          size: 18,
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                )
+                              ],
+                            ))
+                        .toList(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ));
   }
 
   Widget _buildActionColumn(

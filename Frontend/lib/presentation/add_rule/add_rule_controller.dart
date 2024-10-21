@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
+import 'package:smart_form_deployment/presentation/add_rule/add_form/add_form_controller.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/radio_group_select.dart';
 
 import '../../di/client_module.dart';
@@ -35,6 +36,9 @@ class AddRuleController extends GetxController with ClientModule {
   var searchQuery = ''.obs; // Observable for the search query
   var isLoading = false.obs;
   var dropDownIcon = false.obs;
+
+  /// form
+  var formList = RxList<FormModel>();
 
   void toggleItemSelection(String item) {
     if (selectedItems.contains(item)) {
@@ -125,6 +129,33 @@ class AddRuleController extends GetxController with ClientModule {
   void onPress() {
     editRuleNameController.clear();
     validateRuleName();
+  }
+
+  void onAddForm(List<FormModel> forms) {
+    formList.assignAll(forms);
+  }
+
+  void setSelectedAssets({required selected, required FormModel form}) {
+    final index = _returnIndex(form: form);
+    if (index == -1) return;
+    formList[index].requiredAsset = selected;
+    formList.refresh();
+  }
+
+  void setSelectedVisit({required selected, required FormModel form}) {
+    final index = _returnIndex(form: form);
+    if (index == -1) return;
+    formList[index].requiredVisit = selected;
+    formList.refresh();
+  }
+
+  int _returnIndex({required FormModel form}) {
+    return formList.indexOf(form);
+  }
+
+  void onRemoveForm(FormModel form) {
+    formList.remove(form);
+    formList.refresh();
   }
 
   @override
