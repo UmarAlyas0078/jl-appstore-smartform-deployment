@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../model/drop_down_item.dart';
 import 'drop_down_menu.dart';
+import 'drop_down_menu_with_combo_box.dart';
 
 class OverlayDropDownWidget {
   OverlayEntry? _overlayEntry;
@@ -9,11 +10,13 @@ class OverlayDropDownWidget {
     required BuildContext context,
     required GlobalKey buttonKey,
     required List<DropDownItem> items,
-    required ValueChanged<DropDownItem> onItemSelect,
+    required ItemSelectionCallback onItemSelect, // Updated to new callback type
     bool showSubtitle = true,
     bool? isShowingError,
+    required MenuDropDown menu, // Assuming MenuDropDown is an enum or similar
   }) {
-    // Create the overlay entry
+    removeOverlay();
+
     _overlayEntry = OverlayEntry(
       builder: (context) {
         final RenderBox? renderBox =
@@ -64,53 +67,101 @@ class OverlayDropDownWidget {
                         ),
                       ],
                     ),
-                    child: DropDownMenuWidget(
-                      width: dropdownWidth,
-                      // Match dropdown width to calculated width
-                      onItemSelect: (selectedItem) {
-                        onItemSelect(selectedItem);
-                        removeOverlay();
-                      },
-                      items: items,
-                      itemBuilder: (item) {
-                        return Container(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 8, horizontal: 12),
-                          child: showSubtitle && item.subtitle != null
-                              ? Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      item.title,
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.black,
+                    child: menu == MenuDropDown.single
+                        ? DropDownMenuWidget(
+                            width: dropdownWidth,
+                            onItemSelect: (selectedItem) {
+                              onItemSelect(selectedItem, true);
+                              removeOverlay();
+                            },
+                            items: items,
+                            itemBuilder: (item) {
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 8, horizontal: 12),
+                                child: showSubtitle && item.subtitle != null
+                                    ? Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            item.title,
+                                            style: const TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.black,
+                                            ),
+                                          ),
+                                          if (item.subtitle != null)
+                                            const SizedBox(height: 4),
+                                          Text(
+                                            item.subtitle!,
+                                            style: const TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w400,
+                                              color: Colors.grey,
+                                            ),
+                                          ),
+                                        ],
+                                      )
+                                    : Text(
+                                        item.title,
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.black,
+                                        ),
                                       ),
-                                    ),
-                                    if (item.subtitle != null)
-                                      const SizedBox(height: 4),
-                                    Text(
-                                      item.subtitle!,
-                                      style: const TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w400,
-                                        color: Colors.grey,
+                              );
+                            },
+                          )
+                        : DropDownMenuWithCheckboxWidget(
+                            width: dropdownWidth,
+                            onItemSelect: (selectedItem, isCheck) {
+                              onItemSelect(selectedItem,
+                                  isCheck); // Pass item to parent callback
+                            },
+                            items: items,
+                            itemBuilder: (item) {
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 8, horizontal: 12),
+                                child: showSubtitle && item.subtitle != null
+                                    ? Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            item.title,
+                                            style: const TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.black,
+                                            ),
+                                          ),
+                                          if (item.subtitle != null)
+                                            const SizedBox(height: 4),
+                                          Text(
+                                            item.subtitle!,
+                                            style: const TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w400,
+                                              color: Colors.grey,
+                                            ),
+                                          ),
+                                        ],
+                                      )
+                                    : Text(
+                                        item.title,
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.black,
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                )
-                              : Text(
-                                  item.title,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                        );
-                      },
-                    ),
+                              );
+                            },
+                          ),
                   ),
                 ),
               ),
@@ -124,7 +175,7 @@ class OverlayDropDownWidget {
     Overlay.of(context).insert(_overlayEntry!);
   }
 
-  // Method to remove the overlay when it's no longer needed
+// Method to remove the overlay when it's no longer needed
   void removeOverlay() {
     if (_overlayEntry != null) {
       _overlayEntry!.remove();
@@ -132,3 +183,8 @@ class OverlayDropDownWidget {
     }
   }
 }
+
+enum MenuDropDown { multi, single }
+
+typedef ItemSelectionCallback = void Function(
+    DropDownItem item, bool? isChecked);
