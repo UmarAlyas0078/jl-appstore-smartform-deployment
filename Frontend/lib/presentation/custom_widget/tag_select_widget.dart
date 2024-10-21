@@ -35,17 +35,22 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
     initAnimationState();
   }
 
-  void _handleDropdownTap(GlobalKey dropdownKey, BuildContext context,
-      RxBool dropdownIcon, FieldKey fieldKey) {
+  void _handleDropdownTap(
+    GlobalKey dropdownKey,
+    BuildContext context,
+    RxBool dropdownIcon,
+    FieldKey fieldKey,
+  ) {
     dropdownIcon.value = !dropdownIcon.value;
 
     if (dropdownIcon.value) {
       controller.setOffAnotherDropDown(fieldKey);
       OverlayManager().overlayDropDownWidget.showOverlay(
+            fieldKey: fieldKey,
             menu: MenuDropDown.multi,
             context: context,
             buttonKey: dropdownKey,
-            items: mockItems(),
+            items: controller.dropdownItems,
             onItemSelect: (selectedItem, isCheck) {
               setState(() {
                 final selectedTags =
@@ -71,6 +76,7 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
     } else {
       controller.getSelectedTagsByKey(widget.fieldKey).add(item);
     }
+    controller.getSelectedTagsByKey(widget.fieldKey).refresh();
   }
 
   @override

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../add_rule/add_rule_controller.dart';
 import '../model/drop_down_item.dart';
 import 'drop_down_menu.dart';
 import 'drop_down_menu_with_combo_box.dart';
@@ -6,15 +7,16 @@ import 'drop_down_menu_with_combo_box.dart';
 class OverlayDropDownWidget {
   OverlayEntry? _overlayEntry;
 
-  void showOverlay({
-    required BuildContext context,
-    required GlobalKey buttonKey,
-    required List<DropDownItem> items,
-    required ItemSelectionCallback onItemSelect, // Updated to new callback type
-    bool showSubtitle = true,
-    bool? isShowingError,
-    required MenuDropDown menu, // Assuming MenuDropDown is an enum or similar
-  }) {
+  void showOverlay(
+      {required BuildContext context,
+      required GlobalKey buttonKey,
+      required List<DropDownItem> items,
+      required ItemSelectionCallback
+          onItemSelect, // Updated to new callback type
+      bool showSubtitle = true,
+      bool? isShowingError,
+      required MenuDropDown menu,
+      required FieldKey fieldKey}) {
     removeOverlay();
 
     _overlayEntry = OverlayEntry(
@@ -116,10 +118,13 @@ class OverlayDropDownWidget {
                             },
                           )
                         : DropDownMenuWithCheckboxWidget(
+                            fieldKey: fieldKey,
                             width: dropdownWidth,
                             onItemSelect: (selectedItem, isCheck) {
-                              onItemSelect(selectedItem,
-                                  isCheck); // Pass item to parent callback
+                              onItemSelect(
+                                selectedItem,
+                                isCheck,
+                              ); // Pass item to parent callback
                             },
                             items: items,
                             itemBuilder: (item) {

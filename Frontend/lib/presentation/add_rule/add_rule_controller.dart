@@ -1,7 +1,9 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/radio_group_select.dart';
 import 'package:smart_form_deployment/presentation/model/drop_down_item.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../di/client_module.dart';
 import '../custom_widget/overlay_manager.dart';
@@ -21,13 +23,9 @@ class AddRuleController extends GetxController with ClientModule {
   final selectedSite = ''.obs;
   final selectedJobType = ''.obs;
   final selectedTrade = ''.obs;
-  final selectedAsset = ''.obs;
 
-  final isDropdownCustomerOpen = false.obs;
-  final isDropDownSiteOpen = false.obs;
-  final isDropdownTrade = false.obs;
-  final isDropdownJob = false.obs;
-  final isAssetDropDown = false.obs;
+  RxBool isDropdownCustomerOpen = false.obs;
+  RxBool isDropDownSiteOpen = false.obs;
 
   final isEnableAddButton = false.obs;
 
@@ -42,6 +40,20 @@ class AddRuleController extends GetxController with ClientModule {
   /// form
   var formList = RxList<FormModel>();
 
+  final RxList<DropDownItem<User>> dropdownItems = <DropDownItem<User>>[].obs;
+
+  void loadItems() {
+    if (dropdownItems.isEmpty) {
+      var user1 = User("1", "John Doe");
+      var user2 = User("2", "Jane Smith");
+
+      dropdownItems.addAll([
+        DropDownItem<User>(title: "User 1", model: user1),
+        DropDownItem<User>(title: "User 2", model: user2),
+      ]);
+    }
+  }
+
   RxList<DropDownItem> selectedTradeTags = <DropDownItem>[].obs;
   TextEditingController searchTradeController = TextEditingController();
   RxBool isDropdownTradeOpen = false.obs;
@@ -49,6 +61,10 @@ class AddRuleController extends GetxController with ClientModule {
   RxList<DropDownItem> selectedJobTypeTags = <DropDownItem>[].obs;
   TextEditingController searchJobTypeController = TextEditingController();
   RxBool isDropdownJobTypeOpen = false.obs;
+
+  RxList<DropDownItem> selectedAssetClassTags = <DropDownItem>[].obs;
+  TextEditingController searchAssetClassController = TextEditingController();
+  RxBool isAssetDropDownOpen = false.obs;
 
   void toggleItemSelection(String item) {
     if (selectedItems.contains(item)) {
@@ -99,37 +115,59 @@ class AddRuleController extends GetxController with ClientModule {
     // Use ever to observe changes in selectedTrade and selectedJobType
     ever(selectedTrade, (_) => _updateAddButtonState());
     ever(selectedJobType, (_) => _updateAddButtonState());
+    loadItems();
   }
 
   TextEditingController getSearchController(FieldKey fieldKey) {
     if (fieldKey == FieldKey.trade) {
       return searchTradeController;
-    } else {
+    } else if (fieldKey == FieldKey.jobType) {
       return searchJobTypeController;
+    } else {
+      return searchAssetClassController;
     }
   }
 
   void clearSelectedTagsByKey(FieldKey fieldKey) {
     if (fieldKey == FieldKey.trade) {
       selectedTradeTags.clear();
-    } else {
+    } else if (fieldKey == FieldKey.jobType) {
       selectedJobTypeTags.clear();
+    } else {
+      selectedAssetClassTags.clear();
     }
   }
 
   RxBool getDropDownState(FieldKey fieldKey) {
     if (fieldKey == FieldKey.trade) {
       return isDropdownTradeOpen;
-    } else {
+    } else if (fieldKey == FieldKey.jobType) {
       return isDropdownJobTypeOpen;
+    } else {
+      return isAssetDropDownOpen;
     }
   }
 
   RxList<DropDownItem> getSelectedTagsByKey(FieldKey fieldKey) {
     if (fieldKey == FieldKey.trade) {
       return selectedTradeTags;
-    } else {
+    } else if (fieldKey == FieldKey.jobType) {
       return selectedJobTypeTags;
+    } else {
+      return selectedAssetClassTags;
+    }
+  }
+
+  bool isSelected(DropDownItem item, FieldKey fieldKey) {
+    switch (fieldKey) {
+      case FieldKey.trade:
+        return selectedTradeTags.contains(item);
+      case FieldKey.jobType:
+        return selectedJobTypeTags.contains(item);
+      case FieldKey.asset:
+        return selectedAssetClassTags.contains(item);
+      default:
+        return false;
     }
   }
 

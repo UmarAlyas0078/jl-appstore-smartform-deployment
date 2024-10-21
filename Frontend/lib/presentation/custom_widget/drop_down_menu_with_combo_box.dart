@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:smart_form_deployment/presentation/add_rule/add_rule_controller.dart';
 import '../../app/config/app_colors.dart';
 import '../model/drop_down_item.dart';
 
@@ -9,12 +11,14 @@ class DropDownMenuWithCheckboxWidget extends StatefulWidget {
     required this.onItemSelect,
     required this.items,
     required this.itemBuilder,
+    required this.fieldKey,
   });
 
   final double? width;
-  final Function(DropDownItem, bool) onItemSelect; // Callback to include state (selected/unselected)
+  final Function(DropDownItem, bool) onItemSelect;
   final List<DropDownItem> items; // List of items
   final Widget Function(DropDownItem) itemBuilder; // Function to build item UI
+  final FieldKey fieldKey;
 
   @override
   _DropDownMenuWithCheckboxWidgetState createState() =>
@@ -24,23 +28,19 @@ class DropDownMenuWithCheckboxWidget extends StatefulWidget {
 class _DropDownMenuWithCheckboxWidgetState
     extends State<DropDownMenuWithCheckboxWidget> {
   // To track the index of the currently hovered item
-  int? _hoveredIndex;
 
-  // Track checked state for each item
-  List<bool>? _selectedCheckboxValues;
+  AddRuleController controller = Get.find();
+  int? _hoveredIndex;
 
   @override
   void initState() {
     super.initState();
-    // Initialize checkbox values based on the number of items
-    _selectedCheckboxValues = List.filled(widget.items.length, false);
   }
 
   @override
   Widget build(BuildContext context) {
     double maxHeight =
-    widget.items.length > 8 ? 300.0 : widget.items.length * 50.0;
-
+        widget.items.length > 8 ? 300.0 : widget.items.length * 50.0;
     return LayoutBuilder(
       builder: (context, constraints) {
         double dropdownWidth = widget.width ?? 200;
@@ -49,7 +49,7 @@ class _DropDownMenuWithCheckboxWidgetState
               .map((item) => _getItemWidth(item))
               .reduce((a, b) => a > b ? a : b);
           dropdownWidth =
-          maxItemWidth > dropdownWidth ? maxItemWidth : dropdownWidth;
+              maxItemWidth > dropdownWidth ? maxItemWidth : dropdownWidth;
         }
 
         return Container(
@@ -83,15 +83,7 @@ class _DropDownMenuWithCheckboxWidgetState
                     onEnter: (_) => _updateHoveredIndex(index),
                     onExit: (_) => _updateHoveredIndex(null),
                     child: InkWell(
-                      onTap: () {
-                        // Handle item selection
-                        setState(() {
-                          _selectedCheckboxValues![index] =
-                          !_selectedCheckboxValues![index]; // Toggle state
-                        });
-                        // Notify the parent about the selection
-                        widget.onItemSelect(currentItem, _selectedCheckboxValues![index]);
-                      },
+                      onTap: () {},
                       child: Container(
                         decoration: BoxDecoration(
                           color: _hoveredIndex == index
@@ -103,20 +95,21 @@ class _DropDownMenuWithCheckboxWidgetState
                             horizontal: 8, vertical: 4),
                         child: Row(
                           children: [
-                            Checkbox(
-                              activeColor: AppColors.cyanShade30,
-                              value: _selectedCheckboxValues![index],
-                              onChanged: (bool? value) {
-                                // Update checkbox state and notify parent
-                                setState(() {
-                                  _selectedCheckboxValues![index] = value!;
-                                });
-                                // Notify the parent about the selection
-                                widget.onItemSelect(currentItem, value!);
-                              },
-                            ),
+                            Obx(() {
+                              return Checkbox(
+                                activeColor: AppColors.cyanShade30,
+                                value: controller.isSelected(
+                                  currentItem,
+                                  widget.fieldKey,
+                                ),
+                                onChanged: (bool? value) {
+                                  if (value != null) {
+                                    widget.onItemSelect(currentItem, value);
+                                  }
+                                },
+                              );
+                            }),
                             const SizedBox(width: 6),
-                            // The text part of each dropdown item
                             widget.itemBuilder(currentItem),
                           ],
                         ),
