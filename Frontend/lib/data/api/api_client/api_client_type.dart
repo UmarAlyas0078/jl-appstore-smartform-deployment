@@ -8,6 +8,7 @@ import 'package:retrofit/retrofit.dart' as retrofit;
 
 import '../response/company_form_response.dart';
 import '../request/company_form_request.dart';
+import '../response/delete_company_form_response.dart';
 import '../response/get_company_form_response.dart';
 
 part 'api_client_type.g.dart';
@@ -18,12 +19,20 @@ abstract class APIClientType {
 
   @retrofit.GET('/Form/GetCompanyForms')
   Future<BasePagingResponse<GetCompanyFormResponse>> getCompanyForms(
-    @retrofit.Queries() Map<String, dynamic> queries,
-  );
+      @retrofit.Queries() Map<String, dynamic> queries);
 
   @retrofit.PUT('/form')
   Future<BaseResponse<CompanyFormResponse>> updateCompanyForm(
-    @retrofit.Body() CompanyFormRequest request,
+      @retrofit.Body() CompanyFormRequest request);
+
+  @retrofit.POST('/form')
+  Future<BaseResponse<CompanyFormResponse>> addCompanyForm(
+      @retrofit.Body() CompanyFormRequest request);
+
+  @retrofit.DELETE('/form/{ruleId}/{id}')
+  Future<BaseResponse<DeleteCompanyFormResponse>> deleteCompanyForm(
+    @retrofit.Path('ruleId') String ruleId,
+    @retrofit.Path('id') String id,
   );
 
   @retrofit.GET('/user')

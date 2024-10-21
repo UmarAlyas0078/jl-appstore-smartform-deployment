@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:smart_form_deployment/data/api/request/company_form_request.dart';
+import 'package:smart_form_deployment/data/api/request/delete_company_form_request.dart';
 import 'package:smart_form_deployment/data/api/response/company_form_response.dart';
+import 'package:smart_form_deployment/data/api/response/delete_company_form_response.dart';
 import 'package:smart_form_deployment/data/api/response/get_company_form_response.dart';
 
 import '../../api/api_client/api_client_type.dart';
@@ -31,6 +33,27 @@ class CompanyFormDatasourceImpl implements CompanyFormDatasource {
       CompanyFormRequest request) async {
     try {
       final response = await apiClient.updateCompanyForm(request);
+      return response.data;
+    } on DioException catch (error) {
+      throw BaseErrorResponse.handleErrorResponse(error);
+    }
+  }
+
+  @override
+  Future<CompanyFormResponse?> addCompanyForm(
+      CompanyFormRequest request) async {
+    try {
+      final response = await apiClient.addCompanyForm(request);
+      return response.data;
+    } on DioException catch (error) {
+      throw BaseErrorResponse.handleErrorResponse(error);
+    }
+  }
+
+  @override
+  Future<DeleteCompanyFormResponse?> deleteCompanyForm(DeleteCompanyFormRequest request) async{
+    try {
+      final response = await apiClient.deleteCompanyForm(request.ruleId, request.id);
       return response.data;
     } on DioException catch (error) {
       throw BaseErrorResponse.handleErrorResponse(error);
