@@ -62,6 +62,12 @@ abstract class AppIcon {
 
   static AppIconBuilder get icManage =>
       AppIconBuilder('${_assetPath}ic_manage.svg');
+
+  static AppIconBuilder get icInformation =>
+      AppIconBuilder('${_assetPath}ic_information.svg');
+
+  static AppIconBuilder get icWarningError =>
+      AppIconBuilder('${_assetPath}ic_warning_error.svg');
 }
 
 class AppIconBuilder {

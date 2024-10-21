@@ -12,6 +12,7 @@ dependencies:
   json_annotation: ^4.9.0
 
   encrypt: ^5.0.3
+  uuid: ^3.0.6 # Check for the latest version on pub.dev
 
   # User interface
   cupertino_icons: ^1.0.8

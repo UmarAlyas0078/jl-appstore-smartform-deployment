@@ -80,7 +80,8 @@ class _DrawTextViewState extends State<DrawTextView> {
                   });
                 },
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
                   child: Row(
                     mainAxisSize: MainAxisSize.max,
                     children: <Widget>[
@@ -91,9 +92,11 @@ class _DrawTextViewState extends State<DrawTextView> {
                       const SizedBox(width: 10), // Right margin
                       AppText.regular(
                         widget.text.tr,
-                        fontWeight: (widget.fontWeightType == FontWeightType.semiBold) ||
+                        fontWeight: (widget.fontWeightType ==
+                                    FontWeightType.semiBold) ||
                                 _isPressed ||
-                                _isHovered
+                                _isHovered ||
+                                widget.selected
                             ? FontWeightType.semiBold
                             : FontWeightType.regular,
                       ),

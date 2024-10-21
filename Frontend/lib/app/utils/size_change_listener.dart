@@ -5,10 +5,10 @@ class SizeChangeListener extends StatefulWidget {
   final Function(Size newSize) onSizeChange;
 
   const SizeChangeListener({
-    Key? key,
+    super.key,
     required this.child,
     required this.onSizeChange,
-  }) : super(key: key);
+  });
 
   @override
   _SizeChangeListenerState createState() => _SizeChangeListenerState();

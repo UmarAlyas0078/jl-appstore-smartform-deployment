@@ -83,6 +83,7 @@ class AppColors {
   static const black = Color.fromRGBO(0, 0, 0, 1);
   static const black333 = Color.fromRGBO(51, 51, 51, 1);
   static const blackE8E = Color(0xff8E8E8E);
+  static const black54 = Color(0xff545454);
   static const black0E0 = Color(0xffE0E0E0);
   static const black12 = Color(0x1F000000);
   static const black24 = Color(0x3D000000);
