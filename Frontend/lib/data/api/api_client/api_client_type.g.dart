@@ -22,7 +22,7 @@ class _APIClientType implements APIClientType {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<BasePagingResponse<CompanyFormResponse>> getCompanyForms(
+  Future<BasePagingResponse<GetCompanyFormResponse>> getCompanyForms(
       Map<String, dynamic> queries) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
@@ -30,7 +30,7 @@ class _APIClientType implements APIClientType {
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options =
-        _setStreamType<BasePagingResponse<CompanyFormResponse>>(Options(
+        _setStreamType<BasePagingResponse<GetCompanyFormResponse>>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -47,9 +47,47 @@ class _APIClientType implements APIClientType {
               baseUrl,
             )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late BasePagingResponse<CompanyFormResponse> _value;
+    late BasePagingResponse<GetCompanyFormResponse> _value;
     try {
-      _value = BasePagingResponse<CompanyFormResponse>.fromJson(
+      _value = BasePagingResponse<GetCompanyFormResponse>.fromJson(
+        _result.data!,
+        (json) => GetCompanyFormResponse.fromJson(json as Map<String, dynamic>),
+      );
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<BaseResponse<CompanyFormResponse>> updateCompanyForm(
+      CompanyFormRequest request) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(request.toJson());
+    final _options = _setStreamType<BaseResponse<CompanyFormResponse>>(Options(
+      method: 'PUT',
+      headers: _headers,
+      extra: _extra,
+    )
+        .compose(
+          _dio.options,
+          '/form',
+          queryParameters: queryParameters,
+          data: _data,
+        )
+        .copyWith(
+            baseUrl: _combineBaseUrls(
+          _dio.options.baseUrl,
+          baseUrl,
+        )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late BaseResponse<CompanyFormResponse> _value;
+    try {
+      _value = BaseResponse<CompanyFormResponse>.fromJson(
         _result.data!,
         (json) => CompanyFormResponse.fromJson(json as Map<String, dynamic>),
       );

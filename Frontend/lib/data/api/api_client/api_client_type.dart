@@ -7,6 +7,8 @@ import 'package:retrofit/http.dart';
 import 'package:retrofit/retrofit.dart' as retrofit;
 
 import '../response/company_form_response.dart';
+import '../request/company_form_request.dart';
+import '../response/get_company_form_response.dart';
 
 part 'api_client_type.g.dart';
 
@@ -15,8 +17,13 @@ abstract class APIClientType {
   factory APIClientType(Dio dio, {String baseUrl}) = _APIClientType;
 
   @retrofit.GET('/Form/GetCompanyForms')
-  Future<BasePagingResponse<CompanyFormResponse>> getCompanyForms(
+  Future<BasePagingResponse<GetCompanyFormResponse>> getCompanyForms(
     @retrofit.Queries() Map<String, dynamic> queries,
+  );
+
+  @retrofit.PUT('/form')
+  Future<BaseResponse<CompanyFormResponse>> updateCompanyForm(
+    @retrofit.Body() CompanyFormRequest request,
   );
 
   @retrofit.GET('/user')
