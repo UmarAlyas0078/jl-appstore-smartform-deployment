@@ -4,6 +4,7 @@ import 'package:smart_form_deployment/presentation/custom_widget/custom_drop_dow
 import 'package:smart_form_deployment/presentation/model/drop_down_item.dart';
 
 import '../../app/config/app_colors.dart';
+import '../../app/config/app_enum.dart';
 import '../add_rule/add_rule_controller.dart';
 import 'app_text_builder.dart';
 import 'overlay_manager.dart';

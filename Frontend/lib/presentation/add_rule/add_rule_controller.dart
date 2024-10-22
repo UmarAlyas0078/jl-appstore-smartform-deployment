@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/radio_group_select.dart';
 import 'package:smart_form_deployment/presentation/model/drop_down_item.dart';
 
+import '../../app/config/app_enum.dart';
 import '../../di/client_module.dart';
 import '../../domain/entity/company_form_entity.dart';
 import '../custom_widget/overlay_manager.dart';
@@ -249,5 +250,3 @@ class AddRuleController extends GetxController with ClientModule {
     super.onClose();
   }
 }
-
-enum FieldKey { customer, site, asset, jobType, trade }

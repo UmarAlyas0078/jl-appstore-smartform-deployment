@@ -12,6 +12,7 @@ import 'package:smart_form_deployment/presentation/custom_widget/tag_select_widg
 import 'package:smart_form_deployment/presentation/custom_widget/text_field_no_drop_down.dart';
 import 'package:smart_form_deployment/presentation/widgets/app_text.dart';
 
+import '../../app/config/app_enum.dart';
 import '../../app/services/responsive.dart';
 import '../../di/client_module.dart';
 import '../../domain/entity/company_form_entity.dart';
