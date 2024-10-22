@@ -7,6 +7,7 @@ class CompanyFormPagingEntity {
     required this.totalForms,
   });
 }
+
 class CompanyFormEntity {
   int? formId;
   String? uniqueId;
@@ -16,6 +17,8 @@ class CompanyFormEntity {
   bool? isAsset;
   bool? isVisit;
   String? industry;
+  List<ShowOnEntity>? showOnEntities;
+  bool isCheck;
 
   CompanyFormEntity({
     this.formId,
@@ -26,6 +29,8 @@ class CompanyFormEntity {
     this.isAsset,
     this.isVisit,
     this.industry,
+    this.showOnEntities,
+    this.isCheck = false,
   });
 
   CompanyFormEntity copyWith({
@@ -37,6 +42,8 @@ class CompanyFormEntity {
     bool? isAsset,
     bool? isVisit,
     String? industry,
+    List<ShowOnEntity>? showOnEntities,
+    bool? isCheck,
   }) =>
       CompanyFormEntity(
         formId: formId ?? this.formId,
@@ -47,5 +54,26 @@ class CompanyFormEntity {
         isAsset: isAsset ?? this.isAsset,
         isVisit: isVisit ?? this.isVisit,
         industry: industry ?? this.industry,
+        showOnEntities: showOnEntities ?? this.showOnEntities,
+        isCheck: isCheck ?? this.isCheck,
+      );
+}
+
+class ShowOnEntity {
+  int? id;
+  String? name;
+
+  ShowOnEntity({
+    this.id,
+    this.name,
+  });
+
+  ShowOnEntity copyWith({
+    int? id,
+    String? name,
+  }) =>
+      ShowOnEntity(
+        id: id ?? this.id,
+        name: name ?? this.name,
       );
 }

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_form_deployment/app/config/app_colors.dart';
@@ -9,18 +8,20 @@ import 'package:smart_form_deployment/presentation/custom_widget/app_text_builde
 import 'package:smart_form_deployment/presentation/custom_widget/custom_drop_down.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/tag_select_widget.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/text_field_no_drop_down.dart';
-import 'package:smart_form_deployment/presentation/model/drop_down_item.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/error_notification.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/radio_group_select.dart';
+import 'package:smart_form_deployment/presentation/custom_widget/tag_select_widget.dart';
+import 'package:smart_form_deployment/presentation/custom_widget/text_field_no_drop_down.dart';
 import 'package:smart_form_deployment/presentation/widgets/app_text.dart';
 
+import '../../app/config/app_enum.dart';
 import '../../app/services/responsive.dart';
 import '../../di/client_module.dart';
+import '../../domain/entity/company_form_entity.dart';
 import '../add_rule/add_form/add_form_pop_up.dart';
 import '../custom_widget/bottom_nav_bar.dart';
 import '../custom_widget/overlay_manager.dart';
 import '../custom_widget/table_common_widget.dart';
-import 'add_form/add_form_controller.dart';
 import 'add_rule_controller.dart';
 
 class AddRulePage extends GetStatefulWidget<AddRuleController> {
@@ -34,7 +35,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
   AddRuleController get addRuleController => widget.controller;
   late ScrollController _scrollController;
 
-  List<FormModel> get _formList => addRuleController.formList.toList();
+  List<CompanyFormEntity> get _formList => addRuleController.formList.toList();
 
   int get _jobForm => _formList.length;
 
@@ -289,11 +290,11 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
       RxString value, RxBool dropdownIcon, FieldKey key) {
     addRuleController.setOffAnotherDropDown(key);
     OverlayManager().overlayDropDownWidget.showOverlay(
-        fieldKey: key,
+          fieldKey: key,
           menu: MenuDropDown.single,
           context: context,
           buttonKey: dropdownKey,
-          items: addRuleController.dropdownItems,
+          items: addRuleController.getMockingDropDownByFieldKey(key),
           onItemSelect: (selectedItem, isCheck) {
             value.value = selectedItem.title;
             dropdownIcon.value = false;
@@ -401,33 +402,33 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
 
 // Helper method to create the job forms row
   Widget _buildJobFormsRow() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Row(
+    return Obx(() => Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            AppTextBuilder.textViewTrigger('Job Forms'),
-            const SizedBox(width: 3),
-            AppTextBuilder.semiBoldTitle('($_jobForm)', AppColors.grey30),
-          ],
-        ),
-        const SizedBox(width: 10),
-        AddFormsButton(
-          onPressed: () async {
-            await showDialog(
-              context: context,
-              builder: (BuildContext context) {
-                return AddFormPopUp(
-                  onAddForm: (formList) {
-                    addRuleController.onAddForm(formList);
+            Row(
+              children: [
+                AppTextBuilder.textViewTrigger('Job Forms'),
+                const SizedBox(width: 3),
+                AppTextBuilder.semiBoldTitle('($_jobForm)', AppColors.grey30),
+              ],
+            ),
+            const SizedBox(width: 10),
+            AddFormsButton(
+              onPressed: () async {
+                await showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return AddFormPopUp(
+                      onAddForm: (formList) {
+                        addRuleController.onAddForm(formList);
+                      },
+                    );
                   },
                 );
               },
-            );
-          },
-        ),
-      ],
-    );
+            ),
+          ],
+        ));
   }
 
   final ScrollController _scrollHorizontal = ScrollController();
@@ -496,21 +497,21 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                         .map((e) => DataRow(
                               cells: [
                                 dataCell(
-                                  value: e.formName,
+                                  value: e.name ?? '',
                                   width: 328,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 dataCell(
-                                  value: e.type,
+                                  value: e.type ?? '',
                                   width: 96,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 DataCell(
                                   SizedBox(
                                     width: 40,
-                                    child: e.requiredAsset != null
+                                    child: e.isAsset != null
                                         ? cellCheckBox(
-                                            value: e.requiredAsset,
+                                            value: e.isAsset,
                                             onChanged: (v) {
                                               addRuleController
                                                   .setSelectedAssets(
@@ -522,9 +523,9 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                                 DataCell(
                                   SizedBox(
                                     width: 40,
-                                    child: e.requiredVisit != null
+                                    child: e.isVisit != null
                                         ? cellCheckBox(
-                                            value: e.requiredVisit,
+                                            value: e.isVisit,
                                             onChanged: (v) {
                                               addRuleController
                                                   .setSelectedVisit(
@@ -539,38 +540,49 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: Wrap(
-                                          crossAxisAlignment:
-                                              WrapCrossAlignment.center,
-                                          runSpacing: 2,
-                                          spacing: 2,
-                                          children: [
-                                            // Display the chips in the row
-                                            ...e.showOn.map((s) => Chip(
-                                                  backgroundColor:
-                                                      AppColors.green8DB,
-                                                  padding:
-                                                      const EdgeInsets.all(4),
-                                                  label: AppText.primary(
-                                                    s,
-                                                    fontSize: 13.0,
-                                                    color: AppColors.whiteF5,
-                                                  ),
-                                                  shape: RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            4), // Set the border radius here
-                                                  ),
-                                                  deleteIconColor:
-                                                      AppColors.whiteF5,
-                                                  deleteIcon: const Icon(
-                                                    Icons.close,
-                                                    size: 14,
-                                                  ),
-                                                  onDeleted: () {},
-                                                )),
-                                          ],
-                                        ),
+                                        child: e.showOnEntities != null
+                                            ? Wrap(
+                                                crossAxisAlignment:
+                                                    WrapCrossAlignment.center,
+                                                runSpacing: 2,
+                                                spacing: 2,
+                                                children: [
+                                                  // Display the chips in the row
+                                                  ...e.showOnEntities!
+                                                      .map((s) => Chip(
+                                                            backgroundColor:
+                                                                AppColors
+                                                                    .green8DB,
+                                                            padding:
+                                                                const EdgeInsets
+                                                                    .all(4),
+                                                            label:
+                                                                AppText.primary(
+                                                              s.name ?? '',
+                                                              fontSize: 13.0,
+                                                              color: AppColors
+                                                                  .whiteF5,
+                                                            ),
+                                                            shape:
+                                                                RoundedRectangleBorder(
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(
+                                                                          4), // Set the border radius here
+                                                            ),
+                                                            deleteIconColor:
+                                                                AppColors
+                                                                    .whiteF5,
+                                                            deleteIcon:
+                                                                const Icon(
+                                                              Icons.close,
+                                                              size: 14,
+                                                            ),
+                                                            onDeleted: () {},
+                                                          )),
+                                                ],
+                                              )
+                                            : const SizedBox.shrink(),
                                       ),
                                       IconButton(
                                         onPressed: () {

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/config/app_colors.dart';
+import '../../../domain/entity/company_form_entity.dart';
 import '../../custom_widget/table_common_widget.dart';
 import '../../widgets/app_text.dart';
-import 'add_form_controller.dart';
 import 'add_form_pop_up.dart';
 
 class FormTableWidget extends StatefulWidget {
@@ -16,7 +16,7 @@ class FormTableWidget extends StatefulWidget {
   });
 
   final bool isSelectAll;
-  final List<FormModel> formList;
+  final List<CompanyFormEntity> formList;
   final OnSelectedChanged onSelectedChanged;
   final ToggleSelectAll toggleSelectAll;
 
@@ -119,15 +119,15 @@ class _FormTableWidgetState extends State<FormTableWidget> {
                               ),
                             ),
                             dataCell(
-                                value: e.industry,
+                                value: e.industry ?? '',
                                 width: 249,
                                 overflow: TextOverflow.ellipsis),
                             dataCell(
-                                value: e.formName,
+                                value: e.name ?? '',
                                 width: 249,
                                 overflow: TextOverflow.ellipsis),
-                            dataCell(value: e.formRefNo, width: 120),
-                            dataCell(value: e.type, width: 120),
+                            dataCell(value: e.formId.toString(), width: 120),
+                            dataCell(value: e.type ?? '', width: 120),
                             const DataCell(
                               SizedBox(
                                 width: 74,

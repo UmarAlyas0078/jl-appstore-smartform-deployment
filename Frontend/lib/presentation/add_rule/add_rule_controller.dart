@@ -1,15 +1,36 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:smart_form_deployment/domain/entity/asset_class_entity.dart';
+import 'package:smart_form_deployment/domain/entity/job_type_entity.dart';
+import 'package:smart_form_deployment/domain/entity/trade_entity.dart';
+import 'package:smart_form_deployment/domain/usecase/search_asset_class_use_case.dart';
+import 'package:smart_form_deployment/domain/usecase/search_customer_use_case.dart';
+import 'package:smart_form_deployment/domain/usecase/search_job_types_use_case.dart';
+import 'package:smart_form_deployment/domain/usecase/search_site_use_case.dart';
+import 'package:smart_form_deployment/domain/usecase/search_trade_use_case.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/radio_group_select.dart';
 import 'package:smart_form_deployment/presentation/model/drop_down_item.dart';
-import 'package:uuid/uuid.dart';
 
+import '../../app/config/app_enum.dart';
 import '../../di/client_module.dart';
+import '../../domain/entity/company_form_entity.dart';
 import '../custom_widget/overlay_manager.dart';
-import 'add_form/add_form_controller.dart';
 
 class AddRuleController extends GetxController with ClientModule {
+  AddRuleController({
+    required this.searchAssetClassUseCase,
+    required this.searchCustomerUseCase,
+    required this.searchSiteUseCase,
+    required this.searchTradeUseCase,
+    required this.searchJobTypesUseCase,
+  });
+
+  final SearchAssetClassUseCase searchAssetClassUseCase;
+  final SearchCustomerUseCase searchCustomerUseCase;
+  final SearchSiteUseCase searchSiteUseCase;
+  final SearchTradeUseCase searchTradeUseCase;
+  final SearchJobTypesUseCase searchJobTypesUseCase;
+
   final isAssetVisible = false.obs;
   final TextEditingController editRuleNameController = TextEditingController();
   var editRuleName = ''.obs;
@@ -38,18 +59,55 @@ class AddRuleController extends GetxController with ClientModule {
   var dropDownIcon = false.obs;
 
   /// form
-  var formList = RxList<FormModel>();
+  var formList = RxList<CompanyFormEntity>();
 
-  final RxList<DropDownItem<User>> dropdownItems = <DropDownItem<User>>[].obs;
+  final RxList<DropDownItem<TradeEntity>> _mockingDropDownForTrade =
+      <DropDownItem<TradeEntity>>[].obs;
+
+  final RxList<DropDownItem<JobTypeEntity>> _mockingDropDownForJobTypes =
+      <DropDownItem<JobTypeEntity>>[].obs;
+
+  final RxList<DropDownItem<AssetClassEntity>> _mockingDropDownForAssetClass =
+      <DropDownItem<AssetClassEntity>>[].obs;
+
+  RxList<DropDownItem> getMockingDropDownByFieldKey(FieldKey fieldKey) {
+    if (fieldKey == FieldKey.trade) {
+      return _mockingDropDownForTrade;
+    } else if (fieldKey == FieldKey.jobType) {
+      return _mockingDropDownForJobTypes;
+    } else {
+      return _mockingDropDownForAssetClass;
+    }
+  }
 
   void loadItems() {
-    if (dropdownItems.isEmpty) {
-      var user1 = User("1", "John Doe");
-      var user2 = User("2", "Jane Smith");
+    if (_mockingDropDownForTrade.isEmpty) {
+      var user1 = TradeEntity(id: 1, name: "Trade1", uniqueId: "");
+      var user2 = TradeEntity(id: 2, name: "Trade2", uniqueId: "");
 
-      dropdownItems.addAll([
-        DropDownItem<User>(title: "User 1", model: user1),
-        DropDownItem<User>(title: "User 2", model: user2),
+      _mockingDropDownForTrade.addAll([
+        DropDownItem<TradeEntity>(title: "Trade 1", model: user1),
+        DropDownItem<TradeEntity>(title: "Trade 2", model: user2),
+      ]);
+    }
+
+    if (_mockingDropDownForJobTypes.isEmpty) {
+      var user1 = JobTypeEntity(id: 1, name: "JobType1", uniqueId: "");
+      var user2 = JobTypeEntity(id: 2, name: "JobType2", uniqueId: "");
+
+      _mockingDropDownForJobTypes.addAll([
+        DropDownItem<JobTypeEntity>(title: "JobType1", model: user1),
+        DropDownItem<JobTypeEntity>(title: "JobType2", model: user2),
+      ]);
+    }
+
+    if (_mockingDropDownForAssetClass.isEmpty) {
+      var user1 = AssetClassEntity(id: 1, name: "Asset 1", uniqueId: "");
+      var user2 = AssetClassEntity(id: 2, name: "Asset 2", uniqueId: "");
+
+      _mockingDropDownForAssetClass.addAll([
+        DropDownItem<AssetClassEntity>(title: "Asset 1", model: user1),
+        DropDownItem<AssetClassEntity>(title: "Asset 2", model: user2),
       ]);
     }
   }
@@ -76,29 +134,29 @@ class AddRuleController extends GetxController with ClientModule {
     editTradeController.text = selectedItems.join(', ');
   }
 
-  void onAddForm(List<FormModel> forms) {
+  void onAddForm(List<CompanyFormEntity> forms) {
     formList.assignAll(forms);
   }
 
-  void setSelectedAssets({required selected, required FormModel form}) {
+  void setSelectedAssets({required selected, required CompanyFormEntity form}) {
     final index = _returnIndex(form: form);
     if (index == -1) return;
-    formList[index].requiredAsset = selected;
+    formList[index].isAsset = selected;
     formList.refresh();
   }
 
-  void setSelectedVisit({required selected, required FormModel form}) {
+  void setSelectedVisit({required selected, required CompanyFormEntity form}) {
     final index = _returnIndex(form: form);
     if (index == -1) return;
-    formList[index].requiredVisit = selected;
+    formList[index].isVisit = selected;
     formList.refresh();
   }
 
-  int _returnIndex({required FormModel form}) {
+  int _returnIndex({required CompanyFormEntity form}) {
     return formList.indexOf(form);
   }
 
-  void onRemoveForm(FormModel form) {
+  void onRemoveForm(CompanyFormEntity form) {
     formList.remove(form);
     formList.refresh();
   }
@@ -251,5 +309,3 @@ class AddRuleController extends GetxController with ClientModule {
     super.onClose();
   }
 }
-
-enum FieldKey { customer, site, asset, jobType, trade }

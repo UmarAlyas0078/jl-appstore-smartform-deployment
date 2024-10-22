@@ -4,13 +4,14 @@ import 'package:smart_form_deployment/presentation/add_rule/add_form/add_form_co
 
 import '../../../app/config/app_colors.dart';
 import '../../../app/utils/sizes.dart';
+import '../../../domain/entity/company_form_entity.dart';
 import '../../widgets/app_text.dart';
 import '../../widgets/button/primary_button.dart';
 import '../../widgets/indicator/pagination_indicator_widget.dart';
 import 'filter_section_widget.dart';
 import 'form_table_widget.dart';
 
-typedef OnAddForm = Function(List<FormModel>);
+typedef OnAddForm = Function(List<CompanyFormEntity>);
 typedef OnSelectedChanged = Function(bool, int);
 typedef ToggleSelectAll = Function(bool?);
 
@@ -29,14 +30,16 @@ class AddFormPopUp extends StatefulWidget {
 class _AddFormPopUpState extends State<AddFormPopUp> {
   final _controller = Get.find<AddFormController>();
 
-  List<FormModel> get _formList => _controller.formList.toList();
+  List<CompanyFormEntity> get _formList => _controller.formList.toList();
 
-  List<FormModel> get _selectedFormList =>
+  List<CompanyFormEntity> get _selectedFormList =>
       _controller.formList.where((f) => f.isCheck).toList();
 
   bool get _isSelectAll => _controller.isSelectAll.value;
 
   bool get _isValidated => _selectedFormList.isNotEmpty;
+
+  int get _pageSize => _controller.pageSize.value;
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +91,7 @@ class _AddFormPopUpState extends State<AddFormPopUp> {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     alignment: Alignment.centerLeft,
                     child: AppText.primary(
-                      '${_selectedFormList.length}/20 selected',
+                      '${_selectedFormList.length}/$_pageSize selected',
                       fontSize: 13,
                       color: AppColors.black54,
                     ),
@@ -111,7 +114,7 @@ class _AddFormPopUpState extends State<AddFormPopUp> {
                     totalItem: 100,
                     onSelectPage: (page, pageSize) {
                       _controller.requestGetForms(
-                          page: page, pageSize: pageSize);
+                          page: page, pSize: pageSize);
                     },
                   ),
 
