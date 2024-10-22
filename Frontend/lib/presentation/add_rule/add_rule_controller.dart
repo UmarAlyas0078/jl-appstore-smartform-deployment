@@ -11,9 +11,10 @@ import 'package:smart_form_deployment/domain/usecase/search_trade_use_case.dart'
 import 'package:smart_form_deployment/presentation/custom_widget/radio_group_select.dart';
 import 'package:smart_form_deployment/presentation/model/drop_down_item.dart';
 
+import '../../app/config/app_enum.dart';
 import '../../di/client_module.dart';
+import '../../domain/entity/company_form_entity.dart';
 import '../custom_widget/overlay_manager.dart';
-import 'add_form/add_form_controller.dart';
 
 class AddRuleController extends GetxController with ClientModule {
   AddRuleController({
@@ -58,7 +59,7 @@ class AddRuleController extends GetxController with ClientModule {
   var dropDownIcon = false.obs;
 
   /// form
-  var formList = RxList<FormModel>();
+  var formList = RxList<CompanyFormEntity>();
 
   final RxList<DropDownItem<TradeEntity>> _mockingDropDownForTrade =
       <DropDownItem<TradeEntity>>[].obs;
@@ -133,29 +134,29 @@ class AddRuleController extends GetxController with ClientModule {
     editTradeController.text = selectedItems.join(', ');
   }
 
-  void onAddForm(List<FormModel> forms) {
+  void onAddForm(List<CompanyFormEntity> forms) {
     formList.assignAll(forms);
   }
 
-  void setSelectedAssets({required selected, required FormModel form}) {
+  void setSelectedAssets({required selected, required CompanyFormEntity form}) {
     final index = _returnIndex(form: form);
     if (index == -1) return;
-    formList[index].requiredAsset = selected;
+    formList[index].isAsset = selected;
     formList.refresh();
   }
 
-  void setSelectedVisit({required selected, required FormModel form}) {
+  void setSelectedVisit({required selected, required CompanyFormEntity form}) {
     final index = _returnIndex(form: form);
     if (index == -1) return;
-    formList[index].requiredVisit = selected;
+    formList[index].isVisit = selected;
     formList.refresh();
   }
 
-  int _returnIndex({required FormModel form}) {
+  int _returnIndex({required CompanyFormEntity form}) {
     return formList.indexOf(form);
   }
 
-  void onRemoveForm(FormModel form) {
+  void onRemoveForm(CompanyFormEntity form) {
     formList.remove(form);
     formList.refresh();
   }
@@ -308,5 +309,3 @@ class AddRuleController extends GetxController with ClientModule {
     super.onClose();
   }
 }
-
-enum FieldKey { customer, site, asset, jobType, trade }
