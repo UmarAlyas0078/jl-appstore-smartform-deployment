@@ -19,6 +19,10 @@ class AddFormController extends GetxController {
     isAsset: false,
     isVisit: false,
     type: 'Assets / Visit',
+    showOnEntities: [
+      ShowOnEntity(id: 0, name: 'Accept'),
+      ShowOnEntity(id: 1, name: 'Travel'),
+    ]
   );
 
   @override
