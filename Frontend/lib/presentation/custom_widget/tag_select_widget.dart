@@ -50,7 +50,7 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
             menu: MenuDropDown.multi,
             context: context,
             buttonKey: dropdownKey,
-            items: controller.dropdownItems,
+            items: controller.getMockingDropDownByFieldKey(fieldKey),
             onItemSelect: (selectedItem, isCheck) {
               setState(() {
                 final selectedTags =
