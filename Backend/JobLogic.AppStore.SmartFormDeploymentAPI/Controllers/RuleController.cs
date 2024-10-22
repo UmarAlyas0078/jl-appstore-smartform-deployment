@@ -189,7 +189,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
             bool hasTerm(string name) => name.Contains(searchFilter, StringComparison.InvariantCultureIgnoreCase);
 
             pageIndex = pageIndex.GetValueOrDefault() < 1 ? 1 : pageIndex;
-            pageSize = pageSize.GetValueOrDefault() == 0 ? 50 : pageSize;
+            pageSize = pageSize.GetValueOrDefault() <= 0 ? 50 : pageSize;
 
             rules = rules.Where(rule =>
                 hasTerm(rule.Name) ||

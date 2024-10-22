@@ -28,9 +28,12 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
         }
 
         [HttpGet("GetCompanyForms")]
-        public async Task<ActionResult<List<CompanyFormResponse>>> GetFormsFromBAUAsync(string? searchFilter)
+        public async Task<ActionResult<List<CompanyFormResponse>>> GetFormsFromBAUAsync(string? searchFilter, int? pageIndex, int? pageSize)
         {
-            var response = await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(searchFilter, 0, 0, _operationContext.Company.TenantId);
+            pageIndex = pageIndex.GetValueOrDefault() < 1 ? 1 : pageIndex;
+            pageSize = pageSize.GetValueOrDefault() <= 0 ? 50 : pageSize;
+
+            var response = await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(searchFilter, pageIndex, pageSize, _operationContext.Company.TenantId);
             if (response == null) return Ok(new SearchResponse<List<CompanyFormResponse>>());
             var data = response.Select(item => new CompanyFormResponse()
             {
