@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_form_deployment/app/config/app_colors.dart';
@@ -288,11 +287,11 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
       RxString value, RxBool dropdownIcon, FieldKey key) {
     addRuleController.setOffAnotherDropDown(key);
     OverlayManager().overlayDropDownWidget.showOverlay(
-        fieldKey: key,
+          fieldKey: key,
           menu: MenuDropDown.single,
           context: context,
           buttonKey: dropdownKey,
-          items: addRuleController.dropdownItems,
+          items: addRuleController.getMockingDropDownByFieldKey(key),
           onItemSelect: (selectedItem, isCheck) {
             value.value = selectedItem.title;
             dropdownIcon.value = false;

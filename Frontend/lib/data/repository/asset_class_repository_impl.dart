@@ -13,7 +13,7 @@ class AssetClassRepositoryImpl extends AssetClassRepository {
   AssetClassRepositoryImpl({required this.ruleDatasource});
 
   @override
-  Future<List<AssetClassEntity>> getJobTypesList(String searchFilter) async {
+  Future<List<AssetClassEntity>> getAssetClass(String searchFilter) async {
     if (await AppConnectivity.instance.isInternetAvailable()) {
       try {
         final response = await ruleDatasource.getAssetClasses(searchFilter);
