@@ -19,7 +19,7 @@ class TagSelectorWidget extends StatefulWidget {
 
 class _TagSelectorWidgetState extends State<TagSelectorWidget>
     with TickerProviderStateMixin {
-  final AddRuleController controller = Get.put(AddRuleController());
+  final AddRuleController controller = Get.find();
 
   final GlobalKey globalKey = GlobalKey();
 

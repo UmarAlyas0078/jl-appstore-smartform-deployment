@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_form_deployment/app/config/app_colors.dart';
@@ -9,7 +8,6 @@ import 'package:smart_form_deployment/presentation/custom_widget/app_text_builde
 import 'package:smart_form_deployment/presentation/custom_widget/custom_drop_down.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/tag_select_widget.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/text_field_no_drop_down.dart';
-import 'package:smart_form_deployment/presentation/model/drop_down_item.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/error_notification.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/radio_group_select.dart';
 import 'package:smart_form_deployment/presentation/widgets/app_text.dart';
@@ -289,11 +287,11 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
       RxString value, RxBool dropdownIcon, FieldKey key) {
     addRuleController.setOffAnotherDropDown(key);
     OverlayManager().overlayDropDownWidget.showOverlay(
-        fieldKey: key,
+          fieldKey: key,
           menu: MenuDropDown.single,
           context: context,
           buttonKey: dropdownKey,
-          items: addRuleController.dropdownItems,
+          items: addRuleController.getMockingDropDownByFieldKey(key),
           onItemSelect: (selectedItem, isCheck) {
             value.value = selectedItem.title;
             dropdownIcon.value = false;
