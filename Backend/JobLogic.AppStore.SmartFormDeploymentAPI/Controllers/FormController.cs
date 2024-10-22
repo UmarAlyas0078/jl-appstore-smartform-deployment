@@ -6,6 +6,7 @@ using Joblogic.AppStore.SmartFormDeploymentAPI.Shared.Extensions;
 using JobLogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL.Entities;
 using JobLogic.AppStore.SmartFormDeploymentAPI.Models;
 using JobLogic.AppStore.SmartFormDeploymentAPI.Models.Responses;
+using JobLogic.AppStore.SmartFormDeploymentAPI.Shared.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
@@ -33,7 +34,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
             pageIndex = pageIndex.GetValueOrDefault() < 1 ? 1 : pageIndex;
             pageSize = pageSize.GetValueOrDefault() <= 0 ? 50 : pageSize;
 
-            var response = await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(searchFilter, pageIndex, pageSize, _operationContext.Company.TenantId);
+            var response = await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(searchFilter, 0, 0, _operationContext.Company.TenantId);
             if (response == null) return Ok(new SearchResponse<List<CompanyFormResponse>>());
             var data = response.Select(item => new CompanyFormResponse()
             {
@@ -48,7 +49,10 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
             }).ToList();
             return Ok(new SearchResponse<List<CompanyFormResponse>>()
             {
-                Data = data
+                Data = data.Paginate(pageIndex, pageSize),
+                Total = data.Count,
+                CurrentPage = pageIndex.GetValueOrDefault(),
+                PageSize = pageSize.GetValueOrDefault(),
             });
         }
 

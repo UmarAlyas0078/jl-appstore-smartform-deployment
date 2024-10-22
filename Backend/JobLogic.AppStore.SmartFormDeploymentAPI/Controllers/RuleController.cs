@@ -1,11 +1,14 @@
-﻿using Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL;
+﻿using JobLogic.AppStore.SmartFormDeploymentAPI.Shared.Extensions;
+using Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL;
 using Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.HttpClients;
 using Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.OpenAPI;
 using Joblogic.AppStore.SmartFormDeploymentAPI.Models;
 using JobLogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL.Entities;
 using JobLogic.AppStore.SmartFormDeploymentAPI.Models;
+using JobLogic.AppStore.SmartFormDeploymentAPI.Models.Responses;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
 
 namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
 {
@@ -104,7 +107,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
 
 
         [HttpGet("SearchRule")]
-        public async Task<ActionResult<IEnumerable<RuleResponse>>> SearchRule(string? searchFilter, int? pageIndex, int? pageSize, string? customerId, string? assetClassId, string? tradeId, string? jobTypeId, string? siteId)
+        public async Task<ActionResult<SearchResponse<List<RuleResponse>>>> SearchRule(string? searchFilter, int? pageIndex, int? pageSize, string? customerId, string? assetClassId, string? tradeId, string? jobTypeId, string? siteId)
         {
             var customerIdsArr = ToIdsArray(customerId);
             var assetClassIdsArr = ToIdsArray(assetClassId);
@@ -123,9 +126,14 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
                 (tradeIdsArr.Length == 0 || tradeIdsArr.Any(tradeId => rule.TradeGuids.Contains(tradeId)))
             ).ToList() ?? [];
 
-            if (!ruleResponse.Any())
+            if (ruleResponse.Count == 0)
             {
-                return new List<RuleResponse>();
+                return new SearchResponse<List<RuleResponse>>()
+                {
+                    Data = [],
+                    PageSize = pageSize.GetValueOrDefault(),
+                    CurrentPage = pageIndex.GetValueOrDefault()
+                };
             }
 
             var assetClassIds = ruleResponse.ConvertAll(a => a.AssetClassId.GetValueOrDefault());
@@ -184,7 +192,13 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
             });
             if (string.IsNullOrEmpty(searchFilter))
             {
-                return rules.ToList();
+                return new SearchResponse<List<RuleResponse>>()
+                {
+                    Data = rules.Paginate(pageIndex, pageSize),
+                    CurrentPage = pageIndex.GetValueOrDefault(),
+                    PageSize = pageSize.GetValueOrDefault(),
+                    Total = rules.Count()
+                };
             }
             bool hasTerm(string name) => name.Contains(searchFilter, StringComparison.InvariantCultureIgnoreCase);
 
@@ -199,10 +213,15 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
                 hasTerm(rule.CustomerName) ||
                 hasTerm(rule.AssetClassName) ||
                 rule.Forms.Any(form => hasTerm(form.Name))
-            )
-            .Skip(pageSize.GetValueOrDefault() * (pageIndex.GetValueOrDefault() - 1)).Take(pageSize.GetValueOrDefault());
+            );
 
-            return rules.ToList();
+            return new SearchResponse<List<RuleResponse>>()
+            {
+                Data = rules.Paginate(pageIndex, pageSize),
+                CurrentPage = pageIndex.GetValueOrDefault(),
+                PageSize = pageSize.GetValueOrDefault(),
+                Total = rules.Count()
+            };
         }
 
         private static int?[] ToIdsArray(string idArray)
