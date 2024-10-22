@@ -22,6 +22,197 @@ class _APIClientType implements APIClientType {
   final ParseErrorLogger? errorLogger;
 
   @override
+  Future<BaseListResponse<SearchTradeResponse>> getTrade(
+      String searchTerm) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'searchFilter': searchTerm};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options =
+        _setStreamType<BaseListResponse<SearchTradeResponse>>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+            .compose(
+              _dio.options,
+              '/Trade',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(
+                baseUrl: _combineBaseUrls(
+              _dio.options.baseUrl,
+              baseUrl,
+            )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late BaseListResponse<SearchTradeResponse> _value;
+    try {
+      _value = BaseListResponse<SearchTradeResponse>.fromJson(
+        _result.data!,
+        (json) => SearchTradeResponse.fromJson(json as Map<String, dynamic>),
+      );
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<BaseListResponse<SearchJobTypesResponse>> getJobTypes(
+      String searchTerm) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'searchFilter': searchTerm};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options =
+        _setStreamType<BaseListResponse<SearchJobTypesResponse>>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+            .compose(
+              _dio.options,
+              '/JobType',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(
+                baseUrl: _combineBaseUrls(
+              _dio.options.baseUrl,
+              baseUrl,
+            )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late BaseListResponse<SearchJobTypesResponse> _value;
+    try {
+      _value = BaseListResponse<SearchJobTypesResponse>.fromJson(
+        _result.data!,
+        (json) => SearchJobTypesResponse.fromJson(json as Map<String, dynamic>),
+      );
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<BaseListResponse<SearchAssetClassResponse>> getAssetClass(
+      String searchTerm) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'searchFilter': searchTerm};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options =
+        _setStreamType<BaseListResponse<SearchAssetClassResponse>>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+            .compose(
+              _dio.options,
+              '/AssetClass',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(
+                baseUrl: _combineBaseUrls(
+              _dio.options.baseUrl,
+              baseUrl,
+            )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late BaseListResponse<SearchAssetClassResponse> _value;
+    try {
+      _value = BaseListResponse<SearchAssetClassResponse>.fromJson(
+        _result.data!,
+        (json) =>
+            SearchAssetClassResponse.fromJson(json as Map<String, dynamic>),
+      );
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<BaseListResponse<SearchCustomerResponse>> getCustomers(
+      String searchTerm) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'searchFilter': searchTerm};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options =
+        _setStreamType<BaseListResponse<SearchCustomerResponse>>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+            .compose(
+              _dio.options,
+              '/customer',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(
+                baseUrl: _combineBaseUrls(
+              _dio.options.baseUrl,
+              baseUrl,
+            )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late BaseListResponse<SearchCustomerResponse> _value;
+    try {
+      _value = BaseListResponse<SearchCustomerResponse>.fromJson(
+        _result.data!,
+        (json) => SearchCustomerResponse.fromJson(json as Map<String, dynamic>),
+      );
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<BaseListResponse<SearchSiteResponse>> getSites(
+      String customerId) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'searchFilter': customerId};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options =
+        _setStreamType<BaseListResponse<SearchSiteResponse>>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+            .compose(
+              _dio.options,
+              '/site',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(
+                baseUrl: _combineBaseUrls(
+              _dio.options.baseUrl,
+              baseUrl,
+            )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late BaseListResponse<SearchSiteResponse> _value;
+    try {
+      _value = BaseListResponse<SearchSiteResponse>.fromJson(
+        _result.data!,
+        (json) => SearchSiteResponse.fromJson(json as Map<String, dynamic>),
+      );
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<BasePagingResponse<GetCompanyFormResponse>> getCompanyForms(
       Map<String, dynamic> queries) async {
     final _extra = <String, dynamic>{};
