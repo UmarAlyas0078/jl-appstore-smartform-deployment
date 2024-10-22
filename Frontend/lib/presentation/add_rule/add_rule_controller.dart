@@ -1,9 +1,7 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/radio_group_select.dart';
 import 'package:smart_form_deployment/presentation/model/drop_down_item.dart';
-import 'package:uuid/uuid.dart';
 
 import '../../di/client_module.dart';
 import '../custom_widget/overlay_manager.dart';
