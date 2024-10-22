@@ -223,7 +223,7 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
                               textRx.value = ''; // Clear the text
                             },
                           )
-                        : null, // Only show the clear icon when there's text
+                        : null,
                   ),
                   style: AppTextBuilder.buildTextStyle(AppColors.black),
                   cursorColor: AppColors.black,
