@@ -14,9 +14,7 @@
 
         public int? SiteId { get; set; }
 
-        public int? AssetClassId { get; set; }
-
-        public string AssetClassName { get; set; } = null!;
+        public List<IdNameResponse> AssetClasses { get; set; } = [];
 
         public List<IdNameResponse> JobTypes { get; set; } = [];
 

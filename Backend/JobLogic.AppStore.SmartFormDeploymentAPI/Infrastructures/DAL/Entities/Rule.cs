@@ -23,7 +23,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL.Entities
 
         public int? SiteId { get; set; }
 
-        public int? AssetClassId { get; set; }
+        public List<int> AssetClassIds { get; set; } = [];
 
         public List<int> JobTypeIds { get; set; } = [];
 

@@ -27,11 +27,11 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
 
             return response == null? new() : new SearchResponse<List<IdNameResponse>>()
             {
-                Data = response.Items.Select(i => new IdNameResponse()
+                Data = response.Items.Select(item => new IdNameResponse()
                 {
-                    Id = i.Id,
-                    Name = i.Name,
-                    UniqueId = i.UniqueId
+                    Id = item.Id,
+                    Name = item.Name,
+                    UniqueId = item.UniqueId
                 }).ToList()
             };
         }
