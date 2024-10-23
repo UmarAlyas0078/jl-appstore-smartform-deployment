@@ -4,7 +4,7 @@ import 'package:smart_form_deployment/app/config/app_colors.dart';
 import 'package:smart_form_deployment/di/client_module.dart';
 import 'package:smart_form_deployment/generated/locales.g.dart';
 import 'package:smart_form_deployment/presentation/home/main/home_controller.dart';
-import 'package:smart_form_deployment/presentation/manage_rules/all_sale_page.dart';
+import 'package:smart_form_deployment/presentation/manage_rules/manage_rules_page.dart';
 
 import '../../../app/config/app_icon.dart';
 import '../../../app/services/app_get_view_stateful.dart';
@@ -32,7 +32,7 @@ class _HomePageState extends State<HomePage> with ClientModule {
   void initState() {
     super.initState();
     _pages = [
-      const AllSalePage(),
+      const ManageRulesPage(),
       const AddRulePage(),
     ];
   }

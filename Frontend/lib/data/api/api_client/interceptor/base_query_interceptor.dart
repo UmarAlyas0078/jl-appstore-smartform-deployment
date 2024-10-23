@@ -11,7 +11,7 @@ class BaseQueryInterceptor extends InterceptorsWrapper with ConfigModule {
   // static const _jlMobileTenantId = 'x-jl-tenant-id';
 
   static const _jlMobileUserId = 'UserId';
-  static const _jlMobileTenantId = 'TenantId';
+  static const _jlMobileTenantId = 'x-jl-tenant-Id';
   static const _jlMobileCustomerId = 'CustomerId';
 
   /// Base domain

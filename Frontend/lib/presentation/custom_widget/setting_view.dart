@@ -6,12 +6,12 @@ import '../../../app/config/app_constant.dart';
 import '../../app/config/app_icon.dart';
 import '../../app/utils/sizes.dart';
 import '../../generated/locales.g.dart';
-import '../manage_rules/all_sale_controller.dart';
+import '../manage_rules/manage_rules_controller.dart';
 import '../manage_rules/invoice_columns.dart';
 import '../widgets/app_text.dart';
 import '../widgets/button/primary_button.dart';
 
-class SettingView extends GetView<AllSaleController> {
+class SettingView extends GetView<ManageRulesController> {
   SettingView(this.onChangeList, {super.key});
 
   final void Function() onChangeList; // Updated callback

@@ -1,38 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:smart_form_deployment/app/utils/app_extensions.dart';
+import 'package:smart_form_deployment/domain/entity/customer_entity.dart';
+import 'package:smart_form_deployment/domain/entity/form_rules_entity.dart';
 
 import '../../../app/services/app_get_view_stateful.dart';
 import '../../app/config/app_colors.dart';
 import '../../app/config/app_constant.dart';
 import '../../app/utils/sizes.dart';
-import '../../domain/entity/all_invoice_entity.dart';
-import '../../domain/entity/customer_tags_entity.dart';
 import '../../generated/locales.g.dart';
 import '../custom_widget/setting_view.dart';
 import '../widgets/app_text.dart';
 import '../widgets/button/left_icon_button.dart';
 import '../widgets/common/empty_data_widget.dart';
 import '../widgets/textfield/search_textfield.dart';
-import 'all_sale_controller.dart';
+import 'manage_rules_controller.dart';
 
-class AllSalePage extends GetStatefulWidget<AllSaleController> {
-  const AllSalePage({this.onNavigate, this.onDirectSale, super.key});
+class ManageRulesPage extends GetStatefulWidget<ManageRulesController> {
+  const ManageRulesPage({this.onNavigate, this.onDirectSale, super.key});
 
   // onNavigate is a function reference
   final void Function(String, String)? onNavigate; // Updated callback
   final void Function()? onDirectSale;
 
   @override
-  State<AllSalePage> createState() => _AllSalePageState();
+  State<ManageRulesPage> createState() => _ManageRulesPageState();
 }
 
-class _AllSalePageState extends State<AllSalePage> {
-  AllSaleController get controller => widget.controller;
+class _ManageRulesPageState extends State<ManageRulesPage> {
+  ManageRulesController get controller => widget.controller;
 
   /// All invoices data
-  List<AllInvoiceEntity> get _allInvoiceData => controller.allInvoiceEntities;
+  List<FormRulesEntity> get _allInvoiceData => controller.formRulesEntities;
 
   /// Controller
   TextEditingController get _searchController => controller.searchController;
@@ -41,95 +40,103 @@ class _AllSalePageState extends State<AllSalePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(
-      () => Scaffold(
-        body: SingleChildScrollView(
-          child: Container(
-            margin: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildHeader,
-                gapH12,
-                _buildSearchSection,
-                gapH12,
-                Row(
-                  children: [
-                    _customerTagsWidget(),
-                    gapW24,
-                    _customerSiteWidget(),
-                  ],
-                ),
-                gapH12,
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Expanded(
-                      child: Row(
-                        children: [
-                          _jobTypeWidget(),
-                          gapW12,
-                          _jobTradeWidget(),
-                        ],
-                      ),
-                    ),
-                   gapW24,
-                   _jobAssetsWidget()
-                  ],
-                ),
-                gapH12,
-                Row(
-                  children: [
-                    const Spacer(),
-                    LeftIconButton(
-                      height: 32,
-                      icon: Icons.refresh_sharp,
-                      padding: const EdgeInsets.only(left: 14.0, right: 12.0),
-                      title: 'Reset Filter'.tr,
-                      fontSize: 14,
-                      fontWeightType: FontWeightType.regular,
-                      color: AppColors.grey80,
-                      borderColor: AppColors.grey80,
-                      textColor: AppColors.black333,
-                      iconColor: AppColors.black333,
-                      onPressed: () {
-                        if (widget.onDirectSale != null) {
-                          widget.onDirectSale!();
-                        }
-                      },
-                    ),
-                    gapW12,
-                    LeftIconButton(
-                      height: 32,
-                      icon: Icons.search,
-                      padding: const EdgeInsets.only(left: 14.0, right: 12.0),
-                      title: 'Search'.tr,
-                      fontSize: 14,
-                      fontWeightType: FontWeightType.regular,
-                      color: AppColors.green948,
-                      borderColor: AppColors.green948,
-                      textColor: AppColors.grey96,
-                      iconColor: AppColors.grey96,
-                      onPressed: () {
-                        if (widget.onDirectSale != null) {
-                          widget.onDirectSale!();
-                        }
-                      },
-                    ),
-                  ],
-                ),
-                gapH12,
-                if (_allInvoiceData.isEmpty &&
-                    _searchController.text.isEmpty) ...[
-                  _emptyView
-                ] else ...[
-                  _buildListView,
-                  _buildPaginationControls,
+    return Scaffold(
+      body: SingleChildScrollView(
+        child: Container(
+          margin: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader,
+              gapH12,
+              _buildSearchSection,
+              gapH12,
+              Row(
+                children: [
+                  _customerWidget(),
+                  gapW24,
+                  _customerSiteWidget(),
                 ],
-              ],
-            ),
+              ),
+              gapH12,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Expanded(
+                    child: Row(
+                      children: [
+                        _jobTypeWidget(),
+                        gapW12,
+                        _jobTradeWidget(),
+                      ],
+                    ),
+                  ),
+                  gapW24,
+                  _jobAssetsWidget()
+                ],
+              ),
+              gapH12,
+              Row(
+                children: [
+                  const Spacer(),
+                  LeftIconButton(
+                    height: 32,
+                    icon: Icons.refresh_sharp,
+                    padding: const EdgeInsets.only(left: 14.0, right: 12.0),
+                    title: 'Reset Filter'.tr,
+                    fontSize: 14,
+                    fontWeightType: FontWeightType.regular,
+                    color: AppColors.grey80,
+                    borderColor: AppColors.grey80,
+                    textColor: AppColors.black333,
+                    iconColor: AppColors.black333,
+                    onPressed: () {
+                      if (widget.onDirectSale != null) {
+                        widget.onDirectSale!();
+                      }
+                    },
+                  ),
+                  gapW12,
+                  LeftIconButton(
+                    height: 32,
+                    icon: Icons.search,
+                    padding: const EdgeInsets.only(left: 14.0, right: 12.0),
+                    title: 'Search'.tr,
+                    fontSize: 14,
+                    fontWeightType: FontWeightType.regular,
+                    color: AppColors.green948,
+                    borderColor: AppColors.green948,
+                    textColor: AppColors.grey96,
+                    iconColor: AppColors.grey96,
+                    onPressed: () {
+                      if (widget.onDirectSale != null) {
+                        widget.onDirectSale!();
+                      }
+                    },
+                  ),
+                ],
+              ),
+              gapH12,
+              Obx(
+                () => Column(
+                  children: [
+                    if (_allInvoiceData.isEmpty &&
+                        _searchController.text.isEmpty) ...[
+                      _emptyView
+                    ] else ...[
+                      if (_allInvoiceData.isEmpty) ...{
+                        _emptyView
+                      } else ...{
+                        _buildListView,
+                        _buildPaginationControls,
+                      }
+                    ],
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -228,7 +235,8 @@ class _AllSalePageState extends State<AllSalePage> {
     );
   }
 
-  Widget _customerTagsWidget() {
+  /// Customer Widget
+  Widget _customerWidget() {
     return Expanded(
       child: Column(
         children: [
@@ -237,7 +245,7 @@ class _AllSalePageState extends State<AllSalePage> {
             child: Row(
               children: <Widget>[
                 Text(
-                  LocaleKeys.txtTags_txt_tags.tr,
+                  'Customer'.tr,
                   style: const TextStyle(
                     color: Color(0xff333333),
                     fontWeight: FontWeight.w600,
@@ -247,464 +255,115 @@ class _AllSalePageState extends State<AllSalePage> {
               ],
             ),
           ),
-          Container(
-            key: controller.tagsTypeKey,
-            decoration: BoxDecoration(
-              border: Border.all(color: const Color(0xffE0E0E0)),
-              borderRadius: const BorderRadius.all(Radius.circular(4)),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Wrap(
-                    key: controller.wrapKey,
-                    spacing: 1.0,
-                    runSpacing: 1.0,
-                    children: [
-                      for (var tag in controller.customerTagsEntity.where((tag) => tag.isSelected))
-                        Container(
-                          margin: const EdgeInsets.only(
-                              left: 3.0, top: 2.0, bottom: 1.0),
-                          child: Chip(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                  4.0), // Adjust the radius as needed
-                            ),
-                            deleteIcon: const Icon(
-                              Icons.close,
-                              color: Color(0xff333333),
-                              size: 14.0,
-                            ),
-                            onDeleted: () =>
-                                controller.onCheckboxItemChanged(tag),
-                            label: Text(
-                              tag.title ?? '',
-                              style: const TextStyle(
+          Obx(
+            () => Container(
+              key: controller.tagsTypeKey,
+              decoration: BoxDecoration(
+                border: Border.all(color: const Color(0xffE0E0E0)),
+                borderRadius: const BorderRadius.all(Radius.circular(4)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Wrap(
+                      key: controller.wrapKey,
+                      spacing: 1.0,
+                      runSpacing: 1.0,
+                      children: [
+                        for (var tag in controller.selectedCustomers
+                            .where((tag) => tag.isSelected))
+                          Container(
+                            margin: const EdgeInsets.only(
+                                left: 3.0, top: 2.0, bottom: 1.0),
+                            child: Chip(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                    4.0), // Adjust the radius as needed
+                              ),
+                              deleteIcon: const Icon(
+                                Icons.close,
                                 color: Color(0xff333333),
+                                size: 14.0,
+                              ),
+                              onDeleted: () =>
+                                  controller.onCustomerItemChanged(tag),
+                              label: Text(
+                                tag.name,
+                                style: const TextStyle(
+                                  color: Color(0xff333333),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      TextFormField(
-                        controller: controller.tagsTypeTextEditingController,
-                        textAlign: TextAlign.start,
-                        onFieldSubmitted: (value) {
-                          if (controller.tagsTypeTextEditingController.text.isNotEmpty) {
-                            print(value);
-                          }
-                        },
-                        onChanged: (value) {
-                          print(value);
-                        },
-                        autofocus: false,
-                        onTap: () async {
-                          showTagsTypeDialog();
-                        },
-                        style: const TextStyle(color: AppColors.black333, fontSize: 12.0),
-                        decoration: InputDecoration(
-                          filled: false,
-                          isDense: true,
-                          hintText: controller.customerTagsEntity.any((tag) => tag.isSelected)
-                              ? null
-                              : LocaleKeys.common_select_an_option.tr,
-                          contentPadding: const EdgeInsets.only(
-                              left: 10, top: 13.0, bottom: 13.0),
-                          border: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          hintStyle: const TextStyle(
-                            color: Colors.grey,
-                            fontSize: 13,
+                        TextFormField(
+                          controller: controller.tagsTypeTextEditingController,
+                          textAlign: TextAlign.start,
+                          focusNode: controller.tagsFocusNode,
+                          onFieldSubmitted: (value) {
+                            if (controller.tagsTypeTextEditingController.text
+                                .isNotEmpty) {
+                              print(value);
+                            }
+                          },
+                          onChanged: (value) {
+                            controller.getCustomers(value);
+                          },
+                          autofocus: false,
+                          onTap: () async {
+                            await showCustomerDialog();
+                          },
+                          cursorColor: AppColors.black333,
+                          style: const TextStyle(
+                              color: AppColors.black333, fontSize: 12.0),
+                          decoration: InputDecoration(
+                            filled: false,
+                            isDense: true,
+                            hintText: controller.customersEntityList
+                                    .any((tag) => tag.isSelected)
+                                ? null
+                                : LocaleKeys.common_select_an_option.tr,
+                            contentPadding: const EdgeInsets.only(
+                                left: 10, top: 13.0, bottom: 13.0),
+                            border: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            hintStyle: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 13,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                SizedBox(
-                  width: 40.0,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 1.0,
-                        height: controller.customerTagsEntity.any((tag) => tag.isSelected) ? controller.checkWrapHeight(true) : 32.0,
-                        color: AppColors.greyFEF,
-                      ),
-                      Container(
-                        alignment: Alignment.center,
-                        child: const Padding(
-                          padding: EdgeInsets.only(top: 4.0),
-                          child: Icon(Icons.arrow_drop_down_outlined),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _jobTypeWidget() {
-    return Expanded(
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.only(top: 5, bottom: 5),
-            child: Row(
-              children: <Widget>[
-                Text(
-                  LocaleKeys.txtTags_txt_tags.tr,
-                  style: const TextStyle(
-                    color: Color(0xff333333),
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14.0,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            key: controller.jobTypeKey,
-            decoration: BoxDecoration(
-              border: Border.all(color: const Color(0xffE0E0E0)),
-              borderRadius: const BorderRadius.all(Radius.circular(4)),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Wrap(
-                    key: controller.jobWrapKey,
-                    spacing: 1.0,
-                    runSpacing: 1.0,
-                    children: [
-                      for (var tag in controller.customerTagsEntity.where((tag) => tag.isSelected))
+                  SizedBox(
+                    width: 40.0,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Container(
-                          margin: const EdgeInsets.only(
-                              left: 3.0, top: 2.0, bottom: 1.0),
-                          child: Chip(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                  4.0), // Adjust the radius as needed
-                            ),
-                            deleteIcon: const Icon(
-                              Icons.close,
-                              color: Color(0xff333333),
-                              size: 14.0,
-                            ),
-                            onDeleted: () =>
-                                controller.onCheckboxItemChanged(tag),
-                            label: Text(
-                              tag.title ?? '',
-                              style: const TextStyle(
-                                color: Color(0xff333333),
-                              ),
-                            ),
-                          ),
+                          width: 1.0,
+                          height: controller.customersEntityList
+                                  .any((tag) => tag.isSelected)
+                              ? controller.checkWrapHeight(true)
+                              : 32.0,
+                          color: AppColors.greyFEF,
                         ),
-                      TextFormField(
-                        controller: controller.tagsTypeTextEditingController,
-                        textAlign: TextAlign.start,
-                        onFieldSubmitted: (value) {
-                          if (controller.tagsTypeTextEditingController.text
-                              .isNotEmpty) {}
-                        },
-                        autofocus: false,
-                        onTap: () async {
-                          showJobTypeDialog();
-                        },
-                        style: const TextStyle(color: AppColors.black333, fontSize: 12.0),
-                        decoration: InputDecoration(
-                          filled: false,
-                          isDense: true,
-                          hintText: controller.customerTagsEntity.any((tag) => tag.isSelected)
-                              ? null
-                              : LocaleKeys.common_select_an_option.tr,
-                          contentPadding: const EdgeInsets.only(
-                              left: 10, top: 13.0, bottom: 13.0),
-                          border: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          hintStyle: const TextStyle(
-                            color: Colors.grey,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(
-                  width: 40.0,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 1.0,
-                        height: controller.customerTagsEntity.any((tag) => tag.isSelected) ? controller.checkWrapHeight(true) : 32.0,
-                        color: AppColors.greyFEF,
-                      ),
-                      Container(
-                        alignment: Alignment.center,
-                        child: const Padding(
-                          padding: EdgeInsets.only(top: 4.0),
-                          child: Icon(Icons.arrow_drop_down_outlined),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _jobAssetsWidget() {
-    return Expanded(
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.only(top: 5, bottom: 5),
-            child: Row(
-              children: <Widget>[
-                Text(
-                  LocaleKeys.txtTags_txt_tags.tr,
-                  style: const TextStyle(
-                    color: Color(0xff333333),
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14.0,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            key: controller.jobAssetsKey,
-            decoration: BoxDecoration(
-              border: Border.all(color: const Color(0xffE0E0E0)),
-              borderRadius: const BorderRadius.all(Radius.circular(4)),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Wrap(
-                    key: controller.jobAssetsWrapKey,
-                    spacing: 1.0,
-                    runSpacing: 1.0,
-                    children: [
-                      for (var tag in controller.customerTagsEntity.where((tag) => tag.isSelected))
                         Container(
-                          margin: const EdgeInsets.only(
-                              left: 3.0, top: 2.0, bottom: 1.0),
-                          child: Chip(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                  4.0), // Adjust the radius as needed
-                            ),
-                            deleteIcon: const Icon(
-                              Icons.close,
-                              color: Color(0xff333333),
-                              size: 14.0,
-                            ),
-                            onDeleted: () =>
-                                controller.onCheckboxItemChanged(tag),
-                            label: Text(
-                              tag.title ?? '',
-                              style: const TextStyle(
-                                color: Color(0xff333333),
-                              ),
-                            ),
+                          alignment: Alignment.center,
+                          child: const Padding(
+                            padding: EdgeInsets.only(top: 4.0),
+                            child: Icon(Icons.arrow_drop_down_outlined),
                           ),
                         ),
-                      TextFormField(
-                        controller: controller.tagsTypeTextEditingController,
-                        textAlign: TextAlign.start,
-                        onFieldSubmitted: (value) {
-                          if (controller.tagsTypeTextEditingController.text
-                              .isNotEmpty) {}
-                        },
-                        autofocus: false,
-                        onTap: () async {
-                          showJobAssetsDialog();
-                        },
-                        style: const TextStyle(color: AppColors.black333, fontSize: 12.0),
-                        decoration: InputDecoration(
-                          filled: false,
-                          isDense: true,
-                          hintText: controller.customerTagsEntity.any((tag) => tag.isSelected)
-                              ? null
-                              : LocaleKeys.common_select_an_option.tr,
-                          contentPadding: const EdgeInsets.only(
-                              left: 10, top: 13.0, bottom: 13.0),
-                          border: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          hintStyle: const TextStyle(
-                            color: Colors.grey,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                SizedBox(
-                  width: 40.0,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 1.0,
-                        height: controller.customerTagsEntity.any((tag) => tag.isSelected) ? controller.checkWrapHeight(true) : 32.0,
-                        color: AppColors.greyFEF,
-                      ),
-                      Container(
-                        alignment: Alignment.center,
-                        child: const Padding(
-                          padding: EdgeInsets.only(top: 4.0),
-                          child: Icon(Icons.arrow_drop_down_outlined),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _jobTradeWidget() {
-    return Expanded(
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.only(top: 5, bottom: 5),
-            child: Row(
-              children: <Widget>[
-                Text(
-                  LocaleKeys.txtTags_txt_tags.tr,
-                  style: const TextStyle(
-                    color: Color(0xff333333),
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14.0,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            key: controller.jobTradeKey,
-            decoration: BoxDecoration(
-              border: Border.all(color: const Color(0xffE0E0E0)),
-              borderRadius: const BorderRadius.all(Radius.circular(4)),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Wrap(
-                    key: controller.tradeWrapKey,
-                    spacing: 1.0,
-                    runSpacing: 1.0,
-                    children: [
-                      for (var tag in controller.customerTagsEntity.where((tag) => tag.isSelected))
-                        Container(
-                          margin: const EdgeInsets.only(
-                              left: 3.0, top: 2.0, bottom: 1.0),
-                          child: Chip(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                  4.0), // Adjust the radius as needed
-                            ),
-                            deleteIcon: const Icon(
-                              Icons.close,
-                              color: Color(0xff333333),
-                              size: 14.0,
-                            ),
-                            onDeleted: () =>
-                                controller.onCheckboxItemChanged(tag),
-                            label: Text(
-                              tag.title ?? '',
-                              style: const TextStyle(
-                                color: Color(0xff333333),
-                              ),
-                            ),
-                          ),
-                        ),
-                      TextFormField(
-                        controller: controller.tagsTypeTextEditingController,
-                        textAlign: TextAlign.start,
-                        onFieldSubmitted: (value) {
-                          if (controller.tagsTypeTextEditingController.text
-                              .isNotEmpty) {}
-                        },
-                        autofocus: false,
-                        onTap: () async {
-                          showJobTradeDialog();
-                        },
-                        style: const TextStyle(color: AppColors.black333, fontSize: 12.0),
-                        decoration: InputDecoration(
-                          filled: false,
-                          isDense: true,
-                          hintText: controller.customerTagsEntity.any((tag) => tag.isSelected)
-                              ? null
-                              : LocaleKeys.common_select_an_option.tr,
-                          contentPadding: const EdgeInsets.only(
-                              left: 10, top: 13.0, bottom: 13.0),
-                          border: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          hintStyle: const TextStyle(
-                            color: Colors.grey,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(
-                  width: 40.0,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 1.0,
-                        height: controller.customerTagsEntity.any((tag) => tag.isSelected) ? controller.checkWrapHeight(true) : 32.0,
-                        color: AppColors.greyFEF,
-                      ),
-                      Container(
-                        alignment: Alignment.center,
-                        child: const Padding(
-                          padding: EdgeInsets.only(top: 4.0),
-                          child: Icon(Icons.arrow_drop_down_outlined),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
@@ -721,7 +380,7 @@ class _AllSalePageState extends State<AllSalePage> {
             child: Row(
               children: <Widget>[
                 Text(
-                  LocaleKeys.txtTags_txt_tags.tr,
+                  'Site'.tr,
                   style: const TextStyle(
                     color: Color(0xff333333),
                     fontWeight: FontWeight.w600,
@@ -731,100 +390,495 @@ class _AllSalePageState extends State<AllSalePage> {
               ],
             ),
           ),
-          Container(
-            key: controller.siteTypeKey,
-            decoration: BoxDecoration(
-              border: Border.all(color: const Color(0xffE0E0E0)),
-              borderRadius: const BorderRadius.all(Radius.circular(4)),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Wrap(
-                    key: controller.siteWrapKey,
-                    spacing: 1.0,
-                    runSpacing: 1.0,
-                    children: [
-                      for (var tag in controller.customerTagsEntity.where((tag) => tag.isSelected))
-                        Container(
-                          margin: const EdgeInsets.only(
-                              left: 3.0, top: 2.0, bottom: 1.0),
-                          child: Chip(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                  4.0), // Adjust the radius as needed
-                            ),
-                            deleteIcon: const Icon(
-                              Icons.close,
-                              color: Color(0xff333333),
-                              size: 14.0,
-                            ),
-                            onDeleted: () =>
-                                controller.onCheckboxItemChanged(tag),
-                            label: Text(
-                              tag.title ?? '',
-                              style: const TextStyle(
+          Obx(
+            () => Container(
+              key: controller.siteTypeKey,
+              decoration: BoxDecoration(
+                border: Border.all(color: const Color(0xffE0E0E0)),
+                borderRadius: const BorderRadius.all(Radius.circular(4)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Wrap(
+                      key: controller.siteWrapKey,
+                      spacing: 1.0,
+                      runSpacing: 1.0,
+                      children: [
+                        for (var tag in controller.selectedSites
+                            .where((tag) => tag.isSelected))
+                          Container(
+                            margin: const EdgeInsets.only(
+                                left: 3.0, top: 2.0, bottom: 1.0),
+                            child: Chip(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  4.0,
+                                ), // Adjust the radius as needed
+                              ),
+                              deleteIcon: const Icon(
+                                Icons.close,
                                 color: Color(0xff333333),
+                                size: 14.0,
+                              ),
+                              onDeleted: () {
+                                controller.onSiteItemChanged(tag);
+                              },
+                              label: Text(
+                                tag.name ?? '',
+                                style: const TextStyle(
+                                  color: Color(0xff333333),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      TextFormField(
-                        controller: controller.tagsTypeTextEditingController,
-                        textAlign: TextAlign.start,
-                        onFieldSubmitted: (value) {
-                          if (controller.tagsTypeTextEditingController.text
-                              .isNotEmpty) {}
-                        },
-                        autofocus: false,
-                        onTap: () async {
-                          showSiteTypeDialog();
-                        },
-                        style: const TextStyle(color: AppColors.black333, fontSize: 12.0),
-                        decoration: InputDecoration(
-                          filled: false,
-                          isDense: true,
-                          hintText: controller.customerTagsEntity.any((tag) => tag.isSelected)
-                              ? null
-                              : LocaleKeys.common_select_an_option.tr,
-                          contentPadding: const EdgeInsets.only(
-                              left: 10, top: 13.0, bottom: 13.0),
-                          border: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          hintStyle: const TextStyle(
-                            color: Colors.grey,
-                            fontSize: 13,
+                        TextFormField(
+                          controller: controller.tagsTypeTextEditingController,
+                          textAlign: TextAlign.start,
+                          onFieldSubmitted: (value) {
+                            if (controller.tagsTypeTextEditingController.text
+                                .isNotEmpty) {}
+                          },
+                          autofocus: false,
+                          cursorColor: AppColors.black333,
+                          onTap: () async {
+                            showSiteTypeDialog();
+                          },
+                          onChanged: (value) {
+                            controller.getSites(value);
+                          },
+                          style: const TextStyle(
+                              color: AppColors.black333, fontSize: 12.0),
+                          decoration: InputDecoration(
+                            filled: false,
+                            isDense: true,
+                            hintText: controller.siteEntityList
+                                    .any((tag) => tag.isSelected)
+                                ? null
+                                : LocaleKeys.common_select_an_option.tr,
+                            contentPadding: const EdgeInsets.only(
+                                left: 10, top: 13.0, bottom: 13.0),
+                            border: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            hintStyle: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 13,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                SizedBox(
-                  width: 40.0,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 1.0,
-                        height: controller.customerTagsEntity.any((tag) => tag.isSelected) ? controller.checkWrapHeight(true) : 32.0,
-                        color: AppColors.greyFEF,
-                      ),
-                      Container(
-                        alignment: Alignment.center,
-                        child: const Padding(
-                          padding: EdgeInsets.only(top: 4.0),
-                          child: Icon(Icons.arrow_drop_down_outlined),
+                  SizedBox(
+                    width: 40.0,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 1.0,
+                          height: controller.siteEntityList
+                                  .any((tag) => tag.isSelected)
+                              ? controller.checkWrapHeight(true)
+                              : 32.0,
+                          color: AppColors.greyFEF,
                         ),
-                      ),
-                    ],
+                        Container(
+                          alignment: Alignment.center,
+                          child: const Padding(
+                            padding: EdgeInsets.only(top: 4.0),
+                            child: Icon(Icons.arrow_drop_down_outlined),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _jobTypeWidget() {
+    return Expanded(
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.only(top: 5, bottom: 5),
+            child: Row(
+              children: <Widget>[
+                Text(
+                  'JobType'.tr,
+                  style: const TextStyle(
+                    color: Color(0xff333333),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14.0,
                   ),
                 ),
               ],
+            ),
+          ),
+          Obx(
+            () => Container(
+              key: controller.jobTypeKey,
+              decoration: BoxDecoration(
+                border: Border.all(color: const Color(0xffE0E0E0)),
+                borderRadius: const BorderRadius.all(Radius.circular(4)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Wrap(
+                      key: controller.jobWrapKey,
+                      spacing: 1.0,
+                      runSpacing: 1.0,
+                      children: [
+                        for (var tag in controller.jobTypeEntityList
+                            .where((tag) => tag.isSelected))
+                          Container(
+                            margin: const EdgeInsets.only(
+                                left: 3.0, top: 2.0, bottom: 1.0),
+                            child: Chip(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                    4.0), // Adjust the radius as needed
+                              ),
+                              deleteIcon: const Icon(
+                                Icons.close,
+                                color: Color(0xff333333),
+                                size: 14.0,
+                              ),
+                              onDeleted: () =>
+                                  controller.onJobTypeItemChanged(tag),
+                              label: Text(
+                                tag.name ?? '',
+                                style: const TextStyle(
+                                  color: Color(0xff333333),
+                                ),
+                              ),
+                            ),
+                          ),
+                        TextFormField(
+                          controller: controller.tagsTypeTextEditingController,
+                          textAlign: TextAlign.start,
+                          onFieldSubmitted: (value) {},
+                          autofocus: false,
+                          onTap: () async {
+                            showJobTypeDialog();
+                          },
+                          style: const TextStyle(
+                              color: AppColors.black333, fontSize: 12.0),
+                          decoration: InputDecoration(
+                            filled: false,
+                            isDense: true,
+                            hintText: controller.jobTypeEntityList
+                                    .any((tag) => tag.isSelected)
+                                ? null
+                                : LocaleKeys.common_select_an_option.tr,
+                            contentPadding: const EdgeInsets.only(
+                                left: 10, top: 13.0, bottom: 13.0),
+                            border: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            hintStyle: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    width: 40.0,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 1.0,
+                          height: controller.jobTypeEntityList
+                                  .any((tag) => tag.isSelected)
+                              ? controller.checkWrapHeight(true)
+                              : 32.0,
+                          color: AppColors.greyFEF,
+                        ),
+                        Container(
+                          alignment: Alignment.center,
+                          child: const Padding(
+                            padding: EdgeInsets.only(top: 4.0),
+                            child: Icon(Icons.arrow_drop_down_outlined),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _jobTradeWidget() {
+    return Expanded(
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.only(top: 5, bottom: 5),
+            child: Row(
+              children: <Widget>[
+                Text(
+                  'Trade'.tr,
+                  style: const TextStyle(
+                    color: Color(0xff333333),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14.0,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Obx(
+            () => Container(
+              key: controller.jobTradeKey,
+              decoration: BoxDecoration(
+                border: Border.all(color: const Color(0xffE0E0E0)),
+                borderRadius: const BorderRadius.all(Radius.circular(4)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Wrap(
+                      key: controller.tradeWrapKey,
+                      spacing: 1.0,
+                      runSpacing: 1.0,
+                      children: [
+                        for (var tag in controller.jobTradeEntityList
+                            .where((tag) => tag.isSelected))
+                          Container(
+                            margin: const EdgeInsets.only(
+                                left: 3.0, top: 2.0, bottom: 1.0),
+                            child: Chip(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                    4.0), // Adjust the radius as needed
+                              ),
+                              deleteIcon: const Icon(
+                                Icons.close,
+                                color: Color(0xff333333),
+                                size: 14.0,
+                              ),
+                              onDeleted: () {
+                                controller.onJobTradeItemChanged(tag);
+                              },
+                              label: Text(
+                                tag.name,
+                                style: const TextStyle(
+                                  color: Color(0xff333333),
+                                ),
+                              ),
+                            ),
+                          ),
+                        TextFormField(
+                          controller: controller.tagsTypeTextEditingController,
+                          textAlign: TextAlign.start,
+                          onFieldSubmitted: (value) {},
+                          onChanged: (value) {
+                            controller.getJobTrade(value);
+                          },
+                          autofocus: false,
+                          onTap: () async {
+                            showJobTradeDialog();
+                          },
+                          cursorColor: AppColors.black333,
+                          style: const TextStyle(
+                              color: AppColors.black333, fontSize: 12.0),
+                          decoration: InputDecoration(
+                            filled: false,
+                            isDense: true,
+                            hintText: controller.jobTradeEntityList
+                                    .any((tag) => tag.isSelected)
+                                ? null
+                                : LocaleKeys.common_select_an_option.tr,
+                            contentPadding: const EdgeInsets.only(
+                                left: 10, top: 13.0, bottom: 13.0),
+                            border: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            hintStyle: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    width: 40.0,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 1.0,
+                          height: controller.jobTradeEntityList
+                                  .any((tag) => tag.isSelected)
+                              ? controller.checkWrapHeight(true)
+                              : 32.0,
+                          color: AppColors.greyFEF,
+                        ),
+                        Container(
+                          alignment: Alignment.center,
+                          child: const Padding(
+                            padding: EdgeInsets.only(top: 4.0),
+                            child: Icon(Icons.arrow_drop_down_outlined),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _jobAssetsWidget() {
+    return Expanded(
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.only(top: 5, bottom: 5),
+            child: Row(
+              children: <Widget>[
+                Text(
+                  'Assets Class'.tr,
+                  style: const TextStyle(
+                    color: Color(0xff333333),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14.0,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Obx(
+            () => Container(
+              key: controller.jobAssetsKey,
+              decoration: BoxDecoration(
+                border: Border.all(color: const Color(0xffE0E0E0)),
+                borderRadius: const BorderRadius.all(Radius.circular(4)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Wrap(
+                      key: controller.jobAssetsWrapKey,
+                      spacing: 1.0,
+                      runSpacing: 1.0,
+                      children: [
+                        for (var tag in controller.assetsClassEntityList
+                            .where((tag) => tag.isSelected))
+                          Container(
+                            margin: const EdgeInsets.only(
+                                left: 3.0, top: 2.0, bottom: 1.0),
+                            child: Chip(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                    4.0), // Adjust the radius as needed
+                              ),
+                              deleteIcon: const Icon(
+                                Icons.close,
+                                color: Color(0xff333333),
+                                size: 14.0,
+                              ),
+                              onDeleted: () =>
+                                  controller.onAssetsClassItemChanged(tag),
+                              label: Text(
+                                tag.name,
+                                style: const TextStyle(
+                                  color: Color(0xff333333),
+                                ),
+                              ),
+                            ),
+                          ),
+                        TextFormField(
+                          controller: controller.tagsTypeTextEditingController,
+                          textAlign: TextAlign.start,
+                          onFieldSubmitted: (value) {},
+                          onChanged: (value) {},
+                          autofocus: false,
+                          onTap: () async {
+                            showJobAssetsDialog();
+                          },
+                          style: const TextStyle(
+                              color: AppColors.black333, fontSize: 12.0),
+                          decoration: InputDecoration(
+                            filled: false,
+                            isDense: true,
+                            hintText: controller.assetsClassEntityList
+                                    .any((tag) => tag.isSelected)
+                                ? null
+                                : LocaleKeys.common_select_an_option.tr,
+                            contentPadding: const EdgeInsets.only(
+                                left: 10, top: 13.0, bottom: 13.0),
+                            border: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            hintStyle: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    width: 40.0,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 1.0,
+                          height: controller.assetsClassEntityList
+                                  .any((tag) => tag.isSelected)
+                              ? controller.checkWrapHeight(true)
+                              : 32.0,
+                          color: AppColors.greyFEF,
+                        ),
+                        Container(
+                          alignment: Alignment.center,
+                          child: const Padding(
+                            padding: EdgeInsets.only(top: 4.0),
+                            child: Icon(Icons.arrow_drop_down_outlined),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -839,7 +893,7 @@ class _AllSalePageState extends State<AllSalePage> {
         Row(
           children: [
             AppText.h3(
-              '${controller.totalInvoices} ${LocaleKeys.invoices_invoices.tr}',
+              'Rules list'.tr,
               fontSize: 16,
               fontWeight: FontWeightType.bold,
             ),
@@ -909,7 +963,7 @@ class _AllSalePageState extends State<AllSalePage> {
                 width: 50.0,
                 child: Column(
                   children: [
-                    ...controller.dummyInvoices.map((item) {
+                    ...controller.formRulesEntities.map((item) {
                       return const SizedBox(
                         height: 48.0,
                         child: Icon(Icons.delete),
@@ -933,7 +987,6 @@ class _AllSalePageState extends State<AllSalePage> {
         columns.add(_invoiceDataColumn(column.name));
       }
     }
-    columns.add(_invoiceDataColumn(''));
     return columns;
   }
 
@@ -946,7 +999,7 @@ class _AllSalePageState extends State<AllSalePage> {
 
   /// Function to build the list of DataCells based on visibility
   List<DataCell> _buildDataCells(
-      AllInvoiceEntity item, BuildContext parentContext) {
+      FormRulesEntity item, BuildContext parentContext) {
     List<DataCell> cells = [];
     final enableColumns = controller.columnsVisibility
         .where((name) => name.isChecked.value == true);
@@ -954,7 +1007,7 @@ class _AllSalePageState extends State<AllSalePage> {
       String invoiceData;
 
       if (column.key == ConstantsAllSaleColumnKey.forms) {
-        invoiceData = item.getTotalIncludingVAT().toCurrency(symbol: '£');
+        invoiceData = '${item.forms}';
       } else {
         invoiceData = item.toJson()[column.key].toString();
       }
@@ -962,12 +1015,12 @@ class _AllSalePageState extends State<AllSalePage> {
       cells.add(
         _invoiceDataCell(
           invoiceData,
-          item.invoiceId,
+          item.id.toString(),
           column.key,
+          item,
         ),
       );
     }
-    cells.add(_buildActionsMenu(item, parentContext));
     return cells;
   }
 
@@ -988,9 +1041,10 @@ class _AllSalePageState extends State<AllSalePage> {
     String invoiceNumber,
     String? invoiceId,
     String columnKey,
+    FormRulesEntity entity,
   ) {
     int maxVisibleItems = 1;
-    int hiddenItemCount = controller.sampleItems.length - maxVisibleItems;
+    int hiddenItemCount = entity.forms.length - maxVisibleItems;
     final GlobalKey deleteButtonKey = GlobalKey();
     if (columnKey == ConstantsAllSaleColumnKey.forms) {
       return DataCell(
@@ -998,9 +1052,9 @@ class _AllSalePageState extends State<AllSalePage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            ...controller.sampleItems.take(maxVisibleItems).map((item) {
+            ...entity.forms.take(maxVisibleItems).map((item) {
               return AppText.primary(
-                item,
+                item.name,
                 fontSize: 13.0,
                 fontWeight: FontWeightType.regular,
                 color: AppColors.black54,
@@ -1008,7 +1062,7 @@ class _AllSalePageState extends State<AllSalePage> {
             }),
 
             // If there are more than 5 items, show a "+X items" message
-            if (controller.sampleItems.length > maxVisibleItems)
+            if (entity.forms.length > maxVisibleItems)
               GestureDetector(
                 key: deleteButtonKey,
                 onTap: () {
@@ -1016,6 +1070,7 @@ class _AllSalePageState extends State<AllSalePage> {
                     context,
                     deleteButtonKey,
                     () {},
+                    entity,
                   );
                 },
                 child: Container(
@@ -1062,63 +1117,6 @@ class _AllSalePageState extends State<AllSalePage> {
         ),
       );
     }
-  }
-
-  /// Action Menu
-  DataCell _buildActionsMenu(
-      AllInvoiceEntity invoice, BuildContext parentContext) {
-    return DataCell(
-      PopupMenuButton(
-        splashRadius: 20,
-        tooltip: '',
-        icon: const Icon(Icons.more_vert),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
-        clipBehavior: Clip.hardEdge,
-        position: PopupMenuPosition.under,
-        menuPadding: const EdgeInsets.all(4.0),
-        shadowColor: AppColors.grey70,
-        onSelected: (item) => controller.onSelected(item),
-        itemBuilder: (context) => [
-          PopupMenuItem(
-            onTap: () async {},
-            enabled: true,
-            value: 0,
-            child: Row(
-              children: [
-                const Icon(Icons.print, size: 20),
-                gapW8,
-                AppText.primary(
-                  LocaleKeys.print_print.tr,
-                  color: AppColors.todoTitle,
-                  fontSize: 13.0,
-                  fontWeight: FontWeightType.regular,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                ),
-              ],
-            ),
-          ),
-          PopupMenuItem(
-            value: 1,
-            onTap: () async {},
-            child: Row(
-              children: [
-                const Icon(Icons.download, size: 20),
-                gapW8,
-                AppText.primary(
-                  LocaleKeys.download_download.tr,
-                  color: AppColors.todoTitle,
-                  fontSize: 13.0,
-                  fontWeight: FontWeightType.regular,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   Widget get _buildPaginationControls {
@@ -1370,8 +1368,8 @@ class _AllSalePageState extends State<AllSalePage> {
     );
   }
 
-  void showDeleteOverlay(
-      BuildContext context, GlobalKey buttonKey, VoidCallback onDeletePressed) {
+  void showDeleteOverlay(BuildContext context, GlobalKey buttonKey,
+      VoidCallback onDeletePressed, FormRulesEntity entity) {
     // Remove any existing overlay
     removeDeleteOverlay();
 
@@ -1421,7 +1419,7 @@ class _AllSalePageState extends State<AllSalePage> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              ...controller.sampleItems.skip(1).map((item) {
+                              ...entity.forms.skip(1).map((item) {
                                 return Row(
                                   children: [
                                     gapW12,
@@ -1435,7 +1433,7 @@ class _AllSalePageState extends State<AllSalePage> {
                                     ),
                                     gapW8,
                                     AppText.primary(
-                                      item,
+                                      item.name,
                                       fontSize: 13.0,
                                       fontWeight: FontWeightType.regular,
                                       color: AppColors.black54,
@@ -1475,9 +1473,9 @@ class _AllSalePageState extends State<AllSalePage> {
   }
 
   /// Tags type dialog.
-  void showTagsTypeDialog() {
+  Future<void> showCustomerDialog() async {
     RenderBox renderBox =
-    controller.tagsTypeKey.currentContext!.findRenderObject() as RenderBox;
+        controller.tagsTypeKey.currentContext!.findRenderObject() as RenderBox;
     Offset position = renderBox.localToGlobal(Offset.zero);
     Size size = renderBox.size;
 
@@ -1485,7 +1483,7 @@ class _AllSalePageState extends State<AllSalePage> {
     double dialogWidth = size.width + 80;
 
     double leftPosition = position.dx - (dialogWidth - size.width) / 2.0;
-
+    controller.tagsFocusNode.requestFocus();
     // Prevent the dialog from going outside the screen width
     if (leftPosition + dialogWidth > screenWidth) {
       leftPosition =
@@ -1500,34 +1498,30 @@ class _AllSalePageState extends State<AllSalePage> {
             top: position.dy + size.height - 18.0,
             child: Material(
               color: Colors.transparent,
-              child: GetBuilder(
-                init: controller,
-                id: 'customer_tags_dialog',
-                builder: (controller) {
-                  return SizedBox(
+              child: SizedBox(
+                width: dialogWidth,
+                child: Dialog(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8.0),
+                  ),
+                  child: SizedBox(
                     width: dialogWidth,
-                    child: Dialog(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8.0),
-                      ),
-                      child: SizedBox(
-                        width: dialogWidth,
-                        height: 120.0,
-                        child: ListView(
-                          children: [
-                            ...controller.customerTagsEntity
-                                .map<Widget>((country) => _buildItemWidget(
-                              value: country,
-                              onCheckboxItemChanged: (item) {
-                                controller.onCheckboxItemChanged(item);
-                              },
-                            )),
-                          ],
-                        ),
+                    height: 120.0,
+                    child: Obx(
+                      () => ListView(
+                        children: [
+                          ...controller.customersEntityList
+                              .map<Widget>((item) => _buildItemWidget(
+                                    value: item,
+                                    onCheckboxItemChanged: (item) {
+                                      controller.onCustomerItemChanged(item);
+                                    },
+                                  )),
+                        ],
                       ),
                     ),
-                  );
-                },
+                  ),
+                ),
               ),
             ),
           ),
@@ -1538,17 +1532,70 @@ class _AllSalePageState extends State<AllSalePage> {
   }
 
   /// Tags type dialog.
-  void showJobTypeDialog() {
+  Future<void> showSiteTypeDialog() async {
     RenderBox renderBox =
-    controller.jobTypeKey.currentContext!.findRenderObject() as RenderBox;
+        controller.siteTypeKey.currentContext!.findRenderObject() as RenderBox;
     Offset position = renderBox.localToGlobal(Offset.zero);
     Size size = renderBox.size;
-
     double screenWidth = Get.width;
     double dialogWidth = size.width + 80;
-
     double leftPosition = position.dx - (dialogWidth - size.width) / 2.0;
+    // Prevent the dialog from going outside the screen width
+    if (leftPosition + dialogWidth > screenWidth) {
+      leftPosition =
+          screenWidth - dialogWidth; // Adjust to fit within the screen bounds
+    }
+    Get.dialog(
+      barrierColor: Colors.transparent,
+      Stack(
+        children: [
+          Positioned(
+            left: leftPosition + 17,
+            top: position.dy + size.height - 18.0,
+            child: Material(
+              color: Colors.transparent,
+              child: SizedBox(
+                width: dialogWidth,
+                child: Dialog(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8.0),
+                  ),
+                  child: SizedBox(
+                    width: dialogWidth,
+                    height: 120.0,
+                    child: Obx(
+                      () => ListView(
+                        children: [
+                          ...controller.siteEntityList
+                              .map<Widget>((country) => _buildItemWidget(
+                                    value: country,
+                                    onCheckboxItemChanged: (item) {
+                                      controller.onSiteItemChanged(item);
+                                    },
+                                  )),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      barrierDismissible: true,
+    );
+  }
 
+  /// job type dialog.
+  void showJobTypeDialog() {
+    RenderBox renderBox =
+        controller.jobTypeKey.currentContext!.findRenderObject() as RenderBox;
+    Offset position = renderBox.localToGlobal(Offset.zero);
+    Size size = renderBox.size;
+    double screenWidth = Get.width;
+    double dialogWidth = size.width + 80;
+    double leftPosition = position.dx - (dialogWidth - size.width) / 2.0;
     // Prevent the dialog from going outside the screen width
     if (leftPosition + dialogWidth > screenWidth) {
       leftPosition =
@@ -1563,34 +1610,86 @@ class _AllSalePageState extends State<AllSalePage> {
             top: position.dy + size.height - 18.0,
             child: Material(
               color: Colors.transparent,
-              child: GetBuilder(
-                init: controller,
-                id: 'customer_tags_dialog',
-                builder: (controller) {
-                  return SizedBox(
+              child: SizedBox(
+                width: dialogWidth,
+                child: Dialog(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8.0),
+                  ),
+                  child: SizedBox(
                     width: dialogWidth,
-                    child: Dialog(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8.0),
-                      ),
-                      child: SizedBox(
-                        width: dialogWidth,
-                        height: 120.0,
-                        child: ListView(
-                          children: [
-                            ...controller.customerTagsEntity
-                                .map<Widget>((country) => _buildItemWidget(
-                              value: country,
-                              onCheckboxItemChanged: (item) {
-                                controller.onCheckboxItemChanged(item);
-                              },
-                            )),
-                          ],
-                        ),
+                    height: 120.0,
+                    child: Obx(
+                      () => ListView(
+                        children: [
+                          ...controller.jobTypeEntityList
+                              .map<Widget>((country) => _buildItemWidget(
+                                    value: country,
+                                    onCheckboxItemChanged: (item) {
+                                      controller.onJobTypeItemChanged(item);
+                                    },
+                                  )),
+                        ],
                       ),
                     ),
-                  );
-                },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      barrierDismissible: true,
+    );
+  }
+
+  /// job trade
+  void showJobTradeDialog() {
+    RenderBox renderBox =
+        controller.jobTradeKey.currentContext!.findRenderObject() as RenderBox;
+    Offset position = renderBox.localToGlobal(Offset.zero);
+    Size size = renderBox.size;
+    double screenWidth = Get.width;
+    double dialogWidth = size.width + 80;
+    double leftPosition = position.dx - (dialogWidth - size.width) / 2.0;
+    // Prevent the dialog from going outside the screen width
+    if (leftPosition + dialogWidth > screenWidth) {
+      leftPosition =
+          screenWidth - dialogWidth; // Adjust to fit within the screen bounds
+    }
+    Get.dialog(
+      barrierColor: Colors.transparent,
+      Stack(
+        children: [
+          Positioned(
+            left: leftPosition,
+            top: position.dy + size.height - 18.0,
+            child: Material(
+              color: Colors.transparent,
+              child: SizedBox(
+                width: dialogWidth,
+                child: Dialog(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8.0),
+                  ),
+                  child: SizedBox(
+                    width: dialogWidth,
+                    height: 120.0,
+                    child: Obx(
+                      () => ListView(
+                        children: [
+                          ...controller.jobTradeEntityList
+                              .map<Widget>((country) => _buildItemWidget(
+                                    value: country,
+                                    onCheckboxItemChanged: (item) {
+                                      controller.onJobTradeItemChanged(item);
+                                    },
+                                  )),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -1602,15 +1701,12 @@ class _AllSalePageState extends State<AllSalePage> {
 
   void showJobAssetsDialog() {
     RenderBox renderBox =
-    controller.jobAssetsKey.currentContext!.findRenderObject() as RenderBox;
+        controller.jobAssetsKey.currentContext!.findRenderObject() as RenderBox;
     Offset position = renderBox.localToGlobal(Offset.zero);
     Size size = renderBox.size;
-
     double screenWidth = Get.width;
     double dialogWidth = size.width + 80;
-
     double leftPosition = position.dx - (dialogWidth - size.width) / 2.0;
-
     // Prevent the dialog from going outside the screen width
     if (leftPosition + dialogWidth > screenWidth) {
       leftPosition =
@@ -1625,160 +1721,30 @@ class _AllSalePageState extends State<AllSalePage> {
             top: position.dy + size.height - 18.0,
             child: Material(
               color: Colors.transparent,
-              child: GetBuilder(
-                init: controller,
-                id: 'customer_tags_dialog',
-                builder: (controller) {
-                  return SizedBox(
+              child: SizedBox(
+                width: dialogWidth,
+                child: Dialog(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8.0),
+                  ),
+                  child: SizedBox(
                     width: dialogWidth,
-                    child: Dialog(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8.0),
-                      ),
-                      child: SizedBox(
-                        width: dialogWidth,
-                        height: 120.0,
-                        child: ListView(
-                          children: [
-                            ...controller.customerTagsEntity
-                                .map<Widget>((country) => _buildItemWidget(
-                              value: country,
-                              onCheckboxItemChanged: (item) {
-                                controller.onCheckboxItemChanged(item);
-                              },
-                            )),
-                          ],
-                        ),
+                    height: 120.0,
+                    child: Obx(
+                      () => ListView(
+                        children: [
+                          ...controller.assetsClassEntityList
+                              .map<Widget>((country) => _buildItemWidget(
+                                    value: country,
+                                    onCheckboxItemChanged: (item) {
+                                      controller.onAssetsClassItemChanged(item);
+                                    },
+                                  )),
+                        ],
                       ),
                     ),
-                  );
-                },
-              ),
-            ),
-          ),
-        ],
-      ),
-      barrierDismissible: true,
-    );
-  }
-
-  /// Tags type dialog.
-  void showJobTradeDialog() {
-    RenderBox renderBox =
-    controller.jobTradeKey.currentContext!.findRenderObject() as RenderBox;
-    Offset position = renderBox.localToGlobal(Offset.zero);
-    Size size = renderBox.size;
-
-    double screenWidth = Get.width;
-    double dialogWidth = size.width + 80;
-
-    double leftPosition = position.dx - (dialogWidth - size.width) / 2.0;
-
-    // Prevent the dialog from going outside the screen width
-    if (leftPosition + dialogWidth > screenWidth) {
-      leftPosition =
-          screenWidth - dialogWidth; // Adjust to fit within the screen bounds
-    }
-    Get.dialog(
-      barrierColor: Colors.transparent,
-      Stack(
-        children: [
-          Positioned(
-            left: leftPosition,
-            top: position.dy + size.height - 18.0,
-            child: Material(
-              color: Colors.transparent,
-              child: GetBuilder(
-                init: controller,
-                id: 'customer_tags_dialog',
-                builder: (controller) {
-                  return SizedBox(
-                    width: dialogWidth,
-                    child: Dialog(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8.0),
-                      ),
-                      child: SizedBox(
-                        width: dialogWidth,
-                        height: 120.0,
-                        child: ListView(
-                          children: [
-                            ...controller.customerTagsEntity
-                                .map<Widget>((country) => _buildItemWidget(
-                              value: country,
-                              onCheckboxItemChanged: (item) {
-                                controller.onCheckboxItemChanged(item);
-                              },
-                            )),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-        ],
-      ),
-      barrierDismissible: true,
-    );
-  }
-
-  /// Tags type dialog.
-  void showSiteTypeDialog() {
-    RenderBox renderBox =
-    controller.siteTypeKey.currentContext!.findRenderObject() as RenderBox;
-    Offset position = renderBox.localToGlobal(Offset.zero);
-    Size size = renderBox.size;
-
-    double screenWidth = Get.width;
-    double dialogWidth = size.width+80;
-
-    double leftPosition = position.dx - (dialogWidth - size.width) / 2.0;
-
-    // Prevent the dialog from going outside the screen width
-    if (leftPosition + dialogWidth > screenWidth) {
-      leftPosition =
-          screenWidth - dialogWidth; // Adjust to fit within the screen bounds
-    }
-    Get.dialog(
-      barrierColor: Colors.transparent,
-      Stack(
-        children: [
-          Positioned(
-            left: leftPosition+17,
-            top: position.dy + size.height - 18.0,
-            child: Material(
-              color: Colors.transparent,
-              child: GetBuilder(
-                init: controller,
-                id: 'customer_tags_dialog',
-                builder: (controller) {
-                  return SizedBox(
-                    width: dialogWidth,
-                    child: Dialog(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8.0),
-                      ),
-                      child: SizedBox(
-                        width: dialogWidth,
-                        height: 120.0,
-                        child: ListView(
-                          children: [
-                            ...controller.customerTagsEntity
-                                .map<Widget>((country) => _buildItemWidget(
-                              value: country,
-                              onCheckboxItemChanged: (item) {
-                                controller.onCheckboxItemChanged(item);
-                              },
-                            )),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                },
+                  ),
+                ),
               ),
             ),
           ),
@@ -1789,8 +1755,8 @@ class _AllSalePageState extends State<AllSalePage> {
   }
 
   Widget _buildItemWidget({
-    required CustomerTagsEntity value,
-    required Function(CustomerTagsEntity) onCheckboxItemChanged,
+    required CustomerEntity value,
+    required Function(CustomerEntity) onCheckboxItemChanged,
   }) {
     return Material(
       color: AppColors.white,
@@ -1816,7 +1782,7 @@ class _AllSalePageState extends State<AllSalePage> {
                       checkColor: AppColors.white,
                       activeColor: AppColors.green9A5,
                       side: WidgetStateBorderSide.resolveWith(
-                            (states) => const BorderSide(
+                        (states) => const BorderSide(
                           width: 1.0,
                           color: AppColors.greyCCC,
                         ),
@@ -1829,7 +1795,7 @@ class _AllSalePageState extends State<AllSalePage> {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Expanded(child: Text('${value.title}')),
+                  Expanded(child: Text(value.name)),
                 ],
               ),
             ),
