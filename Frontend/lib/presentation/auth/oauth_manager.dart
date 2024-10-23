@@ -25,8 +25,8 @@ class OAuth2ClientManager with ClientModule {
   final tokenEndpoint =
   Uri.parse('https://staging-identityservice.joblogic.com/connect/token');
   final redirectUrl = Uri.parse('https://jlstgappsmartformdeploymentweb.azurewebsites.net/auth/callback');
-  final clientId = 'app_direct_sale';
-  final scopes = ['openid', 'profile', 'email', 'offline_access'];
+  final clientId = 'smart_form_deployment';
+  final scopes = ['openid', 'profile', 'email', 'offline_access', 'SmartFormDeploymentApi'];
 
   oauth2.Client? _client;
   oauth2.AuthorizationCodeGrant? _grant;
