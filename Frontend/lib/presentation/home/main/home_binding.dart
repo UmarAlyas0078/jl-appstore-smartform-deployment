@@ -3,6 +3,7 @@ import 'package:smart_form_deployment/di/client_module.dart';
 import 'package:smart_form_deployment/di/config_module.dart';
 import 'package:smart_form_deployment/di/datasource_module.dart';
 import 'package:smart_form_deployment/di/repository_module.dart';
+import 'package:smart_form_deployment/domain/usecase/add_rule_use_case.dart';
 import 'package:smart_form_deployment/domain/usecase/get_company_form_use_case.dart';
 import 'package:smart_form_deployment/presentation/home/main/home_controller.dart';
 
@@ -34,6 +35,9 @@ class HomeBinding extends Bindings
           ),
           searchJobTypesUseCase: SearchJobTypesUseCase(
             jobTypesRepository: jobTypeRepository,
+          ),
+          addRuleUseCase: AddRuleUseCase(
+            repository: ruleRepository,
           ),
         ));
     Get.lazyPut(
