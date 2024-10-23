@@ -17,7 +17,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
         public Task AddFormAsync(FormRequest input);
     }
 
-    public class FormService
+    public class FormService : IFormService
     {
         private readonly AppDbContext _context;
         private readonly IOperationContext _operationContext;
