@@ -27535,7 +27535,7 @@ DY:function DY(a){this.b=a},
 bu:function bu(){},
 a8n:function a8n(a){this.a=a},
 aiO:function aiO(){},
-aNp:function aNp(a){this.z=a},
+aNp:function aNp(a){this.y=a},
 zk:function zk(a,b,c,d){var _=this
 _.c=a
 _.d=b
@@ -31292,7 +31292,7 @@ A.aIO.prototype={
 $1(a){var s=A.fe().b
 if(s==null)s=null
 else{s=s.canvasKitBaseUrl
-if(s==null)s=null}return(s==null?"https://www.gstatic.com/flutter-canvaskit/a6bd3f1de158bb61090e0c8053df93a10cb548e1/":s)+a},
+if(s==null)s=null}return(s==null?"https://www.gstatic.com/flutter-canvaskit/36335019a8eab588c3c2ea783c618d90505be233/":s)+a},
 $S:45}
 A.aaa.prototype={
 dt(a){B.d.au(this.a.a.save())},
@@ -97835,7 +97835,7 @@ A.Vg.prototype={}
 A.Vi.prototype={}
 A.VI.prototype={
 J(a){var s=$.b3o,r=$.b_2(),q=$.aYp(),p=$.b2E(),o=A.a([$.b2z()],t.tc),n=$.b2F()
-return new A.Em($.b2A(),n,"/home",o,p,s,r,!1,q,null)}}
+return new A.Em($.b2A(),n,"/splash",o,p,s,r,!1,q,null)}}
 A.rZ.prototype={
 jV(){var s,r,q
 this.uE()
@@ -98389,7 +98389,6 @@ j=J.as(k)
 j.i(k,"nbf")
 j.i(k,"exp")
 j.i(k,"iss")
-j.i(k,"aud")
 j.i(k,"client_id")
 j.i(k,"sub")
 j.i(k,"auth_time")
@@ -98471,7 +98470,7 @@ j.dh(i.cc$)
 k=A.bR(J.au(i.cZ$,"expiryDate"))
 s=m.length!==0&&l.length!==0&&k!=null?2:4
 break
-case 2:q.f=A.aQE(A.abd(m,A.aLR(k),null,l,q.e,q.b),"app_direct_sale",null)
+case 2:q.f=A.aQE(A.abd(m,A.aLR(k),null,l,q.e,q.b),"smart_form_deployment",null)
 s=q.a8Y(k)?5:7
 break
 case 5:n.toString
@@ -98530,7 +98529,7 @@ LO(a){return this.awz(a)},
 awz(a){var s=0,r=A.K(t.H),q=this
 var $async$LO=A.L(function(b,c){if(b===1)return A.H(c,r)
 while(true)switch(s){case 0:A.a7o()
-q.r=new A.a8D("app_direct_sale",q.a," ",B.Bu,a)
+q.r=new A.a8D("smart_form_deployment",q.a," ",B.Bu,a)
 return A.I(null,r)}})
 return A.J($async$LO,r)},
 o1(a,b,c){return this.arN(a,b,c)},
@@ -98539,7 +98538,7 @@ var $async$o1=A.L(function(a0,a1){if(a0===1)return A.H(a1,r)
 while(true)switch(s){case 0:i=t.N
 h=q.b
 s=2
-return A.O(A.bhq(h,A.aG(["grant_type","authorization_code","code",c.gqm().i(0,"code"),"redirect_uri",q.c.k(0),"client_id","app_direct_sale","scope","openid+profile+email+offline_access","code_verifier",a],i,t.F),A.aG(["Content-Type","application/x-www-form-urlencoded"],i,i)),$async$o1)
+return A.O(A.bhq(h,A.aG(["grant_type","authorization_code","code",c.gqm().i(0,"code"),"redirect_uri",q.c.k(0),"client_id","smart_form_deployment","scope","openid+profile+email+offline_access","code_verifier",a],i,t.F),A.aG(["Content-Type","application/x-www-form-urlencoded"],i,i)),$async$o1)
 case 2:g=a1
 f=g.b
 e=g.e
@@ -98550,7 +98549,7 @@ case 3:p=B.aX.wp(0,A.a76(J.au(A.a6U(e).c.a,"charset")).dM(0,d),null)
 f=J.as(p)
 e=f.i(p,"access_token")
 d=f.i(p,"refresh_token")
-d=A.aQE(A.abd(e,new A.f3(Date.now(),0,!1).uO(A.df(0,0,f.i(p,"expires_in")).a),null,d,q.e,h),"app_direct_sale",null)
+d=A.aQE(A.abd(e,new A.f3(Date.now(),0,!1).uO(A.df(0,0,f.i(p,"expires_in")).a),null,d,q.e,h),"smart_form_deployment",null)
 q.f=d
 o=d.c
 e=$.a7r()
@@ -98566,7 +98565,7 @@ case 7:if(d)l=null
 else{l=o.r
 l=l==null?null:l.a02()}s=8
 return A.O(e.ym(l==null?"":l),$async$o1)
-case 8:k=A.aG(["grant_type","refresh_token","client_id","app_direct_sale","refresh_token",f.i(p,"refresh_token")],i,t.z)
+case 8:k=A.aG(["grant_type","refresh_token","client_id","smart_form_deployment","refresh_token",f.i(p,"refresh_token")],i,t.z)
 f=q.f
 i=f==null?null:f.p6("POST",h,A.aG(["Content-Type","application/x-www-form-urlencoded"],i,i),k,null)
 s=9
@@ -110529,7 +110528,7 @@ r($,"bqM","b2E",()=>A.A7(null,null,new A.ux($.bfp,4294967295),!1))
 r($,"bqE","b2z",()=>new A.GP(A.u(A.ab("dV<~>"),A.ab("bw<bmE>")),A.ab("GP<dV<~>>")))
 s($,"bqQ","b2F",()=>A.ahF(null,A.ab("zx")))
 s($,"bqF","b2A",()=>A.ahF(null,t.uK))
-s($,"blV","aP8",()=>new A.ao8(A.dT("https://staging-identityservice.joblogic.com/connect/authorize",0,null),A.dT("https://staging-identityservice.joblogic.com/connect/token",0,null),A.dT("https://jlstgappsmartformdeploymentweb.azurewebsites.net/auth/callback",0,null),A.a(["openid","profile","email","offline_access"],t.s)))
+s($,"blV","aP8",()=>new A.ao8(A.dT("https://staging-identityservice.joblogic.com/connect/authorize",0,null),A.dT("https://staging-identityservice.joblogic.com/connect/token",0,null),A.dT("https://jlstgappsmartformdeploymentweb.azurewebsites.net/auth/callback",0,null),A.a(["openid","profile","email","offline_access","SmartFormDeploymentApi"],t.s)))
 s($,"blY","lc",()=>new A.aop(new A.aoi()))
 s($,"bnE","aPh",()=>new A.M())
 r($,"baM","b0L",()=>{var q=new A.amZ()
