@@ -103,6 +103,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
           const SizedBox(height: 12),
           // Rule Name edit text
           RuleNameTextField(
+            controller: addRuleController.editRuleNameController,
             isError: addRuleController.isRuleNameError,
             validateRuleName: addRuleController.validateRuleName,
             onClearPress: addRuleController.onPress,
