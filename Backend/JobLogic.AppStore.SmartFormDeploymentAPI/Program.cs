@@ -36,7 +36,7 @@ builder.Services.ConfigureProblemDetails();
 
 builder.Services.AddAuth(configuration, env);
 
-// builder.Services.AddIdentityServerClient(configuration);
+builder.Services.AddIdentityServerClient(configuration);
 
 builder.Services.AddProxyClientFactory(env, appConfigFunc);
 
@@ -65,9 +65,9 @@ app.UseCors(CorsConfig.CorsPolicy);
 
 app.UseAppLifetimeLogging();
 
-// app.UseAuthentication();
+app.UseAuthentication();
 
-// app.UseAuthorization();
+app.UseAuthorization();
 
 app.UseMiddleware<UserContextMiddleware>();
 
