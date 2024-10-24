@@ -5,7 +5,9 @@ import 'package:smart_form_deployment/data/api/response/base_response.dart';
 import 'package:smart_form_deployment/data/api/response/user_detail_response.dart';
 
 import '../response/customer_response.dart';
+import '../response/delete_form_rule_response.dart';
 import '../response/form_rules_response.dart';
+
 part 'api_client_type.g.dart';
 
 @retrofit.RestApi()
@@ -47,5 +49,10 @@ abstract class APIClientType {
     @retrofit.Query('tradeId') String tradeId,
     @retrofit.Query('pageIndex') String pageIndex,
     @retrofit.Query('pageSize') String pageSize,
+  );
+
+  @retrofit.DELETE('/api/Rule/{id}')
+  Future<BaseResponse<DeleteFormRuleFlag>> deleteFormRule(
+    @retrofit.Path('id') int id,
   );
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:smart_form_deployment/domain/entity/customer_entity.dart';
@@ -8,6 +10,7 @@ import 'package:smart_form_deployment/domain/usecase/get_customers_use_case.dart
 import '../../app/config/app_constant.dart';
 import '../../data/api/request/find_all_form_rules_request.dart';
 import '../../di/config_module.dart';
+import '../../domain/usecase/delete_form_rule_use_case.dart';
 import '../../domain/usecase/get_form_rules_use_case.dart';
 import '../../domain/usecase/get_job_trade_use_case.dart';
 import '../../domain/usecase/get_job_type_use_case.dart';
@@ -24,6 +27,7 @@ class ManageRulesController extends GetxController with ConfigModule {
     required this.tradeUseCase,
     required this.assetsClassUseCase,
     required this.formRulesUseCase,
+    required this.deleteFormRuleUseCase,
   });
 
   final GetCustomersUseCase customersUseCase;
@@ -32,44 +36,57 @@ class ManageRulesController extends GetxController with ConfigModule {
   final GetJobTradeUseCase tradeUseCase;
   final GetAssetsClassUseCase assetsClassUseCase;
   final GetFormRulesUseCase formRulesUseCase;
+  final DeleteFormRuleUseCase deleteFormRuleUseCase;
 
-  /// Customer
+  ///------------- Data Lists -------------
   var customersEntityList = RxList<CustomerEntity>();
   var selectedCustomers = RxList<CustomerEntity>();
 
-  /// Site
   var siteEntityList = RxList<CustomerEntity>();
   var selectedSites = RxList<CustomerEntity>();
 
-  /// job Type
   var jobTypeEntityList = RxList<CustomerEntity>();
   var selectedJobType = RxList<CustomerEntity>();
 
-  /// job Trade
   var jobTradeEntityList = RxList<CustomerEntity>();
   var selectedJobTrade = RxList<CustomerEntity>();
 
-  /// assets class
   var assetsClassEntityList = RxList<CustomerEntity>();
   var selectedAssetsClass = RxList<CustomerEntity>();
 
   var formRulesEntities = RxList<FormRulesEntity>();
 
-  /// Controller's
-  final searchController = TextEditingController();
-  final scrollController = ScrollController();
+  ///------------- Controllers -------------
+  final TextEditingController searchController = TextEditingController();
+  final TextEditingController customerTextEditingController = TextEditingController();
+  final TextEditingController siteTextEditingController = TextEditingController();
+  final TextEditingController jobTypeTextEditingController = TextEditingController();
+  final TextEditingController tradeTextEditingController = TextEditingController();
+  final TextEditingController assetsClassTextEditingController = TextEditingController();
+
+  /// Scroll Controllers
+  final ScrollController scrollController = ScrollController();
   final ScrollController scrollControllerCustomer = ScrollController();
+
+  /// ------------------- Pagination & Requests -------------------
 
   var currentPage = PageConstants.defaultPageNumber.obs;
   var rowsPerPage = PageConstants.defaultPageSize.obs;
 
+  ///------------- Focus Nodes -------------
   FocusNode tagsFocusNode = FocusNode();
 
-  var totalInvoices = RxInt(0);
+  /// ------------------- Loading States -------------------
+  RxBool customersIsLoading = RxBool(false);
+  RxBool sitesIsLoading = RxBool(false);
+  RxBool jobTypeIsLoading = RxBool(false);
+  RxBool tradeIsLoading = RxBool(false);
+  RxBool assetsClassIsLoading = RxBool(false);
 
+  var totalInvoices = RxInt(0);
   var formRulesFilterRequest = Rxn<FindAllFormRulesRequest>();
 
-  /// Columns Header
+  /// ------------------- UI / Columns / Keys -------------------
   late List<InvoiceColumn> _originalColumnsVisibility;
   var columnsVisibility = <InvoiceColumn>[
     InvoiceColumn(
@@ -108,7 +125,8 @@ class ManageRulesController extends GetxController with ConfigModule {
       isChecked: true,
     ),
   ].obs;
-  OverlayEntry? overlayEntry;
+
+  /// Global Keys for UI Widgets
   final GlobalKey tagsTypeKey = GlobalKey();
   final GlobalKey siteTypeKey = GlobalKey();
   final GlobalKey jobTypeKey = GlobalKey();
@@ -119,21 +137,10 @@ class ManageRulesController extends GetxController with ConfigModule {
   final GlobalKey tradeWrapKey = GlobalKey();
   final GlobalKey jobWrapKey = GlobalKey();
   final GlobalKey siteWrapKey = GlobalKey();
-  final TextEditingController tagsTypeTextEditingController =
-      TextEditingController();
 
-  double checkWrapHeight(bool isAdding) {
-    if (wrapKey.currentContext == null) return 32.0;
-    final RenderBox renderBox =
-        wrapKey.currentContext?.findRenderObject() as RenderBox;
-    final double wrapHeight = renderBox.size.height;
-    if (isAdding) {
-      wrapHeight + 32.0;
-    } else {
-      wrapHeight - 32.0;
-    }
-    return wrapHeight;
-  }
+  /// ------------------- Debounce & Overlay -------------------
+  Timer? _debounce;
+  OverlayEntry? overlayEntry;
 
   void resetColumns() {
     columnsVisibility.assignAll(List.from(_originalColumnsVisibility));
@@ -144,10 +151,27 @@ class ManageRulesController extends GetxController with ConfigModule {
 
   void clearSearchTerm() {
     searchController.clear();
+    customerTextEditingController.clear();
+    siteTextEditingController.clear();
+    jobTypeTextEditingController.clear();
+    tradeTextEditingController.clear();
+    assetsClassTextEditingController.clear();
   }
 
-  Future<void> getRulesList(String searchFilter,
-      {bool showLoader = true}) async {
+  double checkWrapHeight(bool isAdding) {
+    if (wrapKey.currentContext == null) return 32.0;
+    final RenderBox renderBox =
+    wrapKey.currentContext?.findRenderObject() as RenderBox;
+    final double wrapHeight = renderBox.size.height;
+    if (isAdding) {
+      wrapHeight + 32.0;
+    } else {
+      wrapHeight - 32.0;
+    }
+    return wrapHeight;
+  }
+
+  Future<void> getRulesList(String searchFilter, {bool showLoader = true}) async {
     try {
       if (showLoader) {
         showLoadingIndicator();
@@ -175,9 +199,16 @@ class ManageRulesController extends GetxController with ConfigModule {
     }
   }
 
+  Future<void> onCustomerSearchChanged(String value) async{
+    if (_debounce?.isActive ?? false) _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 700), () {
+      getCustomers(value);
+    });
+  }
+
   Future<void> getCustomers(String searchFilter) async {
     try {
-      showLoadingIndicator();
+      customersIsLoading.value = true;
       final result = await customersUseCase.execute(
         GetCustomersUseCaseParams(searchItem: searchFilter),
       );
@@ -187,17 +218,27 @@ class ManageRulesController extends GetxController with ConfigModule {
         return customer.copyWith(isSelected: isSelected);
       }).toList();
 
-      customersEntityList.addAll(selectedCustomers);
+      if(selectedCustomers.isEmpty){
+        customersEntityList.addAll(selectedCustomers);
+      }
       customersEntityList.refresh();
-      hideLoadingIndicator();
+      customersIsLoading.value = false;
     } on String catch (error) {
       hideLoadingIndicator();
       showSnackBar(description: error);
     }
   }
 
+  Future<void> onSitesSearchChanged(String value) async {
+    if (_debounce?.isActive ?? false) _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 700), () {
+      getSites(value);
+    });
+  }
+
   Future<void> getSites(String searchFilter) async {
     try {
+      sitesIsLoading.value = true;
       final result = await sitesUseCase.execute(
         GetSitesUseCaseParams(searchItem: searchFilter),
       );
@@ -207,35 +248,58 @@ class ManageRulesController extends GetxController with ConfigModule {
         return customer.copyWith(isSelected: isSelected);
       }).toList();
 
-      siteEntityList.addAll(selectedSites);
+      if(selectedSites.isEmpty) {
+        siteEntityList.addAll(selectedSites);
+      }
       siteEntityList.refresh();
+      sitesIsLoading.value = false;
     } on String catch (error) {
       hideLoadingIndicator();
       showSnackBar(description: error);
     }
   }
 
+  Future<void> onJobTypeSearchChanged(String value) async {
+    if (_debounce?.isActive ?? false) _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 700), () {
+      getJobType(value);
+    });
+  }
+
   Future<void> getJobType(String searchFilter) async {
     try {
+      jobTypeIsLoading.value = true;
       final result = await jobTypeUseCase.execute(
         GetJobTypeUseCaseParams(searchItem: searchFilter),
       );
+
       jobTypeEntityList.value = result.map((customer) {
         final isSelected =
             selectedJobType.any((selected) => selected.id == customer.id);
         return customer.copyWith(isSelected: isSelected);
       }).toList();
 
-      jobTypeEntityList.addAll(selectedJobType);
+      if(selectedJobType.isEmpty){
+        jobTypeEntityList.addAll(selectedJobType);
+      }
       jobTypeEntityList.refresh();
+      jobTypeIsLoading.value = false;
     } on String catch (error) {
       hideLoadingIndicator();
       showSnackBar(description: error);
     }
   }
 
+  Future<void> onJobTradeSearchChanged(String value) async {
+    if (_debounce?.isActive ?? false) _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 700), () {
+      getJobTrade(value);
+    });
+  }
+
   Future<void> getJobTrade(String searchFilter) async {
     try {
+      tradeIsLoading.value = true;
       final result = await tradeUseCase.execute(
         GetJobTradeUseCaseParams(searchItem: searchFilter),
       );
@@ -244,17 +308,27 @@ class ManageRulesController extends GetxController with ConfigModule {
             .any((selected) => selected.uniqueId == customer.uniqueId);
         return customer.copyWith(isSelected: isSelected);
       }).toList();
-
-      jobTradeEntityList.addAll(selectedJobTrade);
+      if(selectedJobTrade.isEmpty) {
+        jobTradeEntityList.addAll(selectedJobTrade);
+      }
       jobTradeEntityList.refresh();
+      tradeIsLoading.value = false;
     } on String catch (error) {
       hideLoadingIndicator();
       showSnackBar(description: error);
     }
   }
 
+  Future<void> onAssetsClassSearchChanged(String value) async {
+    if (_debounce?.isActive ?? false) _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 700), () {
+      getAssetsClass(value);
+    });
+  }
+
   Future<void> getAssetsClass(String searchFilter) async {
     try {
+      assetsClassIsLoading.value = true;
       final result = await assetsClassUseCase.execute(
         GetAssetsClassUseCaseParams(searchItem: searchFilter),
       );
@@ -264,8 +338,11 @@ class ManageRulesController extends GetxController with ConfigModule {
         return customer.copyWith(isSelected: isSelected);
       }).toList();
 
-      assetsClassEntityList.addAll(selectedAssetsClass);
+      if(selectedAssetsClass.isEmpty) {
+        assetsClassEntityList.addAll(selectedAssetsClass);
+      }
       assetsClassEntityList.refresh();
+      assetsClassIsLoading.value = false;
     } on String catch (error) {
       hideLoadingIndicator();
       showSnackBar(description: error);
@@ -386,11 +463,35 @@ class ManageRulesController extends GetxController with ConfigModule {
     onInit();
   }
 
+  Future<void> deleteFromRule(FormRulesEntity item) async{
+    try {
+      showLoadingIndicator();
+      final result = await deleteFormRuleUseCase.execute(
+        DeleteFormRuleUseCaseParams(
+          id: item.id,
+        ),
+      );
+      if(result.isDeleted){
+        getRulesList('', showLoader: false);
+        showSnackBar(description: 'Form rule deleted successfully');
+      } else {
+        showSnackBar(description: result.errorMessage);
+      }
+    } on String catch (error) {
+      hideLoadingIndicator();
+      showSnackBar(description: error);
+    }
+  }
+
   @override
   void onClose() {
     searchController.dispose();
-    tagsTypeTextEditingController.dispose();
+    customerTextEditingController.dispose();
     scrollControllerCustomer.dispose();
+    siteTextEditingController.dispose();
+    jobTypeTextEditingController.dispose();
+    tradeTextEditingController.dispose();
+    assetsClassTextEditingController.dispose();
     super.onClose();
   }
 
@@ -398,7 +499,7 @@ class ManageRulesController extends GetxController with ConfigModule {
   void onInit() {
     super.onInit();
     _originalColumnsVisibility = List.from(columnsVisibility);
-    getRulesList('', showLoader: false);
+    getRulesList('', showLoader: true);
     getCustomers('');
     getSites('');
     getJobType('');

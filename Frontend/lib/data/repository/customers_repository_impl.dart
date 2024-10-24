@@ -2,6 +2,7 @@ import 'package:smart_form_deployment/data/datasource/customer/customers_datasou
 import 'package:smart_form_deployment/data/mapper/customer_mapper.dart';
 import 'package:smart_form_deployment/data/mapper/form_rules_mapper.dart';
 import 'package:smart_form_deployment/domain/entity/customer_entity.dart';
+import 'package:smart_form_deployment/domain/entity/delete_form_rule_entity.dart';
 import 'package:smart_form_deployment/domain/entity/form_rules_entity.dart';
 import 'package:smart_form_deployment/domain/repositories/customers_repository.dart';
 
@@ -112,14 +113,19 @@ class CustomersRepositoryImpl extends CustomersRepository {
   }
 
   @override
-  Future<AllFormRulesEntityPagingEntity> getFormRules(FindAllFormRulesRequest request) async {
+  Future<AllFormRulesEntityPagingEntity> getFormRules(
+      FindAllFormRulesRequest request) async {
     if (await AppConnectivity.instance.isInternetAvailable()) {
       try {
         final response = await customersDatasource.getFormRules(request);
         if (response.data == null) {
           throw BaseErrorEntity.noData();
         } else {
-          final allFormRules = response.data?.map((item) => FormRulesMapper.fromResponseToEntity(item),).toList();
+          final allFormRules = response.data
+              ?.map(
+                (item) => FormRulesMapper.fromResponseToEntity(item),
+              )
+              .toList();
           return AllFormRulesEntityPagingEntity(
             formRulesEntity: allFormRules ?? [],
             totalItems: response.total ?? 0,
@@ -130,6 +136,19 @@ class CustomersRepositoryImpl extends CustomersRepository {
       }
     } else {
       throw BaseErrorEntity.noNetworkError();
+    }
+  }
+
+  @override
+  Future<DeleteFormRuleEntity> deleteFormRule(int id) async {
+    try {
+      final response = await customersDatasource.deleteFormRule(id);
+      if (response == null) {
+        throw BaseErrorEntity.noData();
+      }
+      return FormRulesMapper.fromDeleteFormRuleResponseToEntity(response);
+    } on BaseErrorResponse catch (error) {
+      throw ExceptionMapper.toBaseErrorEntity(error);
     }
   }
 }

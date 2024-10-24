@@ -6,6 +6,7 @@ import 'package:smart_form_deployment/data/datasource/customer/customers_datasou
 
 import '../../api/api_client/api_client_type.dart';
 import '../../api/request/find_all_form_rules_request.dart';
+import '../../api/response/delete_form_rule_response.dart';
 import '../../api/response/error_response.dart';
 
 class CustomersDatasourceImpl implements CustomersDatasource {
@@ -78,6 +79,16 @@ class CustomersDatasourceImpl implements CustomersDatasource {
         queryParameters['pageSize'],
       );
       return response;
+    } on DioException catch (error) {
+      throw BaseErrorResponse.handleErrorResponse(error);
+    }
+  }
+
+  @override
+  Future<DeleteFormRuleFlag?> deleteFormRule(int id) async {
+    try {
+      final response = await apiClientIgnoreToken.deleteFormRule(id);
+      return response.data;
     } on DioException catch (error) {
       throw BaseErrorResponse.handleErrorResponse(error);
     }

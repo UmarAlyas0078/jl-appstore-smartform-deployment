@@ -13,6 +13,7 @@ import '../../generated/locales.g.dart';
 import '../custom_widget/setting_view.dart';
 import '../widgets/app_text.dart';
 import '../widgets/button/left_icon_button.dart';
+import '../widgets/button/primary_button.dart';
 import '../widgets/textfield/search_textfield.dart';
 import 'manage_rules_controller.dart';
 
@@ -90,7 +91,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                     borderColor: AppColors.grey80,
                     textColor: AppColors.black333,
                     iconColor: AppColors.black333,
-                    onPressed: () {
+                    onPressed: () async {
                       controller.resetFilter();
                     },
                   ),
@@ -263,12 +264,12 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                             ),
                           ),
                         TextFormField(
-                          controller: controller.tagsTypeTextEditingController,
+                          controller: controller.customerTextEditingController,
                           textAlign: TextAlign.start,
                           focusNode: controller.tagsFocusNode,
                           onFieldSubmitted: (value) {},
                           onChanged: (value) {
-                            controller.getCustomers(value);
+                            controller.onCustomerSearchChanged(value);
                           },
                           autofocus: false,
                           onTap: () async {
@@ -312,13 +313,17 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                               : 32.0,
                           color: AppColors.greyFEF,
                         ),
-                        Container(
-                          alignment: Alignment.center,
-                          child: const Padding(
-                            padding: EdgeInsets.only(top: 4.0),
-                            child: Icon(Icons.arrow_drop_down_outlined),
+                        if (controller.customersIsLoading.value) ...{
+                          _loadingIndicator(),
+                        } else ...{
+                          Container(
+                            alignment: Alignment.center,
+                            child: const Padding(
+                              padding: EdgeInsets.only(top: 4.0),
+                              child: Icon(Icons.arrow_drop_down_outlined),
+                            ),
                           ),
-                        ),
+                        },
                       ],
                     ),
                   ),
@@ -395,19 +400,14 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                             ),
                           ),
                         TextFormField(
-                          controller: controller.tagsTypeTextEditingController,
+                          controller: controller.siteTextEditingController,
                           textAlign: TextAlign.start,
-                          onFieldSubmitted: (value) {
-                            if (controller.tagsTypeTextEditingController.text
-                                .isNotEmpty) {}
-                          },
                           autofocus: false,
-                          cursorColor: AppColors.black333,
                           onTap: () async {
                             showSiteDialog();
                           },
-                          onChanged: (value) {
-                            controller.getSites(value);
+                          onChanged: (value) async {
+                            controller.onSitesSearchChanged(value);
                           },
                           style: const TextStyle(
                               color: AppColors.black333, fontSize: 12.0),
@@ -446,13 +446,17 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                               : 32.0,
                           color: AppColors.greyFEF,
                         ),
-                        Container(
-                          alignment: Alignment.center,
-                          child: const Padding(
-                            padding: EdgeInsets.only(top: 4.0),
-                            child: Icon(Icons.arrow_drop_down_outlined),
+                        if (controller.sitesIsLoading.value) ...{
+                          _loadingIndicator(),
+                        } else ...{
+                          Container(
+                            alignment: Alignment.center,
+                            child: const Padding(
+                              padding: EdgeInsets.only(top: 4.0),
+                              child: Icon(Icons.arrow_drop_down_outlined),
+                            ),
                           ),
-                        ),
+                        }
                       ],
                     ),
                   ),
@@ -527,10 +531,12 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                             ),
                           ),
                         TextFormField(
-                          controller: controller.tagsTypeTextEditingController,
+                          controller: controller.jobTypeTextEditingController,
                           textAlign: TextAlign.start,
-                          onFieldSubmitted: (value) {},
                           autofocus: false,
+                          onChanged: (value) async {
+                            controller.onJobTypeSearchChanged(value);
+                          },
                           onTap: () async {
                             showJobTypeDialog();
                           },
@@ -571,13 +577,17 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                               : 32.0,
                           color: AppColors.greyFEF,
                         ),
-                        Container(
-                          alignment: Alignment.center,
-                          child: const Padding(
-                            padding: EdgeInsets.only(top: 4.0),
-                            child: Icon(Icons.arrow_drop_down_outlined),
+                        if (controller.jobTypeIsLoading.value) ...{
+                          _loadingIndicator(),
+                        } else ...{
+                          Container(
+                            alignment: Alignment.center,
+                            child: const Padding(
+                              padding: EdgeInsets.only(top: 4.0),
+                              child: Icon(Icons.arrow_drop_down_outlined),
+                            ),
                           ),
-                        ),
+                        }
                       ],
                     ),
                   ),
@@ -653,11 +663,10 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                             ),
                           ),
                         TextFormField(
-                          controller: controller.tagsTypeTextEditingController,
+                          controller: controller.tradeTextEditingController,
                           textAlign: TextAlign.start,
-                          onFieldSubmitted: (value) {},
-                          onChanged: (value) {
-                            controller.getJobTrade(value);
+                          onChanged: (value) async {
+                            controller.onJobTradeSearchChanged(value);
                           },
                           autofocus: false,
                           onTap: () async {
@@ -701,13 +710,17 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                               : 32.0,
                           color: AppColors.greyFEF,
                         ),
-                        Container(
-                          alignment: Alignment.center,
-                          child: const Padding(
-                            padding: EdgeInsets.only(top: 4.0),
-                            child: Icon(Icons.arrow_drop_down_outlined),
+                        if (controller.tradeIsLoading.value) ...{
+                          _loadingIndicator(),
+                        } else ...{
+                          Container(
+                            alignment: Alignment.center,
+                            child: const Padding(
+                              padding: EdgeInsets.only(top: 4.0),
+                              child: Icon(Icons.arrow_drop_down_outlined),
+                            ),
                           ),
-                        ),
+                        }
                       ],
                     ),
                   ),
@@ -782,10 +795,12 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                             ),
                           ),
                         TextFormField(
-                          controller: controller.tagsTypeTextEditingController,
+                          controller:
+                              controller.assetsClassTextEditingController,
                           textAlign: TextAlign.start,
-                          onFieldSubmitted: (value) {},
-                          onChanged: (value) {},
+                          onChanged: (value) async {
+                            controller.onAssetsClassSearchChanged(value);
+                          },
                           autofocus: false,
                           onTap: () async {
                             showAssetClassDialog();
@@ -827,13 +842,17 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                               : 32.0,
                           color: AppColors.greyFEF,
                         ),
-                        Container(
-                          alignment: Alignment.center,
-                          child: const Padding(
-                            padding: EdgeInsets.only(top: 4.0),
-                            child: Icon(Icons.arrow_drop_down_outlined),
+                        if (controller.assetsClassIsLoading.value) ...{
+                          _loadingIndicator(),
+                        } else ...{
+                          Container(
+                            alignment: Alignment.center,
+                            child: const Padding(
+                              padding: EdgeInsets.only(top: 4.0),
+                              child: Icon(Icons.arrow_drop_down_outlined),
+                            ),
                           ),
-                        ),
+                        }
                       ],
                     ),
                   ),
@@ -924,9 +943,14 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                 child: Column(
                   children: [
                     ...controller.formRulesEntities.map((item) {
-                      return const SizedBox(
-                        height: 48.0,
-                        child: Icon(Icons.delete),
+                      return InkWell(
+                        onTap: () async {
+                          await deleteDialog(item);
+                        },
+                        child: const SizedBox(
+                          height: 48.0,
+                          child: Icon(Icons.delete),
+                        ),
                       );
                     }),
                   ],
@@ -1243,6 +1267,21 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
     );
   }
 
+  Widget _loadingIndicator() {
+    return Container(
+      width: 24.0,
+      height: 24.0,
+      margin: const EdgeInsets.only(top: 4.0),
+      alignment: Alignment.center,
+      child: const Center(
+        child: CircularProgressIndicator(
+          color: AppColors.black333,
+          strokeWidth: 2.0,
+        ),
+      ),
+    );
+  }
+
   /// Function to build the list of DataColumns based on visibility
   List<DataColumn> get _buildDataColumns {
     List<DataColumn> columns = [];
@@ -1535,6 +1574,21 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
           ],
         ),
       );
+    }
+    if (columnKey == ConstantsAllSaleColumnKey.ruleName) {
+      return DataCell(
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 470.0),
+          child: AppText.primary(
+            columnKey = invoiceNumber.tr,
+            color: AppColors.green8DB,
+            fontSize: 13.0,
+            fontWeight: FontWeightType.regular,
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
+          ),
+        ),
+      );
     } else {
       return DataCell(
         GestureDetector(
@@ -1547,9 +1601,9 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
             constraints: const BoxConstraints(maxWidth: 470.0),
             child: AppText.primary(
               columnKey = invoiceNumber.tr,
-              color: columnKey != ConstantsAllSaleColumnKey.ruleName
-                  ? AppColors.grey30
-                  : AppColors.green8DB,
+              color: columnKey == ConstantsAllSaleColumnKey.ruleName
+                  ? AppColors.green8DB
+                  : AppColors.grey30,
               fontSize: 13.0,
               fontWeight: FontWeightType.regular,
               overflow: TextOverflow.ellipsis,
@@ -1671,6 +1725,93 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
         ],
       ),
       barrierDismissible: true,
+    );
+  }
+
+  Future<void> deleteDialog(FormRulesEntity item) async {
+    Get.dialog(
+      Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(4.0),
+        ),
+        child: Container(
+          width: MediaQuery.of(context).size.width * 0.4,
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppText.primary(
+                      fontWeight: FontWeightType.bold,
+                      fontSize: 20.0,
+                      color: AppColors.black54,
+                      'Confirm Delete'.tr),
+                  const Spacer(),
+                  InkWell(
+                      onTap: () => Get.back(),
+                      child: const Icon(
+                        Icons.close,
+                        color: AppColors.grey77,
+                        size: 20.0,
+                      )),
+                ],
+              ),
+              gapH12,
+              const Divider(height: 2.0),
+              gapH24,
+              Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.max,
+                children: [
+                  AppText.primary(
+                      color: AppColors.black333,
+                      fontSize: 13.0,
+                      fontWeight: FontWeightType.regular,
+                      'Are you sure you want to delete this rule?'.tr),
+                  AppText.primary(
+                      color: AppColors.black333,
+                      fontSize: 13.0,
+                      fontWeight: FontWeightType.regular,
+                      'if this rule is deleted, the selected forms will not appear on newly created jobs.'
+                          .tr),
+                ],
+              ),
+              gapH36,
+              Row(
+                mainAxisSize: MainAxisSize.max,
+                mainAxisAlignment: MainAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  PrimaryButton(
+                    color: AppColors.greyFEF,
+                    width: 80.0,
+                    textColor: AppColors.black333,
+                    title: 'Cancel'.tr,
+                    onPressed: () {
+                      Get.back();
+                    },
+                  ),
+                  gapW12,
+                  PrimaryButton(
+                    color: AppColors.red513,
+                    width: 80.0,
+                    title: 'Delete'.tr,
+                    onPressed: () async {
+                      Get.back();
+                      await controller.deleteFromRule(item);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

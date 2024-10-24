@@ -1,4 +1,6 @@
+import 'package:smart_form_deployment/data/api/response/delete_form_rule_response.dart';
 import 'package:smart_form_deployment/data/api/response/form_rules_response.dart';
+import 'package:smart_form_deployment/domain/entity/delete_form_rule_entity.dart';
 import 'package:smart_form_deployment/domain/entity/form_rules_entity.dart';
 
 class FormRulesMapper {
@@ -41,4 +43,10 @@ class FormRulesMapper {
     );
   }
 
+  static DeleteFormRuleEntity fromDeleteFormRuleResponseToEntity(DeleteFormRuleFlag response) {
+    return DeleteFormRuleEntity(
+     isDeleted: response.isDeleted,
+     errorMessage: response.isDeleted ? '' : 'Cannot find rule to delete',
+    );
+  }
 }
