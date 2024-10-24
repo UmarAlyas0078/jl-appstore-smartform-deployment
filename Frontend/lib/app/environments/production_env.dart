@@ -5,7 +5,7 @@ extension ProductionEnv on Environment {
     return Environment(
       envName: 'LIV',
       baseDomain:
-          'https://jlstgsmartformdeploymentapi.azurewebsites.net',
+          'https://jlstgsmartformdeploymentapi-01.azurewebsites.net',
       urlAppOverview:
           'https://stgmarketplace.joblogic.com/Details/direct-sale-47',
       oAuthClientId: 'joblogic',
