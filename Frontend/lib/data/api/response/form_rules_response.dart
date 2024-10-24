@@ -22,21 +22,17 @@ class FormRulesResponse {
   @JsonKey(name: 'SiteId')
   final int siteId;
 
-  @JsonKey(name: 'AssetClassId')
-  final int assetClassId;
-
-  @JsonKey(name: 'AssetClassName')
-  final String assetClassName;
+  @JsonKey(name: 'AssetClasses')
+  final List<AssetClass> assetClasses;
 
   @JsonKey(name: 'JobTypes')
   final List<JobType> jobTypes;
 
   @JsonKey(name: 'Trades')
-  final List<dynamic> trades; // Empty list, so keeping it as dynamic
+  final List<Trade> trades; // Empty list, so keeping it as dynamic
 
   @JsonKey(name: 'Forms')
   final List<Form> forms;
-
 
   FormRulesResponse({
     required this.id,
@@ -45,8 +41,7 @@ class FormRulesResponse {
     required this.customerName,
     required this.siteName,
     required this.siteId,
-    required this.assetClassId,
-    required this.assetClassName,
+    required this.assetClasses,
     required this.jobTypes,
     required this.trades,
     required this.forms,
@@ -77,6 +72,50 @@ class JobType {
       _$JobTypeFromJson(json);
 
   Map<String, dynamic> toJson() => _$JobTypeToJson(this);
+}
+
+@JsonSerializable()
+class Trade {
+  @JsonKey(name: 'Id')
+  final int id;
+
+  @JsonKey(name: 'Name')
+  final String name;
+
+  @JsonKey(name: 'UniqueId')
+  final String uniqueId;
+
+  Trade({
+    required this.id,
+    required this.name,
+    required this.uniqueId,
+  });
+
+  factory Trade.fromJson(Map<String, dynamic> json) => _$TradeFromJson(json);
+
+  Map<String, dynamic> toJson() => _$TradeToJson(this);
+}
+
+@JsonSerializable()
+class AssetClass {
+  @JsonKey(name: 'Id')
+  final int id;
+
+  @JsonKey(name: 'Name')
+  final String name;
+
+  @JsonKey(name: 'UniqueId')
+  final String uniqueId;
+
+  AssetClass({
+    required this.id,
+    required this.name,
+    required this.uniqueId,
+  });
+
+  factory AssetClass.fromJson(Map<String, dynamic> json) => _$AssetClassFromJson(json);
+
+  Map<String, dynamic> toJson() => _$AssetClassToJson(this);
 }
 
 @JsonSerializable(explicitToJson: true)

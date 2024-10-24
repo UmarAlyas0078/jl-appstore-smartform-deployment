@@ -8,20 +8,20 @@ import '../../../app/services/app_get_view_stateful.dart';
 import '../../app/config/app_colors.dart';
 import '../../app/config/app_constant.dart';
 import '../../app/utils/sizes.dart';
+import '../../app/utils/util.dart';
 import '../../generated/locales.g.dart';
 import '../custom_widget/setting_view.dart';
 import '../widgets/app_text.dart';
 import '../widgets/button/left_icon_button.dart';
-import '../widgets/common/empty_data_widget.dart';
 import '../widgets/textfield/search_textfield.dart';
 import 'manage_rules_controller.dart';
 
 class ManageRulesPage extends GetStatefulWidget<ManageRulesController> {
-  const ManageRulesPage({this.onNavigate, this.onDirectSale, super.key});
+  const ManageRulesPage({this.onNavigate, this.onAddRule, super.key});
 
   // onNavigate is a function reference
-  final void Function(String, String)? onNavigate; // Updated callback
-  final void Function()? onDirectSale;
+  final void Function(String, String)? onNavigate;
+  final void Function()? onAddRule;
 
   @override
   State<ManageRulesPage> createState() => _ManageRulesPageState();
@@ -30,10 +30,8 @@ class ManageRulesPage extends GetStatefulWidget<ManageRulesController> {
 class _ManageRulesPageState extends State<ManageRulesPage> {
   ManageRulesController get controller => widget.controller;
 
-  /// All invoices data
-  List<FormRulesEntity> get _allInvoiceData => controller.formRulesEntities;
+  List<FormRulesEntity> get _allFormRulesData => controller.formRulesEntities;
 
-  /// Controller
   TextEditingController get _searchController => controller.searchController;
 
   ScrollController get _scrollController => controller.scrollController;
@@ -69,12 +67,12 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                       children: [
                         _jobTypeWidget(),
                         gapW12,
-                        _jobTradeWidget(),
+                        _tradeWidget(),
                       ],
                     ),
                   ),
                   gapW24,
-                  _jobAssetsWidget()
+                  _assetsClassWidget()
                 ],
               ),
               gapH12,
@@ -93,9 +91,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                     textColor: AppColors.black333,
                     iconColor: AppColors.black333,
                     onPressed: () {
-                      if (widget.onDirectSale != null) {
-                        widget.onDirectSale!();
-                      }
+                      controller.resetFilter();
                     },
                   ),
                   gapW12,
@@ -110,10 +106,8 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                     borderColor: AppColors.green948,
                     textColor: AppColors.grey96,
                     iconColor: AppColors.grey96,
-                    onPressed: () {
-                      if (widget.onDirectSale != null) {
-                        widget.onDirectSale!();
-                      }
+                    onPressed: () async {
+                      await controller.findAllFormRules();
                     },
                   ),
                 ],
@@ -122,12 +116,12 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
               Obx(
                 () => Column(
                   children: [
-                    if (_allInvoiceData.isEmpty &&
+                    if (_allFormRulesData.isEmpty &&
                         _searchController.text.isEmpty) ...[
-                      _emptyView
+                      _buildListView,
                     ] else ...[
-                      if (_allInvoiceData.isEmpty) ...{
-                        _emptyView
+                      if (_allFormRulesData.isEmpty) ...{
+                        _buildListView,
                       } else ...{
                         _buildListView,
                         _buildPaginationControls,
@@ -139,20 +133,6 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  /// Empty View
-  Widget get _emptyView {
-    return Center(
-      child: EmptyDataWidget(
-        emptyButtonText: LocaleKeys.addDirectSales_add_Direct_Sales,
-        callback: () {
-          if (widget.onDirectSale != null) {
-            widget.onDirectSale!();
-          }
-        },
       ),
     );
   }
@@ -176,8 +156,8 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
           textColor: AppColors.grey96,
           iconColor: AppColors.grey96,
           onPressed: () {
-            if (widget.onDirectSale != null) {
-              widget.onDirectSale!();
+            if (widget.onAddRule != null) {
+              widget.onAddRule!();
             }
           },
         ),
@@ -222,20 +202,6 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
     );
   }
 
-  Widget get _buildFilterSection {
-    return Row(
-      children: [
-        AppText.small(
-          LocaleKeys.filterBy_filter_by.tr,
-          fontSize: 13,
-          color: AppColors.grey30,
-        ),
-        gapW12,
-      ],
-    );
-  }
-
-  /// Customer Widget
   Widget _customerWidget() {
     return Expanded(
       child: Column(
@@ -279,21 +245,20 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                                 left: 3.0, top: 2.0, bottom: 1.0),
                             child: Chip(
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                    4.0), // Adjust the radius as needed
+                                borderRadius: BorderRadius.circular(4.0),
                               ),
-                              deleteIcon: const Icon(
-                                Icons.close,
-                                color: Color(0xff333333),
-                                size: 14.0,
-                              ),
+                              backgroundColor: AppColors.green8DB,
                               onDeleted: () =>
                                   controller.onCustomerItemChanged(tag),
-                              label: Text(
+                              deleteIcon: const Icon(
+                                Icons.close,
+                                color: AppColors.grey5F5,
+                                size: 14.0,
+                              ),
+                              label: AppText.primary(
                                 tag.name,
-                                style: const TextStyle(
-                                  color: Color(0xff333333),
-                                ),
+                                fontWeight: FontWeightType.regular,
+                                color: AppColors.grey5F5,
                               ),
                             ),
                           ),
@@ -301,12 +266,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                           controller: controller.tagsTypeTextEditingController,
                           textAlign: TextAlign.start,
                           focusNode: controller.tagsFocusNode,
-                          onFieldSubmitted: (value) {
-                            if (controller.tagsTypeTextEditingController.text
-                                .isNotEmpty) {
-                              print(value);
-                            }
-                          },
+                          onFieldSubmitted: (value) {},
                           onChanged: (value) {
                             controller.getCustomers(value);
                           },
@@ -418,19 +378,19 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                                   4.0,
                                 ), // Adjust the radius as needed
                               ),
-                              deleteIcon: const Icon(
-                                Icons.close,
-                                color: Color(0xff333333),
-                                size: 14.0,
-                              ),
                               onDeleted: () {
                                 controller.onSiteItemChanged(tag);
                               },
-                              label: Text(
-                                tag.name ?? '',
-                                style: const TextStyle(
-                                  color: Color(0xff333333),
-                                ),
+                              backgroundColor: AppColors.green8DB,
+                              deleteIcon: const Icon(
+                                Icons.close,
+                                color: AppColors.grey5F5,
+                                size: 14.0,
+                              ),
+                              label: AppText.primary(
+                                tag.name,
+                                fontWeight: FontWeightType.regular,
+                                color: AppColors.grey5F5,
                               ),
                             ),
                           ),
@@ -444,7 +404,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                           autofocus: false,
                           cursorColor: AppColors.black333,
                           onTap: () async {
-                            showSiteTypeDialog();
+                            showSiteDialog();
                           },
                           onChanged: (value) {
                             controller.getSites(value);
@@ -551,18 +511,18 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                                 borderRadius: BorderRadius.circular(
                                     4.0), // Adjust the radius as needed
                               ),
-                              deleteIcon: const Icon(
-                                Icons.close,
-                                color: Color(0xff333333),
-                                size: 14.0,
-                              ),
                               onDeleted: () =>
                                   controller.onJobTypeItemChanged(tag),
-                              label: Text(
-                                tag.name ?? '',
-                                style: const TextStyle(
-                                  color: Color(0xff333333),
-                                ),
+                              backgroundColor: AppColors.green8DB,
+                              deleteIcon: const Icon(
+                                Icons.close,
+                                color: AppColors.grey5F5,
+                                size: 14.0,
+                              ),
+                              label: AppText.primary(
+                                tag.name,
+                                fontWeight: FontWeightType.regular,
+                                color: AppColors.grey5F5,
                               ),
                             ),
                           ),
@@ -630,7 +590,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
     );
   }
 
-  Widget _jobTradeWidget() {
+  Widget _tradeWidget() {
     return Expanded(
       child: Column(
         children: [
@@ -672,23 +632,23 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                             margin: const EdgeInsets.only(
                                 left: 3.0, top: 2.0, bottom: 1.0),
                             child: Chip(
+                              backgroundColor: AppColors.green8DB,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(
                                     4.0), // Adjust the radius as needed
                               ),
-                              deleteIcon: const Icon(
-                                Icons.close,
-                                color: Color(0xff333333),
-                                size: 14.0,
-                              ),
                               onDeleted: () {
                                 controller.onJobTradeItemChanged(tag);
                               },
-                              label: Text(
+                              deleteIcon: const Icon(
+                                Icons.close,
+                                color: AppColors.grey5F5,
+                                size: 14.0,
+                              ),
+                              label: AppText.primary(
                                 tag.name,
-                                style: const TextStyle(
-                                  color: Color(0xff333333),
-                                ),
+                                fontWeight: FontWeightType.regular,
+                                color: AppColors.grey5F5,
                               ),
                             ),
                           ),
@@ -701,7 +661,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                           },
                           autofocus: false,
                           onTap: () async {
-                            showJobTradeDialog();
+                            showTradeDialog();
                           },
                           cursorColor: AppColors.black333,
                           style: const TextStyle(
@@ -760,7 +720,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
     );
   }
 
-  Widget _jobAssetsWidget() {
+  Widget _assetsClassWidget() {
     return Expanded(
       child: Column(
         children: [
@@ -802,22 +762,22 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                             margin: const EdgeInsets.only(
                                 left: 3.0, top: 2.0, bottom: 1.0),
                             child: Chip(
+                              backgroundColor: AppColors.green8DB,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(
                                     4.0), // Adjust the radius as needed
                               ),
-                              deleteIcon: const Icon(
-                                Icons.close,
-                                color: Color(0xff333333),
-                                size: 14.0,
-                              ),
                               onDeleted: () =>
                                   controller.onAssetsClassItemChanged(tag),
-                              label: Text(
+                              deleteIcon: const Icon(
+                                Icons.close,
+                                color: AppColors.grey5F5,
+                                size: 14.0,
+                              ),
+                              label: AppText.primary(
                                 tag.name,
-                                style: const TextStyle(
-                                  color: Color(0xff333333),
-                                ),
+                                fontWeight: FontWeightType.regular,
+                                color: AppColors.grey5F5,
                               ),
                             ),
                           ),
@@ -828,7 +788,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                           onChanged: (value) {},
                           autofocus: false,
                           onTap: () async {
-                            showJobAssetsDialog();
+                            showAssetClassDialog();
                           },
                           style: const TextStyle(
                               color: AppColors.black333, fontSize: 12.0),
@@ -979,20 +939,342 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
     );
   }
 
+  Widget get _buildPaginationControls {
+    int totalPages =
+        (controller.totalInvoices / controller.rowsPerPage.value).ceil();
+    List<Widget> pageButtons = [];
+
+    // Define how many pages to show at a time
+    int maxVisibleButtons = 10;
+    int currentPageRangeStart =
+        ((controller.currentPage.value - 1) ~/ maxVisibleButtons) *
+                maxVisibleButtons +
+            1;
+    int currentPageRangeEnd =
+        (currentPageRangeStart + maxVisibleButtons - 1).clamp(1, totalPages);
+
+    // Create page buttons dynamically based on current page range
+    for (int i = currentPageRangeStart; i <= currentPageRangeEnd; i++) {
+      pageButtons.add(
+        GestureDetector(
+          onTap: () {
+            controller.currentPage.value = i;
+            controller.findAllFormRules();
+          },
+          child: Container(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+            decoration: BoxDecoration(
+              border: const Border(
+                right: BorderSide(color: AppColors.grey90, width: 1.0),
+              ),
+              color: controller.currentPage.value == i
+                  ? AppColors.cyanShade30
+                  : Colors.transparent,
+            ),
+            child: Text(
+              '$i',
+              style: TextStyle(
+                color: controller.currentPage.value == i
+                    ? Colors.white
+                    : AppColors.green8DB,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Add "Previous 10" button if the current page range is not the first one
+    if (currentPageRangeStart > 1) {
+      pageButtons.insert(
+        0,
+        GestureDetector(
+          onTap: () {
+            // Go to the previous set of 10 pages
+            controller.currentPage.value = currentPageRangeStart - 1;
+            controller.findAllFormRules();
+          },
+          child: Container(
+            decoration: const BoxDecoration(
+              border: Border(
+                left: BorderSide(color: AppColors.grey90, width: 1.0),
+                right: BorderSide(color: AppColors.grey90, width: 1.0),
+              ),
+            ),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+            child:
+                const Text('...', style: TextStyle(color: AppColors.green8DB)),
+          ),
+        ),
+      );
+    }
+
+    // Add "Next 10" button if there are more pages after the current range
+    if (currentPageRangeEnd < totalPages) {
+      pageButtons.add(
+        GestureDetector(
+          onTap: () {
+            // Go to the next set of 10 pages
+            controller.currentPage.value = currentPageRangeEnd + 1;
+            controller.findAllFormRules();
+          },
+          child: Container(
+            decoration: const BoxDecoration(
+              border: Border(
+                left: BorderSide(color: AppColors.grey90, width: 1.0),
+                right: BorderSide(color: AppColors.grey90, width: 1.0),
+              ),
+            ),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+            child:
+                const Text('...', style: TextStyle(color: AppColors.green8DB)),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Container(
+          height: 32.0,
+          margin: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: AppColors.grey90,
+              width: 1.0,
+            ),
+            borderRadius: BorderRadius.circular(3.0),
+          ),
+          child: Row(
+            children: [
+              IconButton(
+                padding: const EdgeInsets.only(left: 8),
+                constraints: const BoxConstraints(),
+                icon: Icon(
+                  Icons.keyboard_double_arrow_left,
+                  size: 16,
+                  color: controller.currentPage.value > 1
+                      ? AppColors.green8DB
+                      : AppColors.grey70,
+                ),
+                splashRadius: 20,
+                onPressed: controller.currentPage.value > 1
+                    ? () {
+                        controller.currentPage.value = 1;
+                        controller.findAllFormRules();
+                      }
+                    : null,
+              ),
+              IconButton(
+                padding: const EdgeInsets.only(left: 8, right: 5),
+                constraints: const BoxConstraints(),
+                icon: Icon(
+                  Icons.chevron_left,
+                  size: 16,
+                  color: controller.currentPage.value > 1
+                      ? AppColors.green8DB
+                      : AppColors.grey70,
+                ),
+                splashRadius: 20,
+                onPressed: controller.currentPage.value > 1
+                    ? () {
+                        controller.currentPage.value--;
+                        controller.findAllFormRules();
+                      }
+                    : null,
+              ),
+              Row(children: pageButtons),
+              IconButton(
+                padding: const EdgeInsets.only(left: 5, right: 8),
+                constraints: const BoxConstraints(),
+                icon: Icon(
+                  Icons.chevron_right,
+                  size: 16,
+                  color: controller.currentPage.value < totalPages
+                      ? AppColors.green8DB
+                      : AppColors.grey70,
+                ),
+                splashRadius: 20,
+                onPressed: controller.currentPage.value < totalPages
+                    ? () {
+                        controller.currentPage.value++;
+                        controller.findAllFormRules();
+                      }
+                    : null,
+              ),
+              IconButton(
+                padding: const EdgeInsets.only(right: 8),
+                constraints: const BoxConstraints(),
+                icon: Icon(
+                  Icons.keyboard_double_arrow_right,
+                  size: 16,
+                  color: controller.currentPage.value < totalPages
+                      ? AppColors.green8DB
+                      : AppColors.grey70,
+                ),
+                splashRadius: 20,
+                onPressed: controller.currentPage.value < totalPages
+                    ? () {
+                        controller.currentPage.value = totalPages;
+                        controller.findAllFormRules();
+                      }
+                    : null,
+              ),
+            ],
+          ),
+        ),
+        Container(
+          height: 32.0,
+          margin: const EdgeInsets.only(top: 12, bottom: 12, right: 12),
+          padding: const EdgeInsets.only(left: 12.0, right: 8.0),
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: AppColors.grey90,
+              width: 1.0,
+            ),
+            borderRadius: BorderRadius.circular(3.0),
+          ),
+          child: DropdownButton<int>(
+            focusColor: Colors.transparent,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.normal,
+              fontFamily: FontFamilyType.openSan.name(),
+            ),
+            padding: EdgeInsets.zero,
+            value: controller.rowsPerPage.value,
+            underline: const SizedBox.shrink(),
+            icon: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                  height: 32.0,
+                  width: 1.0,
+                  color: AppColors.grey90, // Color of the line
+                ),
+                const Icon(Icons.arrow_drop_down),
+              ],
+            ),
+            onChanged: (int? newValue) {
+              controller.rowsPerPage.value = newValue!;
+              controller.currentPage.value = 1; // Reset to first page
+              controller.findAllFormRules();
+            },
+            items: [5, 10, 20, 50].map<DropdownMenuItem<int>>((int value) {
+              return DropdownMenuItem<int>(
+                value: value,
+                child: Padding(
+                  padding: EdgeInsets.zero,
+                  child: AppText.primary(
+                    '$value ${LocaleKeys.resultsPerPage_results_per_page.tr}',
+                    color: AppColors.todoTitle,
+                    fontSize: 13.0,
+                    fontWeight: FontWeightType.regular,
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildItemWidget({
+    required CustomerEntity value,
+    required Function(CustomerEntity) onCheckboxItemChanged,
+  }) {
+    return Material(
+      color: AppColors.white,
+      child: InkWell(
+        onTap: () async {
+          await HapticFeedback.lightImpact();
+          onCheckboxItemChanged(value);
+        },
+        child: Column(
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: 15,
+                horizontal: 20,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: Checkbox(
+                      checkColor: AppColors.white,
+                      activeColor: AppColors.green9A5,
+                      side: WidgetStateBorderSide.resolveWith(
+                        (states) => const BorderSide(
+                          width: 1.0,
+                          color: AppColors.greyCCC,
+                        ),
+                      ),
+                      value: value.isSelected,
+                      onChanged: (_) async {
+                        await HapticFeedback.lightImpact();
+                        onCheckboxItemChanged(value);
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(value.name)),
+                ],
+              ),
+            ),
+            Container(
+              height: 1,
+              color: AppColors.black0E0,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// Function to build the list of DataColumns based on visibility
   List<DataColumn> get _buildDataColumns {
     List<DataColumn> columns = [];
     for (var column in controller.columnsVisibility) {
       if (column.isChecked.value) {
-        columns.add(_invoiceDataColumn(column.name));
+        columns.add(_formRuleDataColumn(column.name));
       }
     }
     return columns;
   }
 
-  /// Invoice rows
+  /// rules data rows
   List<DataRow> get _getCurrentPageRows {
-    return _allInvoiceData.map((item) {
+    if (_allFormRulesData.isEmpty) {
+      return [
+        DataRow(
+            cells: List.generate(
+          _buildDataColumns.length,
+          (index) => index == 3
+              ? DataCell(
+                  AppText.primary(
+                    'No data to display.'.tr,
+                    fontSize: 14.0,
+                    fontWeight: FontWeightType.regular,
+                    color: AppColors.blackE8E,
+                  ),
+                )
+              : DataCell.empty,
+        ))
+      ];
+    }
+    return _allFormRulesData.map((item) {
       return DataRow(cells: _buildDataCells(item, context));
     }).toList();
   }
@@ -1008,12 +1290,18 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
 
       if (column.key == ConstantsAllSaleColumnKey.forms) {
         invoiceData = '${item.forms}';
+      }
+      if (column.key == ConstantsAllSaleColumnKey.jobType) {
+        invoiceData = '${item.jobTypes}';
+      }
+      if (column.key == ConstantsAllSaleColumnKey.trade) {
+        invoiceData = '${item.trades}';
       } else {
         invoiceData = item.toJson()[column.key].toString();
       }
 
       cells.add(
-        _invoiceDataCell(
+        _formRuleDataCell(
           invoiceData,
           item.id.toString(),
           column.key,
@@ -1024,8 +1312,8 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
     return cells;
   }
 
-  /// invoice data column
-  DataColumn _invoiceDataColumn(String labelText) {
+  /// form rule data column
+  DataColumn _formRuleDataColumn(String labelText) {
     return DataColumn(
       label: AppText.primary(
         labelText.tr,
@@ -1036,17 +1324,17 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
     );
   }
 
-  /// Invoice data cell
-  DataCell _invoiceDataCell(
+  /// rule data cell
+  DataCell _formRuleDataCell(
     String invoiceNumber,
     String? invoiceId,
     String columnKey,
     FormRulesEntity entity,
   ) {
-    int maxVisibleItems = 1;
-    int hiddenItemCount = entity.forms.length - maxVisibleItems;
     final GlobalKey deleteButtonKey = GlobalKey();
     if (columnKey == ConstantsAllSaleColumnKey.forms) {
+      int maxVisibleItems = 1;
+      int hiddenItemCount = entity.forms.length - maxVisibleItems;
       return DataCell(
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1066,11 +1354,165 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
               GestureDetector(
                 key: deleteButtonKey,
                 onTap: () {
-                  showDeleteOverlay(
+                  showPopupOverlay(
                     context,
                     deleteButtonKey,
                     () {},
                     entity,
+                    'forms',
+                  );
+                },
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(4.0),
+                    color: AppColors.greyFEF,
+                  ),
+                  alignment: Alignment.center,
+                  margin: const EdgeInsets.only(left: 4.0),
+                  height: 20.0,
+                  width: 23.0,
+                  child: AppText.primary(
+                    '+$hiddenItemCount',
+                    fontSize: 13.0,
+                    fontWeight: FontWeightType.regular,
+                    color: AppColors.green8DB,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+    if (columnKey == ConstantsAllSaleColumnKey.jobType) {
+      int maxVisibleItems = 1;
+      int hiddenItemCount = entity.jobTypes.length - maxVisibleItems;
+      return DataCell(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            ...entity.jobTypes.take(maxVisibleItems).map((item) {
+              return AppText.primary(
+                item.name,
+                fontSize: 13.0,
+                fontWeight: FontWeightType.regular,
+                color: AppColors.black54,
+              );
+            }),
+
+            // If there are more than 5 items, show a "+X items" message
+            if (entity.jobTypes.length > maxVisibleItems)
+              GestureDetector(
+                key: deleteButtonKey,
+                onTap: () {
+                  showPopupOverlay(
+                    context,
+                    deleteButtonKey,
+                    () {},
+                    entity,
+                    'jobTypes',
+                  );
+                },
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(4.0),
+                    color: AppColors.greyFEF,
+                  ),
+                  alignment: Alignment.center,
+                  margin: const EdgeInsets.only(left: 4.0),
+                  height: 20.0,
+                  width: 23.0,
+                  child: AppText.primary(
+                    '+$hiddenItemCount',
+                    fontSize: 13.0,
+                    fontWeight: FontWeightType.regular,
+                    color: AppColors.green8DB,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+    if (columnKey == ConstantsAllSaleColumnKey.trade) {
+      int maxVisibleItems = 1;
+      int hiddenItemCount = entity.trades.length - maxVisibleItems;
+      return DataCell(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            ...entity.trades.take(maxVisibleItems).map((item) {
+              return AppText.primary(
+                item.name,
+                fontSize: 13.0,
+                fontWeight: FontWeightType.regular,
+                color: AppColors.black54,
+              );
+            }),
+
+            // If there are more than 5 items, show a "+X items" message
+            if (entity.trades.length > maxVisibleItems)
+              GestureDetector(
+                key: deleteButtonKey,
+                onTap: () {
+                  showPopupOverlay(
+                    context,
+                    deleteButtonKey,
+                    () {},
+                    entity,
+                    'trades',
+                  );
+                },
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(4.0),
+                    color: AppColors.greyFEF,
+                  ),
+                  alignment: Alignment.center,
+                  margin: const EdgeInsets.only(left: 4.0),
+                  height: 20.0,
+                  width: 23.0,
+                  child: AppText.primary(
+                    '+$hiddenItemCount',
+                    fontSize: 13.0,
+                    fontWeight: FontWeightType.regular,
+                    color: AppColors.green8DB,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+    if (columnKey == ConstantsAllSaleColumnKey.assets) {
+      int maxVisibleItems = 1;
+      int hiddenItemCount = entity.assetClasses.length - maxVisibleItems;
+      return DataCell(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            ...entity.assetClasses.take(maxVisibleItems).map((item) {
+              return AppText.primary(
+                item.name,
+                fontSize: 13.0,
+                fontWeight: FontWeightType.regular,
+                color: AppColors.black54,
+              );
+            }),
+
+            // If there are more than 5 items, show a "+X items" message
+            if (entity.assetClasses.length > maxVisibleItems)
+              GestureDetector(
+                key: deleteButtonKey,
+                onTap: () {
+                  showPopupOverlay(
+                    context,
+                    deleteButtonKey,
+                    () {},
+                    entity,
+                    'assetClasses',
                   );
                 },
                 child: Container(
@@ -1119,360 +1561,6 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
     }
   }
 
-  Widget get _buildPaginationControls {
-    int totalPages =
-        (controller.totalInvoices / controller.rowsPerPage.value).ceil();
-    List<Widget> pageButtons = [];
-
-    // Define how many pages to show at a time
-    int maxVisibleButtons = 10;
-    int currentPageRangeStart =
-        ((controller.currentPage.value - 1) ~/ maxVisibleButtons) *
-                maxVisibleButtons +
-            1;
-    int currentPageRangeEnd =
-        (currentPageRangeStart + maxVisibleButtons - 1).clamp(1, totalPages);
-
-    // Create page buttons dynamically based on current page range
-    for (int i = currentPageRangeStart; i <= currentPageRangeEnd; i++) {
-      pageButtons.add(
-        GestureDetector(
-          onTap: () {
-            controller.currentPage.value = i;
-            controller.findAllInvoices();
-          },
-          child: Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
-            decoration: BoxDecoration(
-              border: const Border(
-                right: BorderSide(color: AppColors.grey90, width: 1.0),
-              ),
-              color: controller.currentPage.value == i
-                  ? AppColors.cyanShade30
-                  : Colors.transparent,
-            ),
-            child: Text(
-              '$i',
-              style: TextStyle(
-                color: controller.currentPage.value == i
-                    ? Colors.white
-                    : AppColors.green8DB,
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    // Add "Previous 10" button if the current page range is not the first one
-    if (currentPageRangeStart > 1) {
-      pageButtons.insert(
-        0,
-        GestureDetector(
-          onTap: () {
-            // Go to the previous set of 10 pages
-            controller.currentPage.value = currentPageRangeStart - 1;
-            controller.findAllInvoices();
-          },
-          child: Container(
-            decoration: const BoxDecoration(
-              border: Border(
-                left: BorderSide(color: AppColors.grey90, width: 1.0),
-                right: BorderSide(color: AppColors.grey90, width: 1.0),
-              ),
-            ),
-            padding:
-                const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
-            child:
-                const Text('...', style: TextStyle(color: AppColors.green8DB)),
-          ),
-        ),
-      );
-    }
-
-    // Add "Next 10" button if there are more pages after the current range
-    if (currentPageRangeEnd < totalPages) {
-      pageButtons.add(
-        GestureDetector(
-          onTap: () {
-            // Go to the next set of 10 pages
-            controller.currentPage.value = currentPageRangeEnd + 1;
-            controller.findAllInvoices();
-          },
-          child: Container(
-            decoration: const BoxDecoration(
-              border: Border(
-                left: BorderSide(color: AppColors.grey90, width: 1.0),
-                right: BorderSide(color: AppColors.grey90, width: 1.0),
-              ),
-            ),
-            padding:
-                const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
-            child:
-                const Text('...', style: TextStyle(color: AppColors.green8DB)),
-          ),
-        ),
-      );
-    }
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Container(
-          height: 32.0,
-          margin: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: AppColors.grey90,
-              width: 1.0,
-            ),
-            borderRadius: BorderRadius.circular(3.0),
-          ),
-          child: Row(
-            children: [
-              IconButton(
-                padding: const EdgeInsets.only(left: 8),
-                constraints: const BoxConstraints(),
-                icon: Icon(
-                  Icons.keyboard_double_arrow_left,
-                  size: 16,
-                  color: controller.currentPage.value > 1
-                      ? AppColors.green8DB
-                      : AppColors.grey70,
-                ),
-                splashRadius: 20,
-                onPressed: controller.currentPage.value > 1
-                    ? () {
-                        controller.currentPage.value = 1;
-                        controller.findAllInvoices();
-                      }
-                    : null,
-              ),
-              IconButton(
-                padding: const EdgeInsets.only(left: 8, right: 5),
-                constraints: const BoxConstraints(),
-                icon: Icon(
-                  Icons.chevron_left,
-                  size: 16,
-                  color: controller.currentPage.value > 1
-                      ? AppColors.green8DB
-                      : AppColors.grey70,
-                ),
-                splashRadius: 20,
-                onPressed: controller.currentPage.value > 1
-                    ? () {
-                        controller.currentPage.value--;
-                        controller.findAllInvoices();
-                      }
-                    : null,
-              ),
-              Row(children: pageButtons),
-              IconButton(
-                padding: const EdgeInsets.only(left: 5, right: 8),
-                constraints: const BoxConstraints(),
-                icon: Icon(
-                  Icons.chevron_right,
-                  size: 16,
-                  color: controller.currentPage.value < totalPages
-                      ? AppColors.green8DB
-                      : AppColors.grey70,
-                ),
-                splashRadius: 20,
-                onPressed: controller.currentPage.value < totalPages
-                    ? () {
-                        controller.currentPage.value++;
-                        controller.findAllInvoices();
-                      }
-                    : null,
-              ),
-              IconButton(
-                padding: const EdgeInsets.only(right: 8),
-                constraints: const BoxConstraints(),
-                icon: Icon(
-                  Icons.keyboard_double_arrow_right,
-                  size: 16,
-                  color: controller.currentPage.value < totalPages
-                      ? AppColors.green8DB
-                      : AppColors.grey70,
-                ),
-                splashRadius: 20,
-                onPressed: controller.currentPage.value < totalPages
-                    ? () {
-                        controller.currentPage.value = totalPages;
-                        controller.findAllInvoices();
-                      }
-                    : null,
-              ),
-            ],
-          ),
-        ),
-        Container(
-          height: 32.0,
-          margin: const EdgeInsets.only(top: 12, bottom: 12, right: 12),
-          padding: const EdgeInsets.only(left: 12.0, right: 8.0),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: AppColors.grey90,
-              width: 1.0,
-            ),
-            borderRadius: BorderRadius.circular(3.0),
-          ),
-          child: DropdownButton<int>(
-            focusColor: Colors.transparent,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.normal,
-              fontFamily: FontFamilyType.openSan.name(),
-            ),
-            padding: EdgeInsets.zero,
-            value: controller.rowsPerPage.value,
-            underline: const SizedBox.shrink(),
-            icon: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 8.0),
-                  height: 32.0,
-                  width: 1.0,
-                  color: AppColors.grey90, // Color of the line
-                ),
-                const Icon(Icons.arrow_drop_down),
-              ],
-            ),
-            onChanged: (int? newValue) {
-              controller.rowsPerPage.value = newValue!;
-              controller.currentPage.value = 1; // Reset to first page
-              controller.findAllInvoices();
-            },
-            items: [5, 10, 20, 50].map<DropdownMenuItem<int>>((int value) {
-              return DropdownMenuItem<int>(
-                value: value,
-                child: Padding(
-                  padding: EdgeInsets.zero,
-                  child: AppText.primary(
-                    '$value ${LocaleKeys.resultsPerPage_results_per_page.tr}',
-                    color: AppColors.todoTitle,
-                    fontSize: 13.0,
-                    fontWeight: FontWeightType.regular,
-                    overflow: TextOverflow.ellipsis,
-                    maxLines: 1,
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-        ),
-      ],
-    );
-  }
-
-  void showDeleteOverlay(BuildContext context, GlobalKey buttonKey,
-      VoidCallback onDeletePressed, FormRulesEntity entity) {
-    // Remove any existing overlay
-    removeDeleteOverlay();
-
-    final RenderBox renderBox =
-        buttonKey.currentContext?.findRenderObject() as RenderBox;
-    final Offset buttonPosition =
-        renderBox.localToGlobal(Offset.zero); // Get button's global position
-
-    controller.overlayEntry = OverlayEntry(
-      builder: (context) => Positioned(
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        child: GestureDetector(
-          onTap: () {
-            removeDeleteOverlay();
-          },
-          child: Stack(
-            children: <Widget>[
-              Container(color: Colors.transparent),
-              Positioned(
-                top: buttonPosition.dy - 67,
-                left: buttonPosition.dx - 85,
-                child: Material(
-                  color: Colors.transparent,
-                  child: Column(
-                    children: [
-                      Container(
-                        constraints: const BoxConstraints(
-                            maxWidth: 200.0, minWidth: 200.0, maxHeight: 56.0),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(6),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Colors.black12,
-                              blurRadius: 7,
-                              offset: Offset(4, 8), // Shadow position
-                            ),
-                          ],
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 8.0),
-                        child: SingleChildScrollView(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ...entity.forms.skip(1).map((item) {
-                                return Row(
-                                  children: [
-                                    gapW12,
-                                    Container(
-                                      height: 4.0,
-                                      width: 4.0,
-                                      decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(100.0),
-                                          color: AppColors.black54),
-                                    ),
-                                    gapW8,
-                                    AppText.primary(
-                                      item.name,
-                                      fontSize: 13.0,
-                                      fontWeight: FontWeightType.regular,
-                                      color: AppColors.black54,
-                                    ),
-                                    gapW12,
-                                  ],
-                                );
-                              }),
-                            ],
-                          ),
-                        ),
-                      ),
-                      CustomPaint(
-                        size: const Size(18.0, 10.0),
-                        // Define the size of the triangle
-                        painter: TrianglePainter(
-                            color: AppColors.white), // Paint the triangle
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    Overlay.of(context).insert(controller.overlayEntry!);
-  }
-
-  void removeDeleteOverlay() {
-    if (controller.overlayEntry != null) {
-      controller.overlayEntry!.remove();
-      controller.overlayEntry = null;
-    }
-  }
-
-  /// Tags type dialog.
   Future<void> showCustomerDialog() async {
     RenderBox renderBox =
         controller.tagsTypeKey.currentContext!.findRenderObject() as RenderBox;
@@ -1531,8 +1619,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
     );
   }
 
-  /// Tags type dialog.
-  Future<void> showSiteTypeDialog() async {
+  Future<void> showSiteDialog() async {
     RenderBox renderBox =
         controller.siteTypeKey.currentContext!.findRenderObject() as RenderBox;
     Offset position = renderBox.localToGlobal(Offset.zero);
@@ -1587,7 +1674,183 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
     );
   }
 
-  /// job type dialog.
+  void showPopupOverlay(BuildContext context, GlobalKey buttonKey,
+      VoidCallback onDeletePressed, FormRulesEntity entity, String listType) {
+    popupOverlay();
+
+    final RenderBox renderBox =
+        buttonKey.currentContext?.findRenderObject() as RenderBox;
+    final Offset buttonPosition =
+        renderBox.localToGlobal(Offset.zero); // Get button's global position
+
+    controller.overlayEntry = OverlayEntry(
+      builder: (context) => Positioned(
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        child: GestureDetector(
+          onTap: () {
+            popupOverlay();
+          },
+          child: Stack(
+            children: <Widget>[
+              Container(color: Colors.transparent),
+              Positioned(
+                top: buttonPosition.dy - 67,
+                left: buttonPosition.dx - 85,
+                child: Material(
+                  color: Colors.transparent,
+                  child: Column(
+                    children: [
+                      Container(
+                        constraints: const BoxConstraints(
+                            maxWidth: 200.0, minWidth: 200.0, maxHeight: 56.0),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(6),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Colors.black12,
+                              blurRadius: 7,
+                              offset: Offset(4, 8), // Shadow position
+                            ),
+                          ],
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 8.0),
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (listType == 'forms') ...{
+                                ...entity.forms.skip(1).map((item) {
+                                  return Row(
+                                    children: [
+                                      gapW12,
+                                      Container(
+                                        height: 4.0,
+                                        width: 4.0,
+                                        decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(100.0),
+                                            color: AppColors.black54),
+                                      ),
+                                      gapW8,
+                                      AppText.primary(
+                                        item.name,
+                                        fontSize: 13.0,
+                                        fontWeight: FontWeightType.regular,
+                                        color: AppColors.black54,
+                                      ),
+                                      gapW12,
+                                    ],
+                                  );
+                                }),
+                              },
+                              if (listType == 'jobTypes') ...{
+                                ...entity.jobTypes.skip(1).map((item) {
+                                  return Row(
+                                    children: [
+                                      gapW12,
+                                      Container(
+                                        height: 4.0,
+                                        width: 4.0,
+                                        decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(100.0),
+                                            color: AppColors.black54),
+                                      ),
+                                      gapW8,
+                                      AppText.primary(
+                                        item.name,
+                                        fontSize: 13.0,
+                                        fontWeight: FontWeightType.regular,
+                                        color: AppColors.black54,
+                                      ),
+                                      gapW12,
+                                    ],
+                                  );
+                                }),
+                              },
+                              if (listType == 'trades') ...{
+                                ...entity.trades.skip(1).map((item) {
+                                  return Row(
+                                    children: [
+                                      gapW12,
+                                      Container(
+                                        height: 4.0,
+                                        width: 4.0,
+                                        decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(100.0),
+                                            color: AppColors.black54),
+                                      ),
+                                      gapW8,
+                                      AppText.primary(
+                                        item.name,
+                                        fontSize: 13.0,
+                                        fontWeight: FontWeightType.regular,
+                                        color: AppColors.black54,
+                                      ),
+                                      gapW12,
+                                    ],
+                                  );
+                                }),
+                              } else ...{
+                                ...entity.assetClasses.skip(1).map((item) {
+                                  return Row(
+                                    children: [
+                                      gapW12,
+                                      Container(
+                                        height: 4.0,
+                                        width: 4.0,
+                                        decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(100.0),
+                                            color: AppColors.black54),
+                                      ),
+                                      gapW8,
+                                      AppText.primary(
+                                        item.name,
+                                        fontSize: 13.0,
+                                        fontWeight: FontWeightType.regular,
+                                        color: AppColors.black54,
+                                      ),
+                                      gapW12,
+                                    ],
+                                  );
+                                }),
+                              }
+                            ],
+                          ),
+                        ),
+                      ),
+                      CustomPaint(
+                        size: const Size(18.0, 10.0),
+                        painter: TrianglePainter(color: AppColors.white),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    Overlay.of(context).insert(controller.overlayEntry!);
+  }
+
+  void popupOverlay() {
+    if (controller.overlayEntry != null) {
+      controller.overlayEntry!.remove();
+      controller.overlayEntry = null;
+    }
+  }
+
   void showJobTypeDialog() {
     RenderBox renderBox =
         controller.jobTypeKey.currentContext!.findRenderObject() as RenderBox;
@@ -1643,8 +1906,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
     );
   }
 
-  /// job trade
-  void showJobTradeDialog() {
+  void showTradeDialog() {
     RenderBox renderBox =
         controller.jobTradeKey.currentContext!.findRenderObject() as RenderBox;
     Offset position = renderBox.localToGlobal(Offset.zero);
@@ -1699,7 +1961,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
     );
   }
 
-  void showJobAssetsDialog() {
+  void showAssetClassDialog() {
     RenderBox renderBox =
         controller.jobAssetsKey.currentContext!.findRenderObject() as RenderBox;
     Offset position = renderBox.localToGlobal(Offset.zero);
@@ -1752,86 +2014,5 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
       ),
       barrierDismissible: true,
     );
-  }
-
-  Widget _buildItemWidget({
-    required CustomerEntity value,
-    required Function(CustomerEntity) onCheckboxItemChanged,
-  }) {
-    return Material(
-      color: AppColors.white,
-      child: InkWell(
-        onTap: () async {
-          await HapticFeedback.lightImpact();
-          onCheckboxItemChanged(value);
-        },
-        child: Column(
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: 15,
-                horizontal: 20,
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: Checkbox(
-                      checkColor: AppColors.white,
-                      activeColor: AppColors.green9A5,
-                      side: WidgetStateBorderSide.resolveWith(
-                        (states) => const BorderSide(
-                          width: 1.0,
-                          color: AppColors.greyCCC,
-                        ),
-                      ),
-                      value: value.isSelected,
-                      onChanged: (_) async {
-                        await HapticFeedback.lightImpact();
-                        onCheckboxItemChanged(value);
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(value.name)),
-                ],
-              ),
-            ),
-            Container(
-              height: 1,
-              color: AppColors.black0E0,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class TrianglePainter extends CustomPainter {
-  final Color color;
-
-  TrianglePainter({required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    Paint paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill;
-
-    Path path = Path();
-    path.moveTo(0, 0); // Top-left corner
-    path.lineTo(size.width, 0); // Top-right corner
-    path.lineTo(size.width / 2, size.height); // Bottom center point
-    path.close(); // Complete the triangle
-
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) {
-    return false;
   }
 }

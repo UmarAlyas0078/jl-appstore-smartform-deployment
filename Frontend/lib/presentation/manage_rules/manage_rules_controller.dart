@@ -6,19 +6,14 @@ import 'package:smart_form_deployment/domain/usecase/get_assets_class_use_case.d
 import 'package:smart_form_deployment/domain/usecase/get_customers_use_case.dart';
 
 import '../../app/config/app_constant.dart';
-import '../../app/config/app_enum.dart';
 import '../../data/api/request/find_all_form_rules_request.dart';
 import '../../di/config_module.dart';
-import '../../domain/entity/all_invoice_entity.dart';
-import '../../domain/entity/invoice_lines_entity.dart';
 import '../../domain/usecase/get_form_rules_use_case.dart';
 import '../../domain/usecase/get_job_trade_use_case.dart';
 import '../../domain/usecase/get_job_type_use_case.dart';
 import '../../domain/usecase/get_sites_use_case.dart';
-import '../../generated/locales.g.dart';
 import '../widgets/common/loading_indicator.dart';
 import '../widgets/common/snack_bar.dart';
-import '../widgets/indicator/loading_indicator_widget.dart';
 import 'invoice_columns.dart';
 
 class ManageRulesController extends GetxController with ConfigModule {
@@ -61,13 +56,9 @@ class ManageRulesController extends GetxController with ConfigModule {
   var formRulesEntities = RxList<FormRulesEntity>();
 
   /// Controller's
-  final fromDateController = TextEditingController();
-  final toDateController = TextEditingController();
   final searchController = TextEditingController();
   final scrollController = ScrollController();
   final ScrollController scrollControllerCustomer = ScrollController();
-
-  // var customerTagsEntity = RxList<CustomerTagsEntity>();
 
   var currentPage = PageConstants.defaultPageNumber.obs;
   var rowsPerPage = PageConstants.defaultPageSize.obs;
@@ -76,21 +67,7 @@ class ManageRulesController extends GetxController with ConfigModule {
 
   var totalInvoices = RxInt(0);
 
-  /// Filter
-  final Rx<Filter> selectedFilter = Rx<Filter>(Filter.lastThirtyDay);
-  Filter copySelectedFilter = Filter.lastThirtyDay;
-
   var formRulesFilterRequest = Rxn<FindAllFormRulesRequest>();
-
-  final filterKey = GlobalKey();
-
-  final filters = {
-    Filter.lastThirtyDay: LocaleKeys.last30days_last_30_days.tr,
-    Filter.lastThreeMonth: LocaleKeys.last3months_last_3_months.tr,
-    Filter.lastSixMonth: LocaleKeys.last6months_last_6_months.tr,
-    Filter.lastTwelveMonth: LocaleKeys.last12months_last_12_months.tr,
-    Filter.custom: LocaleKeys.customRange_custom_range.tr
-  };
 
   /// Columns Header
   late List<InvoiceColumn> _originalColumnsVisibility;
@@ -126,26 +103,12 @@ class ManageRulesController extends GetxController with ConfigModule {
       isChecked: true,
     ),
     InvoiceColumn(
-      name: 'Assets',
+      name: 'Asset Class',
       key: ConstantsAllSaleColumnKey.assets,
       isChecked: true,
     ),
   ].obs;
-
   OverlayEntry? overlayEntry;
-
-  // List<String> sampleItems = [
-  //   'CD12 Oil Firing',
-  //   'CP16 Strength test details',
-  //   'CP16 Strength test details',
-  //   'CP16 Strength test details',
-  //   'CP16 Strength test details',
-  //   'CP16 Strength test details',
-  //   'CP16 Strength test details',
-  //   'CD12 Oil Firing',
-  //   'CD12 Oil Firing'
-  // ];
-
   final GlobalKey tagsTypeKey = GlobalKey();
   final GlobalKey siteTypeKey = GlobalKey();
   final GlobalKey jobTypeKey = GlobalKey();
@@ -159,16 +122,17 @@ class ManageRulesController extends GetxController with ConfigModule {
   final TextEditingController tagsTypeTextEditingController =
       TextEditingController();
 
-  @override
-  void onInit() {
-    super.onInit();
-    _originalColumnsVisibility = List.from(columnsVisibility);
-    findAllInvoices();
-    getCustomers('');
-    getSites('');
-    getJobType('');
-    getJobTrade('');
-    getAssetsClass('');
+  double checkWrapHeight(bool isAdding) {
+    if (wrapKey.currentContext == null) return 32.0;
+    final RenderBox renderBox =
+        wrapKey.currentContext?.findRenderObject() as RenderBox;
+    final double wrapHeight = renderBox.size.height;
+    if (isAdding) {
+      wrapHeight + 32.0;
+    } else {
+      wrapHeight - 32.0;
+    }
+    return wrapHeight;
   }
 
   void resetColumns() {
@@ -178,15 +142,27 @@ class ManageRulesController extends GetxController with ConfigModule {
     }
   }
 
-  Future<void> getRulesList(String searchFilter) async {
+  void clearSearchTerm() {
+    searchController.clear();
+  }
+
+  Future<void> getRulesList(String searchFilter,
+      {bool showLoader = true}) async {
     try {
-      showLoadingIndicator();
+      if (showLoader) {
+        showLoadingIndicator();
+      }
       final result = await formRulesUseCase.execute(
         GetFormRulesUseCaseParams(
           request: FindAllFormRulesRequest(
             searchTerm: searchFilter,
             pageNumber: currentPage.value,
             pageSize: rowsPerPage.value,
+            customerId: selectedCustomers.map((e) => e.id).toList(),
+            siteId: selectedSites.map((e) => e.id).toList(),
+            jobTypeId: selectedJobType.map((e) => e.id).toList(),
+            tradeId: selectedJobTrade.map((e) => e.uniqueId).toList(),
+            assetClassId: selectedAssetsClass.map((e) => e.id).toList(),
           ),
         ),
       );
@@ -296,49 +272,12 @@ class ManageRulesController extends GetxController with ConfigModule {
     }
   }
 
-  void resetDateFields() {
-    if (selectedFilter.value == Filter.custom) {
-      fromDateController.clear();
-      toDateController.clear();
-    }
-  }
-
-  void onSelected(int item) {
-    switch (item) {
-      case 0:
-        // Handle print action
-        break;
-      case 1:
-        // Handle download action
-        break;
-    }
-  }
-
-  /// Fetch All Invoices
-  Future<void> findAllInvoices() async {
+  Future<void> findAllFormRules() async {
     totalInvoices.value = 0;
     formRulesEntities.value = [];
     getRulesList(searchController.text);
   }
 
-  /// Show loading indicator
-  void _showLoadingIndicator() {
-    Future.delayed(const Duration(milliseconds: 100), () async {
-      Get.generalDialog(
-        pageBuilder: (_, __, ___) {
-          return const LoadingIndicatorWidget();
-        },
-        transitionDuration: const Duration(),
-      );
-    });
-  }
-
-  /// Hide loading indicator
-  void _hideLoadingIndicator() {
-    Get.back();
-  }
-
-  /// Search Invoices
   Future<void> onSubmitSearch({required String searchTerm}) async {
     /// Reset page
     currentPage.value = 1;
@@ -347,878 +286,8 @@ class ManageRulesController extends GetxController with ConfigModule {
     if (searchTerm.isEmpty) {
       clearSearchTerm();
     }
-    findAllInvoices();
+    findAllFormRules();
   }
-
-  void clearSearchTerm() {
-   searchController.clear();
-  }
-
-  double checkWrapHeight(bool isAdding) {
-    if (wrapKey.currentContext == null) return 32.0;
-    final RenderBox renderBox =
-        wrapKey.currentContext?.findRenderObject() as RenderBox;
-    final double wrapHeight = renderBox.size.height;
-    if (isAdding) {
-      wrapHeight + 32.0;
-    } else {
-      wrapHeight - 32.0;
-    }
-    return wrapHeight;
-  }
-
-  List<AllInvoiceEntity> dummyInvoices = [
-    AllInvoiceEntity(
-      invoiceId: 'INV001',
-      tenantId: 'TEN001',
-      userId: 1,
-      invoiceNumber: 'INV001',
-      customerId: 'CUST001',
-      customerName: 'John Doe',
-      customerOrderNumber: '123123123',
-      siteId: 'SITE001',
-      siteName: 'Main Office',
-      invoiceTo: 'Billing Department',
-      accountNumber: '1234 5678 1234',
-      deliveryLocation: 'Warehouse A',
-      description: 'Office supplies',
-      dateRaised: DateTime.now(),
-      raisedBy: 'Admin',
-      invoiceHeader: 'Invoice for supplies',
-      terms: 'Net 30',
-      notes: 'Please deliver before the end of the month',
-      totalExcludeVAT: 1000.0,
-      subtotal: 950.0,
-      discountAmount: 50.0,
-      vatAmount: 200.0,
-      addressName: 'John Doe',
-      address1: '123 Main St',
-      address2: 'Suite 200',
-      address3: null,
-      address4: null,
-      postcode: '12345',
-      customerAddress1: '456 Customer Rd',
-      customerAddress2: 'Apt 4B',
-      customerAddress3: null,
-      customerAddress4: null,
-      customerPostcode: '54321',
-      siteAddress1: '789 Site Blvd',
-      siteAddress2: null,
-      siteAddress3: null,
-      siteAddress4: null,
-      sitePostcode: '98765',
-      lines: [
-        InvoiceLinesEntity(
-          invoiceLineId: 'LINE001',
-          id: 1,
-          tenantId: 'TEN001',
-          userId: 1,
-          description: 'Paper reams',
-          qty: 10,
-          costPerUnit: 50,
-          sellPerUnit: 60,
-          discountAmount: 20,
-          vatRate: 5,
-          total: 600,
-          invoiceId: 'INV001',
-          deleted: false,
-          taxCodeId: 'TAX01',
-          taxCodeDescription: 'Standard Tax',
-          nominalCodeId: 'NC001',
-          nominalCode: '4001',
-          nominalCodeDescription: 'Office Supplies',
-        ),
-        InvoiceLinesEntity(
-          invoiceLineId: 'LINE002',
-          id: 2,
-          tenantId: 'TEN001',
-          userId: 1,
-          description: 'Pens',
-          qty: 5,
-          costPerUnit: 20,
-          sellPerUnit: 25,
-          discountAmount: 5,
-          vatRate: 5,
-          total: 125,
-          invoiceId: 'INV001',
-          deleted: false,
-          taxCodeId: 'TAX01',
-          taxCodeDescription: 'Standard Tax',
-          nominalCodeId: 'NC001',
-          nominalCode: '4001',
-          nominalCodeDescription: 'Office Supplies',
-        ),
-      ],
-      customerAddress: '456 Customer Rd, Apt 4B, 54321',
-      siteAddress: '789 Site Blvd, 98765',
-      invoiceAddress: '123 Main St, Suite 200, 12345',
-    ),
-    AllInvoiceEntity(
-      invoiceId: 'INV002',
-      tenantId: 'TEN002',
-      userId: 2,
-      invoiceNumber: 'INV002',
-      customerId: 'CUST002',
-      customerName: 'Jane Smith',
-      customerOrderNumber: '456456456',
-      siteId: 'SITE002',
-      siteName: 'Warehouse B',
-      invoiceTo: 'Shipping Department',
-      accountNumber: '5678 1234 5678',
-      deliveryLocation: 'Site B',
-      description: 'Hardware materials',
-      dateRaised: DateTime.now().subtract(Duration(days: 5)),
-      raisedBy: 'Manager',
-      invoiceHeader: 'Invoice for hardware',
-      terms: 'Net 15',
-      notes: 'Urgent delivery requested',
-      totalExcludeVAT: 2000.0,
-      subtotal: 1800.0,
-      discountAmount: 200.0,
-      vatAmount: 400.0,
-      addressName: 'Jane Smith',
-      address1: '789 Second St',
-      address2: 'Unit 5',
-      address3: null,
-      address4: null,
-      postcode: '23456',
-      customerAddress1: '321 Customer Ave',
-      customerAddress2: 'Unit 2A',
-      customerAddress3: null,
-      customerAddress4: null,
-      customerPostcode: '65432',
-      siteAddress1: '111 Site Rd',
-      siteAddress2: null,
-      siteAddress3: null,
-      siteAddress4: null,
-      sitePostcode: '87654',
-      lines: [
-        InvoiceLinesEntity(
-          invoiceLineId: 'LINE003',
-          id: 3,
-          tenantId: 'TEN002',
-          userId: 2,
-          description: 'Hammer',
-          qty: 20,
-          costPerUnit: 30,
-          sellPerUnit: 40,
-          discountAmount: 100,
-          vatRate: 8,
-          total: 800,
-          invoiceId: 'INV002',
-          deleted: false,
-          taxCodeId: 'TAX02',
-          taxCodeDescription: 'Reduced Tax',
-          nominalCodeId: 'NC002',
-          nominalCode: '5002',
-          nominalCodeDescription: 'Hardware Materials',
-        ),
-        InvoiceLinesEntity(
-          invoiceLineId: 'LINE004',
-          id: 4,
-          tenantId: 'TEN002',
-          userId: 2,
-          description: 'Nails',
-          qty: 50,
-          costPerUnit: 5,
-          sellPerUnit: 8,
-          discountAmount: 10,
-          vatRate: 8,
-          total: 400,
-          invoiceId: 'INV002',
-          deleted: false,
-          taxCodeId: 'TAX02',
-          taxCodeDescription: 'Reduced Tax',
-          nominalCodeId: 'NC002',
-          nominalCode: '5002',
-          nominalCodeDescription: 'Hardware Materials',
-        ),
-      ],
-      customerAddress: '321 Customer Ave, Unit 2A, 65432',
-      siteAddress: '111 Site Rd, 87654',
-      invoiceAddress: '789 Second St, Unit 5, 23456',
-    ),
-    AllInvoiceEntity(
-      invoiceId: 'INV001',
-      tenantId: 'TEN001',
-      userId: 1,
-      invoiceNumber: 'INV001',
-      customerId: 'CUST001',
-      customerName: 'John Doe',
-      customerOrderNumber: '123123123',
-      siteId: 'SITE001',
-      siteName: 'Main Office',
-      invoiceTo: 'Billing Department',
-      accountNumber: '1234 5678 1234',
-      deliveryLocation: 'Warehouse A',
-      description: 'Office supplies',
-      dateRaised: DateTime.now(),
-      raisedBy: 'Admin',
-      invoiceHeader: 'Invoice for supplies',
-      terms: 'Net 30',
-      notes: 'Please deliver before the end of the month',
-      totalExcludeVAT: 1000.0,
-      subtotal: 950.0,
-      discountAmount: 50.0,
-      vatAmount: 200.0,
-      addressName: 'John Doe',
-      address1: '123 Main St',
-      address2: 'Suite 200',
-      address3: null,
-      address4: null,
-      postcode: '12345',
-      customerAddress1: '456 Customer Rd',
-      customerAddress2: 'Apt 4B',
-      customerAddress3: null,
-      customerAddress4: null,
-      customerPostcode: '54321',
-      siteAddress1: '789 Site Blvd',
-      siteAddress2: null,
-      siteAddress3: null,
-      siteAddress4: null,
-      sitePostcode: '98765',
-      lines: [
-        InvoiceLinesEntity(
-          invoiceLineId: 'LINE001',
-          id: 1,
-          tenantId: 'TEN001',
-          userId: 1,
-          description: 'Paper reams',
-          qty: 10,
-          costPerUnit: 50,
-          sellPerUnit: 60,
-          discountAmount: 20,
-          vatRate: 5,
-          total: 600,
-          invoiceId: 'INV001',
-          deleted: false,
-          taxCodeId: 'TAX01',
-          taxCodeDescription: 'Standard Tax',
-          nominalCodeId: 'NC001',
-          nominalCode: '4001',
-          nominalCodeDescription: 'Office Supplies',
-        ),
-        InvoiceLinesEntity(
-          invoiceLineId: 'LINE002',
-          id: 2,
-          tenantId: 'TEN001',
-          userId: 1,
-          description: 'Pens',
-          qty: 5,
-          costPerUnit: 20,
-          sellPerUnit: 25,
-          discountAmount: 5,
-          vatRate: 5,
-          total: 125,
-          invoiceId: 'INV001',
-          deleted: false,
-          taxCodeId: 'TAX01',
-          taxCodeDescription: 'Standard Tax',
-          nominalCodeId: 'NC001',
-          nominalCode: '4001',
-          nominalCodeDescription: 'Office Supplies',
-        ),
-      ],
-      customerAddress: '456 Customer Rd, Apt 4B, 54321',
-      siteAddress: '789 Site Blvd, 98765',
-      invoiceAddress: '123 Main St, Suite 200, 12345',
-    ),
-    AllInvoiceEntity(
-      invoiceId: 'INV002',
-      tenantId: 'TEN002',
-      userId: 2,
-      invoiceNumber: 'INV002',
-      customerId: 'CUST002',
-      customerName: 'Jane Smith',
-      customerOrderNumber: '456456456',
-      siteId: 'SITE002',
-      siteName: 'Warehouse B',
-      invoiceTo: 'Shipping Department',
-      accountNumber: '5678 1234 5678',
-      deliveryLocation: 'Site B',
-      description: 'Hardware materials',
-      dateRaised: DateTime.now().subtract(Duration(days: 5)),
-      raisedBy: 'Manager',
-      invoiceHeader: 'Invoice for hardware',
-      terms: 'Net 15',
-      notes: 'Urgent delivery requested',
-      totalExcludeVAT: 2000.0,
-      subtotal: 1800.0,
-      discountAmount: 200.0,
-      vatAmount: 400.0,
-      addressName: 'Jane Smith',
-      address1: '789 Second St',
-      address2: 'Unit 5',
-      address3: null,
-      address4: null,
-      postcode: '23456',
-      customerAddress1: '321 Customer Ave',
-      customerAddress2: 'Unit 2A',
-      customerAddress3: null,
-      customerAddress4: null,
-      customerPostcode: '65432',
-      siteAddress1: '111 Site Rd',
-      siteAddress2: null,
-      siteAddress3: null,
-      siteAddress4: null,
-      sitePostcode: '87654',
-      lines: [
-        InvoiceLinesEntity(
-          invoiceLineId: 'LINE003',
-          id: 3,
-          tenantId: 'TEN002',
-          userId: 2,
-          description: 'Hammer',
-          qty: 20,
-          costPerUnit: 30,
-          sellPerUnit: 40,
-          discountAmount: 100,
-          vatRate: 8,
-          total: 800,
-          invoiceId: 'INV002',
-          deleted: false,
-          taxCodeId: 'TAX02',
-          taxCodeDescription: 'Reduced Tax',
-          nominalCodeId: 'NC002',
-          nominalCode: '5002',
-          nominalCodeDescription: 'Hardware Materials',
-        ),
-        InvoiceLinesEntity(
-          invoiceLineId: 'LINE004',
-          id: 4,
-          tenantId: 'TEN002',
-          userId: 2,
-          description: 'Nails',
-          qty: 50,
-          costPerUnit: 5,
-          sellPerUnit: 8,
-          discountAmount: 10,
-          vatRate: 8,
-          total: 400,
-          invoiceId: 'INV002',
-          deleted: false,
-          taxCodeId: 'TAX02',
-          taxCodeDescription: 'Reduced Tax',
-          nominalCodeId: 'NC002',
-          nominalCode: '5002',
-          nominalCodeDescription: 'Hardware Materials',
-        ),
-      ],
-      customerAddress: '321 Customer Ave, Unit 2A, 65432',
-      siteAddress: '111 Site Rd, 87654',
-      invoiceAddress: '789 Second St, Unit 5, 23456',
-    ),
-    AllInvoiceEntity(
-      invoiceId: 'INV001',
-      tenantId: 'TEN001',
-      userId: 1,
-      invoiceNumber: 'INV001',
-      customerId: 'CUST001',
-      customerName: 'John Doe',
-      customerOrderNumber: '123123123',
-      siteId: 'SITE001',
-      siteName: 'Main Office',
-      invoiceTo: 'Billing Department',
-      accountNumber: '1234 5678 1234',
-      deliveryLocation: 'Warehouse A',
-      description: 'Office supplies',
-      dateRaised: DateTime.now(),
-      raisedBy: 'Admin',
-      invoiceHeader: 'Invoice for supplies',
-      terms: 'Net 30',
-      notes: 'Please deliver before the end of the month',
-      totalExcludeVAT: 1000.0,
-      subtotal: 950.0,
-      discountAmount: 50.0,
-      vatAmount: 200.0,
-      addressName: 'John Doe',
-      address1: '123 Main St',
-      address2: 'Suite 200',
-      address3: null,
-      address4: null,
-      postcode: '12345',
-      customerAddress1: '456 Customer Rd',
-      customerAddress2: 'Apt 4B',
-      customerAddress3: null,
-      customerAddress4: null,
-      customerPostcode: '54321',
-      siteAddress1: '789 Site Blvd',
-      siteAddress2: null,
-      siteAddress3: null,
-      siteAddress4: null,
-      sitePostcode: '98765',
-      lines: [
-        InvoiceLinesEntity(
-          invoiceLineId: 'LINE001',
-          id: 1,
-          tenantId: 'TEN001',
-          userId: 1,
-          description: 'Paper reams',
-          qty: 10,
-          costPerUnit: 50,
-          sellPerUnit: 60,
-          discountAmount: 20,
-          vatRate: 5,
-          total: 600,
-          invoiceId: 'INV001',
-          deleted: false,
-          taxCodeId: 'TAX01',
-          taxCodeDescription: 'Standard Tax',
-          nominalCodeId: 'NC001',
-          nominalCode: '4001',
-          nominalCodeDescription: 'Office Supplies',
-        ),
-        InvoiceLinesEntity(
-          invoiceLineId: 'LINE002',
-          id: 2,
-          tenantId: 'TEN001',
-          userId: 1,
-          description: 'Pens',
-          qty: 5,
-          costPerUnit: 20,
-          sellPerUnit: 25,
-          discountAmount: 5,
-          vatRate: 5,
-          total: 125,
-          invoiceId: 'INV001',
-          deleted: false,
-          taxCodeId: 'TAX01',
-          taxCodeDescription: 'Standard Tax',
-          nominalCodeId: 'NC001',
-          nominalCode: '4001',
-          nominalCodeDescription: 'Office Supplies',
-        ),
-      ],
-      customerAddress: '456 Customer Rd, Apt 4B, 54321',
-      siteAddress: '789 Site Blvd, 98765',
-      invoiceAddress: '123 Main St, Suite 200, 12345',
-    ),
-    AllInvoiceEntity(
-      invoiceId: 'INV002',
-      tenantId: 'TEN002',
-      userId: 2,
-      invoiceNumber: 'INV002',
-      customerId: 'CUST002',
-      customerName: 'Jane Smith',
-      customerOrderNumber: '456456456',
-      siteId: 'SITE002',
-      siteName: 'Warehouse B',
-      invoiceTo: 'Shipping Department',
-      accountNumber: '5678 1234 5678',
-      deliveryLocation: 'Site B',
-      description: 'Hardware materials',
-      dateRaised: DateTime.now().subtract(Duration(days: 5)),
-      raisedBy: 'Manager',
-      invoiceHeader: 'Invoice for hardware',
-      terms: 'Net 15',
-      notes: 'Urgent delivery requested',
-      totalExcludeVAT: 2000.0,
-      subtotal: 1800.0,
-      discountAmount: 200.0,
-      vatAmount: 400.0,
-      addressName: 'Jane Smith',
-      address1: '789 Second St',
-      address2: 'Unit 5',
-      address3: null,
-      address4: null,
-      postcode: '23456',
-      customerAddress1: '321 Customer Ave',
-      customerAddress2: 'Unit 2A',
-      customerAddress3: null,
-      customerAddress4: null,
-      customerPostcode: '65432',
-      siteAddress1: '111 Site Rd',
-      siteAddress2: null,
-      siteAddress3: null,
-      siteAddress4: null,
-      sitePostcode: '87654',
-      lines: [
-        InvoiceLinesEntity(
-          invoiceLineId: 'LINE003',
-          id: 3,
-          tenantId: 'TEN002',
-          userId: 2,
-          description: 'Hammer',
-          qty: 20,
-          costPerUnit: 30,
-          sellPerUnit: 40,
-          discountAmount: 100,
-          vatRate: 8,
-          total: 800,
-          invoiceId: 'INV002',
-          deleted: false,
-          taxCodeId: 'TAX02',
-          taxCodeDescription: 'Reduced Tax',
-          nominalCodeId: 'NC002',
-          nominalCode: '5002',
-          nominalCodeDescription: 'Hardware Materials',
-        ),
-        InvoiceLinesEntity(
-          invoiceLineId: 'LINE004',
-          id: 4,
-          tenantId: 'TEN002',
-          userId: 2,
-          description: 'Nails',
-          qty: 50,
-          costPerUnit: 5,
-          sellPerUnit: 8,
-          discountAmount: 10,
-          vatRate: 8,
-          total: 400,
-          invoiceId: 'INV002',
-          deleted: false,
-          taxCodeId: 'TAX02',
-          taxCodeDescription: 'Reduced Tax',
-          nominalCodeId: 'NC002',
-          nominalCode: '5002',
-          nominalCodeDescription: 'Hardware Materials',
-        ),
-      ],
-      customerAddress: '321 Customer Ave, Unit 2A, 65432',
-      siteAddress: '111 Site Rd, 87654',
-      invoiceAddress: '789 Second St, Unit 5, 23456',
-    ),
-    AllInvoiceEntity(
-      invoiceId: 'INV001',
-      tenantId: 'TEN001',
-      userId: 1,
-      invoiceNumber: 'INV001',
-      customerId: 'CUST001',
-      customerName: 'John Doe',
-      customerOrderNumber: '123123123',
-      siteId: 'SITE001',
-      siteName: 'Main Office',
-      invoiceTo: 'Billing Department',
-      accountNumber: '1234 5678 1234',
-      deliveryLocation: 'Warehouse A',
-      description: 'Office supplies',
-      dateRaised: DateTime.now(),
-      raisedBy: 'Admin',
-      invoiceHeader: 'Invoice for supplies',
-      terms: 'Net 30',
-      notes: 'Please deliver before the end of the month',
-      totalExcludeVAT: 1000.0,
-      subtotal: 950.0,
-      discountAmount: 50.0,
-      vatAmount: 200.0,
-      addressName: 'John Doe',
-      address1: '123 Main St',
-      address2: 'Suite 200',
-      address3: null,
-      address4: null,
-      postcode: '12345',
-      customerAddress1: '456 Customer Rd',
-      customerAddress2: 'Apt 4B',
-      customerAddress3: null,
-      customerAddress4: null,
-      customerPostcode: '54321',
-      siteAddress1: '789 Site Blvd',
-      siteAddress2: null,
-      siteAddress3: null,
-      siteAddress4: null,
-      sitePostcode: '98765',
-      lines: [
-        InvoiceLinesEntity(
-          invoiceLineId: 'LINE001',
-          id: 1,
-          tenantId: 'TEN001',
-          userId: 1,
-          description: 'Paper reams',
-          qty: 10,
-          costPerUnit: 50,
-          sellPerUnit: 60,
-          discountAmount: 20,
-          vatRate: 5,
-          total: 600,
-          invoiceId: 'INV001',
-          deleted: false,
-          taxCodeId: 'TAX01',
-          taxCodeDescription: 'Standard Tax',
-          nominalCodeId: 'NC001',
-          nominalCode: '4001',
-          nominalCodeDescription: 'Office Supplies',
-        ),
-        InvoiceLinesEntity(
-          invoiceLineId: 'LINE002',
-          id: 2,
-          tenantId: 'TEN001',
-          userId: 1,
-          description: 'Pens',
-          qty: 5,
-          costPerUnit: 20,
-          sellPerUnit: 25,
-          discountAmount: 5,
-          vatRate: 5,
-          total: 125,
-          invoiceId: 'INV001',
-          deleted: false,
-          taxCodeId: 'TAX01',
-          taxCodeDescription: 'Standard Tax',
-          nominalCodeId: 'NC001',
-          nominalCode: '4001',
-          nominalCodeDescription: 'Office Supplies',
-        ),
-      ],
-      customerAddress: '456 Customer Rd, Apt 4B, 54321',
-      siteAddress: '789 Site Blvd, 98765',
-      invoiceAddress: '123 Main St, Suite 200, 12345',
-    ),
-    AllInvoiceEntity(
-      invoiceId: 'INV002',
-      tenantId: 'TEN002',
-      userId: 2,
-      invoiceNumber: 'INV002',
-      customerId: 'CUST002',
-      customerName: 'Jane Smith',
-      customerOrderNumber: '456456456',
-      siteId: 'SITE002',
-      siteName: 'Warehouse B',
-      invoiceTo: 'Shipping Department',
-      accountNumber: '5678 1234 5678',
-      deliveryLocation: 'Site B',
-      description: 'Hardware materials',
-      dateRaised: DateTime.now().subtract(Duration(days: 5)),
-      raisedBy: 'Manager',
-      invoiceHeader: 'Invoice for hardware',
-      terms: 'Net 15',
-      notes: 'Urgent delivery requested',
-      totalExcludeVAT: 2000.0,
-      subtotal: 1800.0,
-      discountAmount: 200.0,
-      vatAmount: 400.0,
-      addressName: 'Jane Smith',
-      address1: '789 Second St',
-      address2: 'Unit 5',
-      address3: null,
-      address4: null,
-      postcode: '23456',
-      customerAddress1: '321 Customer Ave',
-      customerAddress2: 'Unit 2A',
-      customerAddress3: null,
-      customerAddress4: null,
-      customerPostcode: '65432',
-      siteAddress1: '111 Site Rd',
-      siteAddress2: null,
-      siteAddress3: null,
-      siteAddress4: null,
-      sitePostcode: '87654',
-      lines: [
-        InvoiceLinesEntity(
-          invoiceLineId: 'LINE003',
-          id: 3,
-          tenantId: 'TEN002',
-          userId: 2,
-          description: 'Hammer',
-          qty: 20,
-          costPerUnit: 30,
-          sellPerUnit: 40,
-          discountAmount: 100,
-          vatRate: 8,
-          total: 800,
-          invoiceId: 'INV002',
-          deleted: false,
-          taxCodeId: 'TAX02',
-          taxCodeDescription: 'Reduced Tax',
-          nominalCodeId: 'NC002',
-          nominalCode: '5002',
-          nominalCodeDescription: 'Hardware Materials',
-        ),
-        InvoiceLinesEntity(
-          invoiceLineId: 'LINE004',
-          id: 4,
-          tenantId: 'TEN002',
-          userId: 2,
-          description: 'Nails',
-          qty: 50,
-          costPerUnit: 5,
-          sellPerUnit: 8,
-          discountAmount: 10,
-          vatRate: 8,
-          total: 400,
-          invoiceId: 'INV002',
-          deleted: false,
-          taxCodeId: 'TAX02',
-          taxCodeDescription: 'Reduced Tax',
-          nominalCodeId: 'NC002',
-          nominalCode: '5002',
-          nominalCodeDescription: 'Hardware Materials',
-        ),
-      ],
-      customerAddress: '321 Customer Ave, Unit 2A, 65432',
-      siteAddress: '111 Site Rd, 87654',
-      invoiceAddress: '789 Second St, Unit 5, 23456',
-    ),
-    AllInvoiceEntity(
-      invoiceId: 'INV001',
-      tenantId: 'TEN001',
-      userId: 1,
-      invoiceNumber: 'INV001',
-      customerId: 'CUST001',
-      customerName: 'John Doe',
-      customerOrderNumber: '123123123',
-      siteId: 'SITE001',
-      siteName: 'Main Office',
-      invoiceTo: 'Billing Department',
-      accountNumber: '1234 5678 1234',
-      deliveryLocation: 'Warehouse A',
-      description: 'Office supplies',
-      dateRaised: DateTime.now(),
-      raisedBy: 'Admin',
-      invoiceHeader: 'Invoice for supplies',
-      terms: 'Net 30',
-      notes: 'Please deliver before the end of the month',
-      totalExcludeVAT: 1000.0,
-      subtotal: 950.0,
-      discountAmount: 50.0,
-      vatAmount: 200.0,
-      addressName: 'John Doe',
-      address1: '123 Main St',
-      address2: 'Suite 200',
-      address3: null,
-      address4: null,
-      postcode: '12345',
-      customerAddress1: '456 Customer Rd',
-      customerAddress2: 'Apt 4B',
-      customerAddress3: null,
-      customerAddress4: null,
-      customerPostcode: '54321',
-      siteAddress1: '789 Site Blvd',
-      siteAddress2: null,
-      siteAddress3: null,
-      siteAddress4: null,
-      sitePostcode: '98765',
-      lines: [
-        InvoiceLinesEntity(
-          invoiceLineId: 'LINE001',
-          id: 1,
-          tenantId: 'TEN001',
-          userId: 1,
-          description: 'Paper reams',
-          qty: 10,
-          costPerUnit: 50,
-          sellPerUnit: 60,
-          discountAmount: 20,
-          vatRate: 5,
-          total: 600,
-          invoiceId: 'INV001',
-          deleted: false,
-          taxCodeId: 'TAX01',
-          taxCodeDescription: 'Standard Tax',
-          nominalCodeId: 'NC001',
-          nominalCode: '4001',
-          nominalCodeDescription: 'Office Supplies',
-        ),
-        InvoiceLinesEntity(
-          invoiceLineId: 'LINE002',
-          id: 2,
-          tenantId: 'TEN001',
-          userId: 1,
-          description: 'Pens',
-          qty: 5,
-          costPerUnit: 20,
-          sellPerUnit: 25,
-          discountAmount: 5,
-          vatRate: 5,
-          total: 125,
-          invoiceId: 'INV001',
-          deleted: false,
-          taxCodeId: 'TAX01',
-          taxCodeDescription: 'Standard Tax',
-          nominalCodeId: 'NC001',
-          nominalCode: '4001',
-          nominalCodeDescription: 'Office Supplies',
-        ),
-      ],
-      customerAddress: '456 Customer Rd, Apt 4B, 54321',
-      siteAddress: '789 Site Blvd, 98765',
-      invoiceAddress: '123 Main St, Suite 200, 12345',
-    ),
-    AllInvoiceEntity(
-      invoiceId: 'INV002',
-      tenantId: 'TEN002',
-      userId: 2,
-      invoiceNumber: 'INV002',
-      customerId: 'CUST002',
-      customerName: 'Jane Smith',
-      customerOrderNumber: '456456456',
-      siteId: 'SITE002',
-      siteName: 'Warehouse B',
-      invoiceTo: 'Shipping Department',
-      accountNumber: '5678 1234 5678',
-      deliveryLocation: 'Site B',
-      description: 'Hardware materials',
-      dateRaised: DateTime.now().subtract(Duration(days: 5)),
-      raisedBy: 'Manager',
-      invoiceHeader: 'Invoice for hardware',
-      terms: 'Net 15',
-      notes: 'Urgent delivery requested',
-      totalExcludeVAT: 2000.0,
-      subtotal: 1800.0,
-      discountAmount: 200.0,
-      vatAmount: 400.0,
-      addressName: 'Jane Smith',
-      address1: '789 Second St',
-      address2: 'Unit 5',
-      address3: null,
-      address4: null,
-      postcode: '23456',
-      customerAddress1: '321 Customer Ave',
-      customerAddress2: 'Unit 2A',
-      customerAddress3: null,
-      customerAddress4: null,
-      customerPostcode: '65432',
-      siteAddress1: '111 Site Rd',
-      siteAddress2: null,
-      siteAddress3: null,
-      siteAddress4: null,
-      sitePostcode: '87654',
-      lines: [
-        InvoiceLinesEntity(
-          invoiceLineId: 'LINE003',
-          id: 3,
-          tenantId: 'TEN002',
-          userId: 2,
-          description: 'Hammer',
-          qty: 20,
-          costPerUnit: 30,
-          sellPerUnit: 40,
-          discountAmount: 100,
-          vatRate: 8,
-          total: 800,
-          invoiceId: 'INV002',
-          deleted: false,
-          taxCodeId: 'TAX02',
-          taxCodeDescription: 'Reduced Tax',
-          nominalCodeId: 'NC002',
-          nominalCode: '5002',
-          nominalCodeDescription: 'Hardware Materials',
-        ),
-        InvoiceLinesEntity(
-          invoiceLineId: 'LINE004',
-          id: 4,
-          tenantId: 'TEN002',
-          userId: 2,
-          description: 'Nails',
-          qty: 50,
-          costPerUnit: 5,
-          sellPerUnit: 8,
-          discountAmount: 10,
-          vatRate: 8,
-          total: 400,
-          invoiceId: 'INV002',
-          deleted: false,
-          taxCodeId: 'TAX02',
-          taxCodeDescription: 'Reduced Tax',
-          nominalCodeId: 'NC002',
-          nominalCode: '5002',
-          nominalCodeDescription: 'Hardware Materials',
-        ),
-      ],
-      customerAddress: '321 Customer Ave, Unit 2A, 65432',
-      siteAddress: '111 Site Rd, 87654',
-      invoiceAddress: '789 Second St, Unit 5, 23456',
-    ),
-  ];
 
   Future<void> onCustomerItemChanged(CustomerEntity item) async {
     final index = customersEntityList.indexWhere((it) => it.id == item.id);
@@ -1307,10 +376,33 @@ class ManageRulesController extends GetxController with ConfigModule {
     }
   }
 
+  Future<void> resetFilter() async {
+    selectedCustomers.clear();
+    selectedSites.clear();
+    selectedJobType.clear();
+    selectedJobTrade.clear();
+    selectedAssetsClass.clear();
+    clearSearchTerm();
+    onInit();
+  }
+
   @override
   void onClose() {
-    fromDateController.dispose();
-    toDateController.dispose();
+    searchController.dispose();
+    tagsTypeTextEditingController.dispose();
+    scrollControllerCustomer.dispose();
     super.onClose();
+  }
+
+  @override
+  void onInit() {
+    super.onInit();
+    _originalColumnsVisibility = List.from(columnsVisibility);
+    getRulesList('', showLoader: false);
+    getCustomers('');
+    getSites('');
+    getJobType('');
+    getJobTrade('');
+    getAssetsClass('');
   }
 }

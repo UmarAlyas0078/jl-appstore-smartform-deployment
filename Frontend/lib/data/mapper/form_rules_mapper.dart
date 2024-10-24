@@ -10,8 +10,16 @@ class FormRulesMapper {
       customerName: response.customerName,
       siteName: response.siteName,
       siteId: response.siteId,
-      assetClassId: response.assetClassId,
-      assetClassName: response.assetClassName,
+      assetClasses: response.assetClasses.map((jobType) => AssetClassName(
+        id: jobType.id,
+        name: jobType.name,
+        uniqueId: jobType.uniqueId,
+      )).toList(),
+      trades: response.trades.map((jobType) => TradeEntity(
+        id: jobType.id,
+        name: jobType.name,
+        uniqueId: jobType.uniqueId,
+      )).toList(),
       jobTypes: response.jobTypes.map((jobType) => JobTypeEntity(
         id: jobType.id,
         name: jobType.name,

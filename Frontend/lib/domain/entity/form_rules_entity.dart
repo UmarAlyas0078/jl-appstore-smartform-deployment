@@ -5,8 +5,8 @@ class FormRulesEntity {
   final String customerName;
   final String siteName;
   final int siteId;
-  final int assetClassId;
-  final String assetClassName;
+  final List<AssetClassName> assetClasses;
+  final List<TradeEntity> trades;
   final List<JobTypeEntity> jobTypes;
   final List<FormEntity> forms;
 
@@ -17,8 +17,8 @@ class FormRulesEntity {
     required this.customerName,
     required this.siteName,
     required this.siteId,
-    required this.assetClassId,
-    required this.assetClassName,
+    required this.assetClasses,
+    required this.trades,
     required this.jobTypes,
     required this.forms,
   });
@@ -28,9 +28,9 @@ class FormRulesEntity {
     'Forms': customerName,
     'Customer': customerName,
     'Site': siteName,
-    'JobType': jobTypes[0].name,
-    'Trade': customerName,
-    'Assets': assetClassName,
+    'JobType': jobTypes.isEmpty ? '-' : jobTypes[0].name,
+    'Trade': trades.isEmpty ? '-' : trades[0].name,
+    'Assets': assetClasses.isEmpty ? '-' : assetClasses[0].name,
   };
 }
 
@@ -40,6 +40,30 @@ class JobTypeEntity {
   final String uniqueId;
 
   JobTypeEntity({
+    required this.id,
+    required this.name,
+    required this.uniqueId,
+  });
+}
+
+class TradeEntity {
+  final int id;
+  final String name;
+  final String uniqueId;
+
+  TradeEntity({
+    required this.id,
+    required this.name,
+    required this.uniqueId,
+  });
+}
+
+class AssetClassName {
+  final int id;
+  final String name;
+  final String uniqueId;
+
+  AssetClassName({
     required this.id,
     required this.name,
     required this.uniqueId,

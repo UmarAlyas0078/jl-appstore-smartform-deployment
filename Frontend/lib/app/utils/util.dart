@@ -180,3 +180,29 @@ class Util {
     );
   }
 }
+
+class TrianglePainter extends CustomPainter {
+  final Color color;
+
+  TrianglePainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    Paint paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    Path path = Path();
+    path.moveTo(0, 0); // Top-left corner
+    path.lineTo(size.width, 0); // Top-right corner
+    path.lineTo(size.width / 2, size.height); // Bottom center point
+    path.close(); // Complete the triangle
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) {
+    return false;
+  }
+}
