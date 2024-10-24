@@ -35,11 +35,11 @@ abstract class APIClientType {
   Future<BaseListResponse<SearchAssetClassResponse>> getAssetClass(
       @retrofit.Query('searchFilter') String searchTerm);
 
-  @retrofit.GET('/customer')
+  @retrofit.GET('/Customer')
   Future<BaseListResponse<SearchCustomerResponse>> getCustomers(
       @retrofit.Query('searchFilter') String searchTerm);
 
-  @retrofit.GET('/site')
+  @retrofit.GET('/Site')
   Future<BaseListResponse<SearchSiteResponse>> getSites(
       @retrofit.Query('searchFilter') String customerId);
 
@@ -65,7 +65,7 @@ abstract class APIClientType {
   Future<BaseResponse<RuleResponse>> addRule(
       @retrofit.Body() RuleRequest request);
 
-  @retrofit.GET('/user')
+  @retrofit.GET('/User')
   Future<BaseResponse<UserDetailResponse>> getUserDetail(
       @retrofit.Query('email') String email);
 }
