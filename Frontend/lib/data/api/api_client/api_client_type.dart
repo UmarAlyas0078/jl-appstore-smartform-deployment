@@ -66,6 +66,6 @@ abstract class APIClientType {
       @retrofit.Body() RuleRequest request);
 
   @retrofit.GET('/api/User')
-  Future<BaseResponse<UserDetailResponse>> getUserDetail(
+  Future<BaseListResponse<UserDetailResponse>> getUserDetail(
       @retrofit.Query('email') String email);
 }

@@ -1,10 +1,10 @@
 class UserDetailResponse {
   String emailAddress;
-  String name;
+  String? name;
   String tenantId;
-  bool isActive;
-  String country;
-  String countryCode;
+  bool? isActive;
+  String? country;
+  String? countryCode;
 
   UserDetailResponse({
     required this.emailAddress,
@@ -21,7 +21,7 @@ class UserDetailResponse {
       emailAddress: json['EmailAddress'],  // Match the fields in your response
       name: json['Name'],
       tenantId: json['TenantId'],
-      isActive: json['IsActive'],
+      isActive: json['Active'],
       country: json['Country'],
       countryCode: json['CountryCode'],
     );

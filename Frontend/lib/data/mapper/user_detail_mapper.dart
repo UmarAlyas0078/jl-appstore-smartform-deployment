@@ -5,10 +5,10 @@ class UserDetailMapper {
   static UserDetailEntity toUserDetailEntity(UserDetailResponse userDetail) {
     return UserDetailEntity(
         emailAddress: userDetail.emailAddress,
-        name: userDetail.name,
+        name: userDetail.name ?? '',
         tenantId: userDetail.tenantId,
-        isActive: userDetail.isActive,
-        country: userDetail.country,
-        countryCode: userDetail.countryCode);
+        isActive: userDetail.isActive ?? false,
+        country: userDetail.country ?? '',
+        countryCode: userDetail.countryCode ?? '');
   }
 }
