@@ -1,8 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
+import 'package:smart_form_deployment/data/api/request/rule_request.dart';
 import 'package:smart_form_deployment/domain/entity/asset_class_entity.dart';
+import 'package:smart_form_deployment/domain/entity/customer_entity.dart';
 import 'package:smart_form_deployment/domain/entity/job_type_entity.dart';
+import 'package:smart_form_deployment/domain/entity/site_entity.dart';
 import 'package:smart_form_deployment/domain/entity/trade_entity.dart';
+import 'package:smart_form_deployment/domain/entity/user_detail_entity.dart';
+import 'package:smart_form_deployment/domain/usecase/add_rule_use_case.dart';
 import 'package:smart_form_deployment/domain/usecase/search_asset_class_use_case.dart';
 import 'package:smart_form_deployment/domain/usecase/search_customer_use_case.dart';
 import 'package:smart_form_deployment/domain/usecase/search_job_types_use_case.dart';
@@ -23,6 +28,7 @@ class AddRuleController extends GetxController with ClientModule {
     required this.searchSiteUseCase,
     required this.searchTradeUseCase,
     required this.searchJobTypesUseCase,
+    required this.addRuleUseCase,
   });
 
   final SearchAssetClassUseCase searchAssetClassUseCase;
@@ -30,6 +36,7 @@ class AddRuleController extends GetxController with ClientModule {
   final SearchSiteUseCase searchSiteUseCase;
   final SearchTradeUseCase searchTradeUseCase;
   final SearchJobTypesUseCase searchJobTypesUseCase;
+  final AddRuleUseCase addRuleUseCase;
 
   final isAssetVisible = false.obs;
   final TextEditingController editRuleNameController = TextEditingController();
@@ -42,8 +49,6 @@ class AddRuleController extends GetxController with ClientModule {
   final errorMessage = ''.obs;
   final selectedCustomer = ''.obs;
   final selectedSite = ''.obs;
-  final selectedJobType = ''.obs;
-  final selectedTrade = ''.obs;
 
   RxBool isDropdownCustomerOpen = false.obs;
   RxBool isDropDownSiteOpen = false.obs;
@@ -70,13 +75,23 @@ class AddRuleController extends GetxController with ClientModule {
   final RxList<DropDownItem<AssetClassEntity>> _mockingDropDownForAssetClass =
       <DropDownItem<AssetClassEntity>>[].obs;
 
+  final RxList<DropDownItem<CustomerEntity>> _mockingDropDownForCustomers =
+      <DropDownItem<CustomerEntity>>[].obs;
+
+  final RxList<DropDownItem<SiteEntity>> _mockingDropDownForSite =
+      <DropDownItem<SiteEntity>>[].obs;
+
   RxList<DropDownItem> getMockingDropDownByFieldKey(FieldKey fieldKey) {
     if (fieldKey == FieldKey.trade) {
       return _mockingDropDownForTrade;
     } else if (fieldKey == FieldKey.jobType) {
       return _mockingDropDownForJobTypes;
-    } else {
+    } else if (fieldKey == FieldKey.asset) {
       return _mockingDropDownForAssetClass;
+    } else if (fieldKey == FieldKey.customer) {
+      return _mockingDropDownForCustomers;
+    } else {
+      return _mockingDropDownForSite;
     }
   }
 
@@ -108,6 +123,88 @@ class AddRuleController extends GetxController with ClientModule {
       _mockingDropDownForAssetClass.addAll([
         DropDownItem<AssetClassEntity>(title: "Asset 1", model: user1),
         DropDownItem<AssetClassEntity>(title: "Asset 2", model: user2),
+      ]);
+    }
+
+    if (_mockingDropDownForCustomers.isEmpty) {
+      var user1 = CustomerEntity(
+        id: 1,
+        customerId: "CUST-001",
+        customerName: "Acme Corporation",
+        address1: "123 Main Street",
+        address2: "Suite 400",
+        address3: "Business Park",
+        address4: "City Center",
+        postCode: "12345",
+        contact: "Jane Smith",
+        emailAddress: "jane.smith@acmecorp.com",
+        telephone: "+1-555-123-4567",
+        accountManagerId: 101,
+        accountManagerName: "John Doe",
+        jobOrderNumberMandatory: true,
+        fcLibraryId: 201,
+        impactJobPriority: false,
+      );
+      var user2 = CustomerEntity(
+        id: 2,
+        customerId: "CUST-001",
+        customerName: "Me Corporation",
+        address1: "123 Main Street",
+        address2: "Suite 400",
+        address3: "Business Park",
+        address4: "City Center",
+        postCode: "12345",
+        contact: "Jane Smith",
+        emailAddress: "jane.smith@acmecorp.com",
+        telephone: "+1-555-123-4567",
+        accountManagerId: 101,
+        accountManagerName: "John Doe",
+        jobOrderNumberMandatory: true,
+        fcLibraryId: 201,
+        impactJobPriority: false,
+      );
+
+      _mockingDropDownForCustomers.addAll([
+        DropDownItem<CustomerEntity>(
+            title: user1.customerName ?? "", model: user1),
+        DropDownItem<CustomerEntity>(
+            title: user2.customerName ?? "", model: user2),
+      ]);
+    }
+
+    if (_mockingDropDownForSite.isEmpty) {
+      var user1 = SiteEntity(
+        id: 1,
+        name: "Main Office",
+        contact: "John Doe",
+        telephone: "+1-555-987-6543",
+        isOrderNumberMandatory: true,
+        customerAutoId: 1001,
+        customerId: "CUST-001",
+        customerStringId: "CUST-STR-001",
+        customer: "Acme Corporation",
+        emailAddress: "contact@acmecorp.com",
+        impactJobPriority: false,
+        fcLibraryId: 3001,
+        priorityId: 2,
+        priorityStringId: "PRI-002",
+        priorityDescription: "High Priority",
+        customerPriorityId: 3,
+        accountManagerId: 201,
+        accountManagerName: "Jane Smith",
+        customerPriorityStringId: "CUST-PRI-003",
+        customerPriorityDescription: "Urgent",
+        address1: "456 Industrial Road",
+        address2: "Building 7",
+        address3: "Business District",
+        address4: "Suite 1200",
+        postCode: "67890",
+        description: "Main operational site for the company.",
+        jobOrderNumberMandatory: true,
+      );
+
+      _mockingDropDownForSite.addAll([
+        DropDownItem<SiteEntity>(title: "Main Office", model: user1),
       ]);
     }
   }
@@ -171,8 +268,8 @@ class AddRuleController extends GetxController with ClientModule {
     });
 
     // Use ever to observe changes in selectedTrade and selectedJobType
-    ever(selectedTrade, (_) => _updateAddButtonState());
-    ever(selectedJobType, (_) => _updateAddButtonState());
+    ever(selectedTradeTags, (_) => _updateAddButtonState());
+    ever(selectedJobTypeTags, (_) => _updateAddButtonState());
     loadItems();
   }
 
@@ -268,8 +365,8 @@ class AddRuleController extends GetxController with ClientModule {
   }
 
   void _updateAddButtonState() {
-    isEnableAddButton.value = selectedTrade.value.isNotEmpty &&
-        selectedJobType.value.isNotEmpty &&
+    isEnableAddButton.value = selectedTradeTags.isNotEmpty &&
+        selectedJobTypeTags.isNotEmpty &&
         editRuleName.value.isNotEmpty &&
         errorMessage.value.isEmpty;
   }
@@ -300,6 +397,26 @@ class AddRuleController extends GetxController with ClientModule {
   void onPress() {
     editRuleNameController.clear();
     validateRuleName();
+  }
+
+  Future<void> addRule() async {
+    final tradeGuids =
+        selectedTradeTags.map((dropDown) => dropDown.title).toList();
+    final jobTypeIds = selectedJobTypeTags
+        .map((dropDown) => int.parse(dropDown.title))
+        .toList();
+    final assetClassId =
+        selectedAssetClassTags.map((dropDown) => dropDown.title).toList();
+
+    await addRuleUseCase.execute(RuleRequest(
+      name: editRuleName.value,
+      siteId: int.parse(selectedSite.value),
+      customerId: int.parse(selectedCustomer.value),
+      forms: List.empty(),
+      tradeGuids: tradeGuids,
+      jobTypeIds: jobTypeIds,
+      assetClassId: 0,
+    ));
   }
 
   @override

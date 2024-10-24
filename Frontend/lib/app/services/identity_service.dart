@@ -91,7 +91,7 @@ class TokenPayload {
   final int nbf;
   final int exp;
   final String iss;
-  final String aud;
+  // final String aud;
   final String clientId;
   final String sub;
   final int authTime;
@@ -106,7 +106,7 @@ class TokenPayload {
     required this.nbf,
     required this.exp,
     required this.iss,
-    required this.aud,
+    // required this.aud,
     required this.clientId,
     required this.sub,
     required this.authTime,
@@ -123,7 +123,7 @@ class TokenPayload {
       nbf: json['nbf'] ?? 0,
       exp: json['exp'] ?? 0,
       iss: json['iss'] ?? '',
-      aud: json['aud'] ?? '',
+      // aud: json['aud'] ?? '',
       clientId: json['client_id'] ?? '',
       sub: json['sub'] ?? '',
       authTime: json['auth_time'] ?? 0,

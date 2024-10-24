@@ -2,12 +2,12 @@ import 'dart:convert';
 import 'dart:html'; // To handle browser redirects
 import 'dart:math';
 
-import 'package:smart_form_deployment/app/services/app_storage.dart';
-import 'package:smart_form_deployment/di/client_module.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:oauth2/oauth2.dart' as oauth2;
+import 'package:smart_form_deployment/app/services/app_storage.dart';
+import 'package:smart_form_deployment/di/client_module.dart';
 
 import '../../app/config/app_routes.dart';
 
@@ -23,10 +23,17 @@ class OAuth2ClientManager with ClientModule {
   final authorizationEndpoint = Uri.parse(
       'https://staging-identityservice.joblogic.com/connect/authorize');
   final tokenEndpoint =
-  Uri.parse('https://staging-identityservice.joblogic.com/connect/token');
-  final redirectUrl = Uri.parse('https://jlstgappsmartformdeploymentweb.azurewebsites.net/auth/callback');
-  final clientId = 'app_direct_sale';
-  final scopes = ['openid', 'profile', 'email', 'offline_access'];
+      Uri.parse('https://staging-identityservice.joblogic.com/connect/token');
+  final redirectUrl = Uri.parse(
+      'http://localhost:3000/auth/callback');
+  final clientId = 'smart_form_deployment';
+  final scopes = [
+    'openid',
+    'profile',
+    'email',
+    'offline_access',
+    'SmartFormDeploymentApi'
+  ];
 
   oauth2.Client? _client;
   oauth2.AuthorizationCodeGrant? _grant;
@@ -43,9 +50,9 @@ class OAuth2ClientManager with ClientModule {
     }
 
     final accessToken =
-    identityService.decryptAES(AppStorage.instance.accessToken);
+        identityService.decryptAES(AppStorage.instance.accessToken);
     final refreshToken =
-    identityService.decryptAES(AppStorage.instance.refreshToken);
+        identityService.decryptAES(AppStorage.instance.refreshToken);
     final tokenExpiry = AppStorage.instance.expiryDate;
 
     if (accessToken.isNotEmpty &&
@@ -73,7 +80,7 @@ class OAuth2ClientManager with ClientModule {
   Future<void> _grantForUser(String codeVerifier) async {
     await recreateGrant(codeVerifier);
     final authorizationUrl =
-    _grant?.getAuthorizationUrl(redirectUrl, scopes: scopes);
+        _grant?.getAuthorizationUrl(redirectUrl, scopes: scopes);
 
     Map<String, String>? params = authorizationUrl
         ?.queryParameters; // query parameters automatically populated
@@ -85,7 +92,7 @@ class OAuth2ClientManager with ClientModule {
     var responseType = params?['response_type'];
     final customParams = {
       'ReturnUrl':
-      '/connect/authorize/callback?client_id=$clientId&redirect_uri=$redirectUri&response_type=$responseType&scope=$scope&code_challenge=$codeChallenge&code_challenge_method=$codeChallengeMethod',
+          '/connect/authorize/callback?client_id=$clientId&redirect_uri=$redirectUri&response_type=$responseType&scope=$scope&code_challenge=$codeChallenge&code_challenge_method=$codeChallengeMethod',
     };
 
     final modifiedAuthorizationUrl = authorizationUrl?.replace(
@@ -108,7 +115,7 @@ class OAuth2ClientManager with ClientModule {
     required Uri redirectUri,
     required String? codeVerifier,
     required Function(String? accessToken)
-    onSuccessGetToken, // Add callback function
+        onSuccessGetToken, // Add callback function
   }) async {
     final authorizationCode = redirectUri.queryParameters['code'];
     final payload = {
@@ -131,7 +138,7 @@ class OAuth2ClientManager with ClientModule {
         tokenRes['access_token'],
         refreshToken: tokenRes['refresh_token'],
         expiration:
-        DateTime.now().add(Duration(seconds: tokenRes['expires_in'])),
+            DateTime.now().add(Duration(seconds: tokenRes['expires_in'])),
         scopes: scopes,
         tokenEndpoint: tokenEndpoint,
       );
@@ -140,9 +147,9 @@ class OAuth2ClientManager with ClientModule {
 
       // Encrypt/decrypt token before storing
       final encryptedToken =
-      identityService.encryptAES(credentials?.accessToken);
+          identityService.encryptAES(credentials?.accessToken);
       final encryptedRefreshToken =
-      identityService.encryptAES(credentials?.refreshToken);
+          identityService.encryptAES(credentials?.refreshToken);
       await AppStorage.instance.setAccessToken(encryptedToken);
       await AppStorage.instance.setRefreshToken(encryptedRefreshToken);
       await AppStorage.instance
@@ -169,7 +176,9 @@ class OAuth2ClientManager with ClientModule {
         onSuccessGetToken(credentials?.accessToken);
       }
     } else {
-      print('Failed to obtain access token: ${response.body}');
+      if (kDebugMode) {
+        print('Failed to obtain access token: ${response.body}');
+      }
     }
   }
 
@@ -207,7 +216,7 @@ class OAuth2ClientManager with ClientModule {
       'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
 
   String generateCodeVerifier() => List.generate(
-    128,
+        128,
         (i) => _charset[Random.secure().nextInt(_charset.length)],
-  ).join();
+      ).join();
 }

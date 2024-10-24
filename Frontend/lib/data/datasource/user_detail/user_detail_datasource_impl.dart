@@ -17,8 +17,8 @@ class UserDetailDataSourceImpl implements UserDetailDataSource {
       final response = await apiClient.getUserDetail(AppStorage.instance.email);
       final userDetailResponse = response.data;
       if (userDetailResponse != null) {
-        _storePersonalData(userDetailResponse);
-        return userDetailResponse;
+        _storePersonalData(userDetailResponse.first);
+        return userDetailResponse.first;
       }
     } on DioException catch (error) {
       throw BaseErrorResponse.handleErrorResponse(error);
@@ -29,9 +29,8 @@ class UserDetailDataSourceImpl implements UserDetailDataSource {
   void _storePersonalData(UserDetailResponse userDetail) {
     AppStorage.instance.setTenantId(userDetail.tenantId);
     AppStorage.instance.setEmail(userDetail.emailAddress);
-    AppStorage.instance.setUserId(userDetail.id);
-    AppStorage.instance.setUserName(userDetail.name);
+    AppStorage.instance.setUserId(2);
+    AppStorage.instance.setUserName(userDetail.name ?? '');
     AppStorage.instance.setUserEmail(userDetail.emailAddress);
-    AppStorage.instance.setClientName(userDetail.clientName);
   }
 }

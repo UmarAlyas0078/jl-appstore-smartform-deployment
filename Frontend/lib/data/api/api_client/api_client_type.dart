@@ -23,31 +23,31 @@ abstract class APIClientType {
   factory APIClientType(Dio dio, {String baseUrl}) = _APIClientType;
 
   // Add Rule Screen
-  @retrofit.GET('/Trade')
+  @retrofit.GET('/api/Trade')
   Future<BaseListResponse<SearchTradeResponse>> getTrade(
       @retrofit.Query('searchFilter') String searchTerm);
 
-  @retrofit.GET('/JobType')
+  @retrofit.GET('/api/JobType')
   Future<BaseListResponse<SearchJobTypesResponse>> getJobTypes(
       @retrofit.Query('searchFilter') String searchTerm);
 
-  @retrofit.GET('/AssetClass')
+  @retrofit.GET('/api/AssetClass')
   Future<BaseListResponse<SearchAssetClassResponse>> getAssetClass(
       @retrofit.Query('searchFilter') String searchTerm);
 
-  @retrofit.GET('/customer')
+  @retrofit.GET('/api/Customer')
   Future<BaseListResponse<SearchCustomerResponse>> getCustomers(
       @retrofit.Query('searchFilter') String searchTerm);
 
-  @retrofit.GET('/site')
+  @retrofit.GET('/api/Site')
   Future<BaseListResponse<SearchSiteResponse>> getSites(
       @retrofit.Query('searchFilter') String customerId);
 
-  @retrofit.GET('/Form/GetCompanyForms')
+  @retrofit.GET('/api/Form/GetCompanyForms')
   Future<BasePagingResponse<GetCompanyFormResponse>> getCompanyForms(
       @retrofit.Queries() Map<String, dynamic> queries);
 
-  @retrofit.PUT('/form')
+  @retrofit.PUT('/api/form')
   Future<BaseResponse<CompanyFormResponse>> updateCompanyForm(
       @retrofit.Body() CompanyFormRequest request);
 
@@ -55,17 +55,17 @@ abstract class APIClientType {
   Future<BaseResponse<CompanyFormResponse>> addCompanyForm(
       @retrofit.Body() CompanyFormRequest request);
 
-  @retrofit.DELETE('/form/{ruleId}/{id}')
+  @retrofit.DELETE('/api/form/{ruleId}/{id}')
   Future<BaseResponse<DeleteCompanyFormResponse>> deleteCompanyForm(
     @retrofit.Path('ruleId') String ruleId,
     @retrofit.Path('id') String id,
   );
 
-  @retrofit.POST('/rule')
+  @retrofit.POST('/api/rule')
   Future<BaseResponse<RuleResponse>> addRule(
       @retrofit.Body() RuleRequest request);
 
-  @retrofit.GET('/user')
-  Future<BaseResponse<UserDetailResponse>> getUserDetail(
+  @retrofit.GET('/api/User')
+  Future<BaseListResponse<UserDetailResponse>> getUserDetail(
       @retrofit.Query('email') String email);
 }

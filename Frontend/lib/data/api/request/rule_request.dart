@@ -1,7 +1,6 @@
 import 'package:smart_form_deployment/data/api/request/company_form_request.dart';
 
 class RuleRequest {
-  int? id;
   String? name;
   int? customerId;
   int? siteId;
@@ -11,7 +10,6 @@ class RuleRequest {
   int? assetClassId;
 
   RuleRequest({
-    this.id,
     this.name,
     this.customerId,
     this.siteId,
@@ -22,7 +20,6 @@ class RuleRequest {
   });
 
   Map<String, dynamic> toJson() => {
-        "Id": id,
         "Name": name,
         "CustomerId": customerId,
         "SiteId": siteId,

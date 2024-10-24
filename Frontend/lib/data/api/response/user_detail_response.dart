@@ -1,91 +1,41 @@
 class UserDetailResponse {
-  int id;
-  String guidId;
-  String tenantId;
-  String name;
   String emailAddress;
-  String clientName;
-  dynamic clientAliases;
-  DateTime lastLoginDate;
-  dynamic lastFailedAttemptDate;
-  int failedAttemptsCount;
-  int clientId;
-  bool active;
-  String primaryUserId;
-  bool isPrimaryUser;
-  dynamic joblogicId;
-  dynamic stripeId;
-  String country;
-  String countryCode;
-  int groupId;
+  String? name;
+  String tenantId;
+  bool? isActive;
+  String? country;
+  String? countryCode;
 
   UserDetailResponse({
-    required this.id,
-    required this.guidId,
-    required this.tenantId,
-    required this.name,
     required this.emailAddress,
-    required this.clientName,
-    this.clientAliases,
-    required this.lastLoginDate,
-    this.lastFailedAttemptDate,
-    required this.failedAttemptsCount,
-    required this.clientId,
-    required this.active,
-    required this.primaryUserId,
-    required this.isPrimaryUser,
-    this.joblogicId,
-    this.stripeId,
+    required this.name,
+    required this.tenantId,
+    required this.isActive,
     required this.country,
     required this.countryCode,
-    required this.groupId,
   });
 
+  // Factory method to create an instance from JSON
   factory UserDetailResponse.fromJson(Map<String, dynamic> json) {
     return UserDetailResponse(
-      id: json['Id'],
-      guidId: json['GuidId'],
-      tenantId: json['TenantId'],
+      emailAddress: json['EmailAddress'],  // Match the fields in your response
       name: json['Name'],
-      emailAddress: json['EmailAddress'],
-      clientName: json['ClientName'],
-      clientAliases: json['ClientAliases'],
-      lastLoginDate: DateTime.parse(json['LastLoginDate']),
-      lastFailedAttemptDate: json['LastFailedAttemptDate'],
-      failedAttemptsCount: json['FailedAttemptsCount'],
-      clientId: json['ClientId'],
-      active: json['Active'],
-      primaryUserId: json['PrimaryUserId'],
-      isPrimaryUser: json['IsPrimaryUser'],
-      joblogicId: json['JoblogicId'],
-      stripeId: json['StripeId'],
+      tenantId: json['TenantId'],
+      isActive: json['Active'],
       country: json['Country'],
       countryCode: json['CountryCode'],
-      groupId: json['GroupId'],
     );
   }
 
+  // Method to convert instance to JSON
   Map<String, dynamic> toJson() {
     return {
-      'Id': id,
-      'GuidId': guidId,
-      'TenantId': tenantId,
+      'EmailAddress': emailAddress,  // Match the fields in your response
       'Name': name,
-      'EmailAddress': emailAddress,
-      'ClientName': clientName,
-      'ClientAliases': clientAliases,
-      'LastLoginDate': lastLoginDate.toIso8601String(),
-      'LastFailedAttemptDate': lastFailedAttemptDate,
-      'FailedAttemptsCount': failedAttemptsCount,
-      'ClientId': clientId,
-      'Active': active,
-      'PrimaryUserId': primaryUserId,
-      'IsPrimaryUser': isPrimaryUser,
-      'JoblogicId': joblogicId,
-      'StripeId': stripeId,
+      'TenantId': tenantId,
+      'IsActive': isActive,
       'Country': country,
       'CountryCode': countryCode,
-      'GroupId': groupId,
     };
   }
 }

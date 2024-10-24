@@ -6,8 +6,6 @@ import 'package:smart_form_deployment/app/services/app_get_view_stateful.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/add_form_button.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/app_text_builder.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/custom_drop_down.dart';
-import 'package:smart_form_deployment/presentation/custom_widget/tag_select_widget.dart';
-import 'package:smart_form_deployment/presentation/custom_widget/text_field_no_drop_down.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/error_notification.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/radio_group_select.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/tag_select_widget.dart';
@@ -148,8 +146,12 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildActionColumn('Customer', addRuleController.selectedCustomer,
-            addRuleController.isDropdownCustomerOpen, FieldKey.customer),
+        _buildActionColumn(
+          'Customer',
+          addRuleController.selectedCustomer,
+          addRuleController.isDropdownCustomerOpen,
+          FieldKey.customer,
+        ),
         const SizedBox(width: 25),
         _buildActionColumn(
           'Site',
@@ -204,84 +206,97 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
           borderRadius: BorderRadius.circular(6),
           color: Colors.white,
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center, // Center vertically
-          children: [
-            Expanded(
-              child: Obx(() {
-                return TextField(
-                  controller: TextEditingController(text: textRx.value),
-                  decoration: InputDecoration(
-                    hintText: hintText,
-                    border: InputBorder.none,
-                    hintStyle: AppTextBuilder.buildTextStyle(AppColors.grey60),
-                    contentPadding: const EdgeInsets.symmetric(
-                      vertical: 12,
-                      horizontal: 12,
+        child: IntrinsicHeight(
+          // Ensure that the container takes up the full height of its children
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            // Stretch items to match height
+            children: [
+              Expanded(
+                child: Obx(() {
+                  return TextField(
+                    controller: TextEditingController(text: textRx.value),
+                    decoration: InputDecoration(
+                      hintText: hintText,
+                      border: InputBorder.none,
+                      hintStyle:
+                          AppTextBuilder.buildTextStyle(AppColors.grey60),
+                      contentPadding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                        horizontal: 12,
+                      ),
+                      suffixIcon: textRx.value.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear),
+                              onPressed: () {
+                                textRx.value = ''; // Clear the text
+                              },
+                            )
+                          : null, // Only show the clear icon when there's text
                     ),
-                    suffixIcon: textRx.value.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear),
-                            onPressed: () {
-                              textRx.value = ''; // Clear the text
-                            },
-                          )
-                        : null, // Only show the clear icon when there's text
-                  ),
-                  style: AppTextBuilder.buildTextStyle(AppColors.black),
-                  cursorColor: AppColors.black,
-                  readOnly: false,
+                    style: AppTextBuilder.buildTextStyle(AppColors.black),
+                    cursorColor: AppColors.black,
+                    readOnly: false,
+                    onTap: () {
+                      _handleDropdownTap(
+                        dropdownKey,
+                        context,
+                        textRx,
+                        dropDownIcon,
+                        key,
+                      );
+                    },
+                    onChanged: (value) {
+                      textRx.value = value; // Update observable on text change
+                    },
+                  );
+                }),
+              ),
+
+              // Divider between TextField and Icon
+              Container(
+                width: 1.5, // Set the width of the divider
+                color: Colors.grey[300], // Set the color of the divider
+              ),
+
+              // Icon Section
+              Obx(() {
+                return GestureDetector(
                   onTap: () {
-                    _handleDropdownTap(
-                      dropdownKey,
-                      context,
-                      textRx,
-                      dropDownIcon,
-                      key,
-                    );
+                    if (dropDownIcon.value) {
+                      dropDownIcon.value = false;
+                      OverlayManager().overlayDropDownWidget.removeOverlay();
+                    } else {
+                      dropDownIcon.value = true;
+                      _handleDropdownTap(
+                        dropdownKey,
+                        context,
+                        textRx,
+                        dropDownIcon,
+                        key,
+                      );
+                    }
                   },
-                  onChanged: (value) {
-                    textRx.value = value; // Update observable on text change
-                  },
+                  child: isLoading.value
+                      ? const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: CircularProgressIndicator(
+                            backgroundColor: AppColors.grey30,
+                            strokeWidth: 2.0,
+                          ),
+                        )
+                      : Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Icon(
+                            dropDownIcon.value
+                                ? Icons.arrow_drop_up
+                                : Icons.arrow_drop_down,
+                          ),
+                        ),
                 );
               }),
-            ),
-            Obx(() {
-              return GestureDetector(
-                onTap: () {
-                  if (dropDownIcon.value) {
-                    dropDownIcon.value = false;
-                    OverlayManager().overlayDropDownWidget.removeOverlay();
-                  } else {
-                    dropDownIcon.value = true;
-                    _handleDropdownTap(
-                      dropdownKey,
-                      context,
-                      textRx,
-                      dropDownIcon,
-                      key,
-                    );
-                  }
-                },
-                child: isLoading.value
-                    ? const Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: CircularProgressIndicator(
-                          backgroundColor: AppColors.grey30,
-                          strokeWidth: 2.0,
-                        ),
-                      )
-                    : Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Icon(
-                          dropDownIcon.value
-                              ? Icons.arrow_drop_up
-                              : Icons.arrow_drop_down,
-                        ),
-                      ),
-              );
-            }),
-          ],
+            ],
+          ),
         ),
       ),
     );
