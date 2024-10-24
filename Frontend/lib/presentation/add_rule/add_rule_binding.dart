@@ -4,6 +4,7 @@ import '../../di/client_module.dart';
 import '../../di/config_module.dart';
 import '../../di/datasource_module.dart';
 import '../../di/repository_module.dart';
+import '../../domain/usecase/add_rule_use_case.dart';
 import '../../domain/usecase/search_asset_class_use_case.dart';
 import '../../domain/usecase/search_customer_use_case.dart';
 import '../../domain/usecase/search_job_types_use_case.dart';
@@ -16,21 +17,23 @@ class AddRuleBinding extends Bindings
   @override
   void dependencies() {
     Get.lazyPut(() => AddRuleController(
-          searchAssetClassUseCase: SearchAssetClassUseCase(
-            assetClassRepository: assetClassRepository,
-          ),
-          searchCustomerUseCase: SearchCustomerUseCase(
-            customerRepository: customerRepository,
-          ),
-          searchSiteUseCase: SearchSiteUseCase(
-            siteRepository: siteRepository,
-          ),
-          searchTradeUseCase: SearchTradeUseCase(
-            tradeRepository: tradeRepository,
-          ),
-          searchJobTypesUseCase: SearchJobTypesUseCase(
-            jobTypesRepository: jobTypeRepository,
-          ),
-        ));
+        searchAssetClassUseCase: SearchAssetClassUseCase(
+          assetClassRepository: assetClassRepository,
+        ),
+        searchCustomerUseCase: SearchCustomerUseCase(
+          customerRepository: customerRepository,
+        ),
+        searchSiteUseCase: SearchSiteUseCase(
+          siteRepository: siteRepository,
+        ),
+        searchTradeUseCase: SearchTradeUseCase(
+          tradeRepository: tradeRepository,
+        ),
+        searchJobTypesUseCase: SearchJobTypesUseCase(
+          jobTypesRepository: jobTypeRepository,
+        ),
+        addRuleUseCase: AddRuleUseCase(
+          repository: ruleRepository,
+        )));
   }
 }

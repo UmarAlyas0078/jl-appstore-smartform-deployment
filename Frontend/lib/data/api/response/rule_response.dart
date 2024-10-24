@@ -1,9 +1,44 @@
+import 'package:json_annotation/json_annotation.dart';
+
+import '../request/company_form_request.dart';
+
+part 'rule_response.g.dart'; // This file will be generated
+
+@JsonSerializable()
 class RuleResponse {
-  bool success;
+  @JsonKey(name: 'Name')
+  final String? name;
 
-  RuleResponse({required this.success});
+  @JsonKey(name: 'CustomerId')
+  final int? customerId;
 
-  factory RuleResponse.fromJson(Map<String, dynamic> json) => RuleResponse(
-        success: json["success"],
-      );
+  @JsonKey(name: 'SiteId')
+  final int? siteId;
+
+  @JsonKey(name: 'Forms')
+  final List<CompanyFormRequest>? listForms;
+
+  @JsonKey(name: 'AssetClassIds')
+  final List<int>? listAssetClass;
+
+  @JsonKey(name: 'JobTypeIds')
+  final List<int>? jobTypeIds;
+
+  @JsonKey(name: 'TradeGuids')
+  final List<String>? tradeIds;
+
+  RuleResponse({
+    required this.name,
+    required this.customerId,
+    required this.siteId,
+    required this.listForms,
+    required this.listAssetClass,
+    required this.jobTypeIds,
+    required this.tradeIds,
+  });
+
+  factory RuleResponse.fromJson(Map<String, dynamic> json) =>
+      _$RuleResponseFromJson(json);
+
+  Map<String, dynamic> toJson() => _$RuleResponseToJson(this);
 }
