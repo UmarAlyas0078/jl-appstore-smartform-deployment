@@ -176,7 +176,9 @@ class OAuth2ClientManager with ClientModule {
         onSuccessGetToken(credentials?.accessToken);
       }
     } else {
-      print('Failed to obtain access token: ${response.body}');
+      if (kDebugMode) {
+        print('Failed to obtain access token: ${response.body}');
+      }
     }
   }
 
