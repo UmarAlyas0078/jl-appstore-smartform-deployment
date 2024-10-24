@@ -36,7 +36,7 @@ builder.Services.ConfigureProblemDetails();
 
 builder.Services.AddAuth(configuration, env);
 
-builder.Services.AddIdentityServerClient(configuration);
+// builder.Services.AddIdentityServerClient(configuration);
 
 builder.Services.AddProxyClientFactory(env, appConfigFunc);
 
