@@ -123,7 +123,7 @@ class OAuth2ClientManager with ClientModule {
       'code': authorizationCode,
       'redirect_uri': redirectUrl.toString(),
       'client_id': clientId,
-      'scope': 'openid+profile+email+offline_access',
+      'scope': 'openid+profile+email+offline_access+SmartFormDeploymentApi',
       'code_verifier': codeVerifier
     };
 
