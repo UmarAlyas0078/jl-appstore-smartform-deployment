@@ -36,7 +36,7 @@ class _APIClientType implements APIClientType {
     )
             .compose(
               _dio.options,
-              '/Trade',
+              '/api/Trade',
               queryParameters: queryParameters,
               data: _data,
             )
@@ -74,7 +74,7 @@ class _APIClientType implements APIClientType {
     )
             .compose(
               _dio.options,
-              '/JobType',
+              '/api/JobType',
               queryParameters: queryParameters,
               data: _data,
             )
@@ -112,7 +112,7 @@ class _APIClientType implements APIClientType {
     )
             .compose(
               _dio.options,
-              '/AssetClass',
+              '/api/AssetClass',
               queryParameters: queryParameters,
               data: _data,
             )
@@ -151,7 +151,7 @@ class _APIClientType implements APIClientType {
     )
             .compose(
               _dio.options,
-              '/customer',
+              '/api/Customer',
               queryParameters: queryParameters,
               data: _data,
             )
@@ -189,7 +189,7 @@ class _APIClientType implements APIClientType {
     )
             .compose(
               _dio.options,
-              '/site',
+              '/api/Site',
               queryParameters: queryParameters,
               data: _data,
             )
@@ -228,7 +228,7 @@ class _APIClientType implements APIClientType {
     )
             .compose(
               _dio.options,
-              '/Form/GetCompanyForms',
+              '/api/Form/GetCompanyForms',
               queryParameters: queryParameters,
               data: _data,
             )
@@ -266,7 +266,7 @@ class _APIClientType implements APIClientType {
     )
         .compose(
           _dio.options,
-          '/form',
+          '/api/form',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -344,7 +344,7 @@ class _APIClientType implements APIClientType {
     )
             .compose(
               _dio.options,
-              '/form/${ruleId}/${id}',
+              '/api/form/${ruleId}/${id}',
               queryParameters: queryParameters,
               data: _data,
             )
@@ -382,7 +382,7 @@ class _APIClientType implements APIClientType {
     )
         .compose(
           _dio.options,
-          '/rule',
+          '/api/rule',
           queryParameters: queryParameters,
           data: _data,
         )
@@ -406,31 +406,33 @@ class _APIClientType implements APIClientType {
   }
 
   @override
-  Future<BaseResponse<UserDetailResponse>> getUserDetail(String email) async {
+  Future<BaseListResponse<UserDetailResponse>> getUserDetail(
+      String email) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'email': email};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<BaseResponse<UserDetailResponse>>(Options(
+    final _options =
+        _setStreamType<BaseListResponse<UserDetailResponse>>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
     )
-        .compose(
-          _dio.options,
-          '/user',
-          queryParameters: queryParameters,
-          data: _data,
-        )
-        .copyWith(
-            baseUrl: _combineBaseUrls(
-          _dio.options.baseUrl,
-          baseUrl,
-        )));
+            .compose(
+              _dio.options,
+              '/api/User',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(
+                baseUrl: _combineBaseUrls(
+              _dio.options.baseUrl,
+              baseUrl,
+            )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late BaseResponse<UserDetailResponse> _value;
+    late BaseListResponse<UserDetailResponse> _value;
     try {
-      _value = BaseResponse<UserDetailResponse>.fromJson(
+      _value = BaseListResponse<UserDetailResponse>.fromJson(
         _result.data!,
         (json) => UserDetailResponse.fromJson(json as Map<String, dynamic>),
       );
