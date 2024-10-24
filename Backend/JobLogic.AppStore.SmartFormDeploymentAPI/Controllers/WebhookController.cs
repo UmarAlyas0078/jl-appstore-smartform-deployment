@@ -1,4 +1,5 @@
-﻿using JobLogic.AppStore.SmartFormDeploymentAPI.Services;
+﻿using Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.HttpClients;
+using JobLogic.AppStore.SmartFormDeploymentAPI.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
@@ -24,7 +25,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
             {
                 try
                 {
-                    await _formService.HandleJobChanged(evt.JobUniqueId);
+                    await _formService.HandleJobChanged(evt.JobUniqueId, evt.TenantId);
                 }
                 catch (Exception ex)
                 {
@@ -42,7 +43,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
             {
                 try
                 {
-                    await _formService.HandleJobChanged(evt.UniqueId);
+                    await _formService.HandleJobChanged(evt.UniqueId, evt.TenantId);
                 }
                 catch (Exception ex)
                 {
@@ -60,7 +61,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
             {
                 try
                 {
-                    await _formService.HandleJobChanged(evt.JobUniqueId);
+                    await _formService.HandleJobChanged(evt.JobUniqueId, evt.TenantId);
                 }
                 catch (Exception ex)
                 {
@@ -78,7 +79,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
             {
                 try
                 {
-                    await _formService.HandleFormUndeployed(evt.FormUniqueIds);
+                    await _formService.HandleFormUndeployed(evt.FormUniqueIds, evt.TenantId);
                 }
                 catch (Exception ex)
                 {

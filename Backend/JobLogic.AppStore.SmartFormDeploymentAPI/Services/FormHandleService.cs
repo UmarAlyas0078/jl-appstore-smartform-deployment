@@ -1,7 +1,6 @@
 ﻿using Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL;
 using Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.HttpClients;
 using Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.OpenAPI;
-using Joblogic.AppStore.SmartFormDeploymentAPI.Models;
 using Joblogic.AppStore.SmartFormDeploymentAPI.Shared.Extensions;
 using JobLogic.AppStore.SmartFormDeploymentAPI.Controllers;
 using JobLogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL.Entities;
@@ -11,41 +10,41 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
 {
     public interface IFormHandleService
     {
-        public Task HandleJobChanged(Guid jobUniqueId);
-        public Task HandleFormUndeployed(List<Guid> formGuids);
+        public Task HandleJobChanged(Guid jobUniqueId, Guid tenantId);
+        public Task HandleFormUndeployed(List<Guid> formGuids, Guid tenantId);
     }
 
     public class FormHandleService : IFormHandleService
     {
         private readonly AppDbContext _context;
-        private readonly IOperationContext _operationContext;
+        //private readonly IOperationContext _operationContext;
         private readonly InternalApiClient _internalApiClient;
 
-        public FormHandleService(AppDbContext context, IProxyClientFactory proxyClientFactory, IOperationContext operationContext)
+        public FormHandleService(AppDbContext context, IProxyClientFactory proxyClientFactory)//, IOperationContext operationContext)
         {
             _context = context;
-            _operationContext = operationContext;
+            //_operationContext = operationContext;
             _internalApiClient = proxyClientFactory.CreateClient<InternalApiClient>();
         }
 
-        public async Task HandleJobChanged(Guid jobUniqueId)
+        public async Task HandleJobChanged(Guid jobUniqueId, Guid tenantId)
         {
-            var jobInfo = await FindFormIdsAsync(jobUniqueId);
-            await AssignFormsToJob(jobInfo.JobId, jobInfo.UniqueId, jobInfo.Forms);
+            var jobInfo = await FindFormIdsAsync(jobUniqueId, tenantId);
+            await AssignFormsToJob(jobInfo.JobId, jobInfo.UniqueId, jobInfo.Forms, tenantId);
         }
 
 
-        public async Task HandleFormUndeployed(List<Guid> formGuids)
+        public async Task HandleFormUndeployed(List<Guid> formGuids, Guid tenantId)
         {
             if (!formGuids.IsNullOrEmpty())
             {
-                await RemoveFormsFromRuleAsync(formGuids);
+                await RemoveFormsFromRuleAsync(formGuids, tenantId);
             }
         }
 
-        private async Task<List<Rule>> FindRulesAsync(JobResponseModel jobInfo)
+        private async Task<List<Rule>> FindRulesAsync(JobResponseModel jobInfo, Guid tenantId)
         {
-            var tenantId = _operationContext.Company.TenantId;
+            //var tenantId = _operationContext.Company.TenantId;
             var rules = await _context.Rules.Include(rule => rule.Forms).Where(rule => rule.TenantId == tenantId).ToListAsync();
             var result = rules.Where(rule =>
                     (rule.CustomerId == null || rule.CustomerId == jobInfo.CustomerId) &&
@@ -58,12 +57,12 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
             return result;
         }
 
-        private async Task<JobInfoDTO> FindFormIdsAsync(Guid jobUniqueId)
+        private async Task<JobInfoDTO> FindFormIdsAsync(Guid jobUniqueId, Guid tenantId)
         {
-            var tenantId = _operationContext.Company.TenantId;
+            //var tenantId = _operationContext.Company.TenantId;
             var jobInfo = await _internalApiClient.Tenancy_SmartForm_GetJobInfoAsync(jobUniqueId, tenantId);
 
-            var rules = await FindRulesAsync(jobInfo);
+            var rules = await FindRulesAsync(jobInfo, tenantId);
 
             var forms = rules.SelectMany(rule => rule.Forms.Select(form => new FormInfoDTO()
             {
@@ -76,13 +75,13 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
             return new JobInfoDTO() { Forms = forms, UniqueId = jobUniqueId, JobId = jobInfo.Id };
         }
 
-        private async Task AssignFormsToJob(int jobId, Guid uniqueId, List<FormInfoDTO> forms)
+        private async Task AssignFormsToJob(int jobId, Guid uniqueId, List<FormInfoDTO> forms, Guid tenantId)
         {
             if (forms.IsNullOrEmpty())
             {
                 return;
             }
-            await _internalApiClient.Tenancy_SmartForm_AssignFormsToJobAsync(_operationContext.Company.TenantId, new AssignFormsToJobRequest()
+            await _internalApiClient.Tenancy_SmartForm_AssignFormsToJobAsync(tenantId, new AssignFormsToJobRequest()
             {
                 JobID = jobId,
                 JobUniqueId = uniqueId,
@@ -96,9 +95,9 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
             });
         }
 
-        private async Task RemoveFormsFromRuleAsync(List<Guid> formGuids)
+        private async Task RemoveFormsFromRuleAsync(List<Guid> formGuids, Guid tenantId)
         {
-            var tenantId = _operationContext.Company.TenantId;
+            //var tenantId = _operationContext.Company.TenantId;
 
             var companyForms = (await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(null, 0, 0, tenantId))
                 .Where(form => formGuids.Contains(form.UniqueId));
