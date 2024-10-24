@@ -67,7 +67,7 @@ app.UseAppLifetimeLogging();
 
 // app.UseAuthentication();
 
-app.UseAuthorization();
+// app.UseAuthorization();
 
 app.UseMiddleware<UserContextMiddleware>();
 
