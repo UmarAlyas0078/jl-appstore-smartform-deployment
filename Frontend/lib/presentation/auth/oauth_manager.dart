@@ -25,7 +25,7 @@ class OAuth2ClientManager with ClientModule {
   final tokenEndpoint =
       Uri.parse('https://staging-identityservice.joblogic.com/connect/token');
   final redirectUrl = Uri.parse(
-      'https://jlstgappsmartformdeploymentweb.azurewebsites.net/auth/callback');
+      'http://localhost:3000/auth/callback');
   final clientId = 'smart_form_deployment';
   final scopes = [
     'openid',
@@ -123,7 +123,7 @@ class OAuth2ClientManager with ClientModule {
       'code': authorizationCode,
       'redirect_uri': redirectUrl.toString(),
       'client_id': clientId,
-      'scope': 'openid+profile+email+offline_access',
+      'scope': 'openid+profile+email+offline_access+SmartFormDeploymentApi',
       'code_verifier': codeVerifier
     };
 
@@ -176,7 +176,9 @@ class OAuth2ClientManager with ClientModule {
         onSuccessGetToken(credentials?.accessToken);
       }
     } else {
-      print('Failed to obtain access token: ${response.body}');
+      if (kDebugMode) {
+        print('Failed to obtain access token: ${response.body}');
+      }
     }
   }
 

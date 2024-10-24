@@ -10,20 +10,20 @@ class AddFormController extends GetxController {
 
   var formList = RxList<CompanyFormEntity>();
   var pageSize = 10.obs;
+  var totalItems = 100.obs;
   var isSelectAll = false.obs;
 
   CompanyFormEntity get companyForm => CompanyFormEntity(
-    formId: 0,
-    name: 'CD51 Asset Information',
-    industry: 'Air Conditioning & Refrigerator',
-    isAsset: false,
-    isVisit: false,
-    type: 'Assets / Visit',
-    showOnEntities: [
-      ShowOnEntity(id: 0, name: 'Accept'),
-      ShowOnEntity(id: 1, name: 'Travel'),
-    ]
-  );
+          formId: 0,
+          name: 'CD51 Asset Information',
+          industry: 'Air Conditioning & Refrigerator',
+          isAsset: false,
+          isVisit: false,
+          type: 'Assets / Visit',
+          showOnEntities: [
+            ShowOnEntity(id: 0, name: 'Accept'),
+            ShowOnEntity(id: 1, name: 'Travel'),
+          ]);
 
   @override
   void onInit() {
@@ -35,8 +35,14 @@ class AddFormController extends GetxController {
   }
 
   void requestGetForms({required int page, required int pSize}) async {
-    await getCompanyFormUseCase.execute(GetCompanyFormRequest());
+    final request = GetCompanyFormRequest(
+      pageIndex: page,
+      pageSize: pSize,
+    );
+    final result = await getCompanyFormUseCase.execute(request);
     pageSize.value = pSize;
+    totalItems.value = result.totalForms;
+    formList.assignAll(result.companyFormEntities);
     formList.value = List.generate(
       pSize,
       (i) => companyForm,

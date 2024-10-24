@@ -34,7 +34,7 @@ builder.Services.AddSwaggerDocumentation();
 
 builder.Services.ConfigureProblemDetails();
 
-builder.Services.AddAuth(configuration, env);
+// builder.Services.AddAuth(configuration, env);
 
 builder.Services.AddIdentityServerClient(configuration);
 
@@ -68,9 +68,9 @@ app.UseHttpsRedirection();
 
 app.UseAppLifetimeLogging();
 
-app.UseAuthentication();
+// app.UseAuthentication();
 
-app.UseAuthorization();
+// app.UseAuthorization();
 
 app.UseMiddleware<UserContextMiddleware>();
 

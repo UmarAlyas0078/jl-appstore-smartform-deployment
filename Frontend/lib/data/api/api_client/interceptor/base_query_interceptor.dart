@@ -10,9 +10,9 @@ class BaseQueryInterceptor extends InterceptorsWrapper with ConfigModule {
   // static const _jlMobileUserId = 'x-jl-mobile-user-id';
   // static const _jlMobileTenantId = 'x-jl-tenant-id';
 
-  static const _jlMobileUserId = 'UserId';
-  static const _jlMobileTenantId = 'TenantId';
-  static const _jlMobileCustomerId = 'CustomerId';
+  static const _jlMobileUserId = 'x-jl-user-id';
+  static const _jlMobileTenantId = 'x-jl-tenant-id';
+  //static const _jlMobileCustomerId = 'CustomerId';
 
   /// Base domain
   String get baseDomain => appConfig.baseDomain;
@@ -60,9 +60,9 @@ class BaseQueryInterceptor extends InterceptorsWrapper with ConfigModule {
     if (tenantId != null) {
       options.headers.addAll(<String, String>{_jlMobileTenantId: '$tenantId'});
     }
-    if (customerId != null) {
-      options.headers.addAll(<String, String>{_jlMobileCustomerId: '$customerId'});
-    }
+    // if (customerId != null) {
+    //   options.headers.addAll(<String, String>{_jlMobileCustomerId: '$customerId'});
+    // }
     return super.onRequest(options.copyWith(baseUrl: baseDomain), handler);
   }
 

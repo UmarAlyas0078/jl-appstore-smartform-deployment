@@ -8,7 +8,6 @@ import 'package:smart_form_deployment/presentation/custom_widget/app_text_builde
 import 'package:smart_form_deployment/presentation/custom_widget/custom_drop_down.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/error_notification.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/radio_group_select.dart';
-import 'package:smart_form_deployment/presentation/custom_widget/tag_select_widget.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/text_field_no_drop_down.dart';
 import 'package:smart_form_deployment/presentation/rule_detail/rule_detail_controller.dart';
 import 'package:smart_form_deployment/presentation/widgets/app_text.dart';
@@ -19,6 +18,7 @@ import '../../di/client_module.dart';
 import '../../domain/entity/company_form_entity.dart';
 import '../add_rule/add_form/add_form_pop_up.dart';
 import '../custom_widget/bottom_nav_bar.dart';
+import '../custom_widget/custom_tag_selector.dart';
 import '../custom_widget/overlay_manager.dart';
 import '../custom_widget/table_common_widget.dart';
 
@@ -101,6 +101,7 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
           const SizedBox(height: 12),
           // Rule Name edit text
           RuleNameTextField(
+            controller: ruleDetailController.editRuleNameController,
             isError: ruleDetailController.isRuleNameError,
             validateRuleName: ruleDetailController.validateRuleName,
             onClearPress: ruleDetailController.onPress,
@@ -126,13 +127,13 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildColumn('Trade',
-            child: const TagSelectorWidget(
+            child: const CustomTagSelector(
               fieldKey: FieldKey.trade,
             )),
         const SizedBox(width: 25),
         _buildColumn(
           'Job Types',
-          child: const TagSelectorWidget(
+          child: const CustomTagSelector(
             fieldKey: FieldKey.jobType,
           ),
         ),
@@ -172,7 +173,7 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
   Widget _buildAssetField(String title) {
     return _buildColumn(
       'Assets Class',
-      child: const TagSelectorWidget(
+      child: const CustomTagSelector(
         fieldKey: FieldKey.asset,
       ),
     );
@@ -292,7 +293,7 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
           menu: MenuDropDown.single,
           context: context,
           buttonKey: dropdownKey,
-          items: ruleDetailController.dropdownItems,
+          items: ruleDetailController.getMockingDropDownByFieldKey(key),
           onItemSelect: (selectedItem, isCheck) {
             value.value = selectedItem.title;
             dropdownIcon.value = false;

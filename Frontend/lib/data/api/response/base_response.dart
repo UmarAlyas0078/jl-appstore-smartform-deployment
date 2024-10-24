@@ -51,8 +51,8 @@ class BasePagingResponse<T> {
   final List<T>? data;
   final String? error;
   final int? total;
-  final String? currentPage;
-  final String? pageSize;
+  final int? currentPage;
+  final int? pageSize;
 
   BasePagingResponse({
     required this.data,

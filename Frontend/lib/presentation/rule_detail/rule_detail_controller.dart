@@ -4,7 +4,9 @@ import 'package:smart_form_deployment/domain/entity/rule_entity.dart';
 
 import '../../app/config/app_enum.dart';
 import '../../di/client_module.dart';
+import '../../domain/entity/asset_class_entity.dart';
 import '../../domain/entity/company_form_entity.dart';
+import '../../domain/entity/trade_entity.dart';
 import '../custom_widget/overlay_manager.dart';
 import '../custom_widget/radio_group_select.dart';
 import '../model/drop_down_item.dart';
@@ -44,17 +46,22 @@ class RuleDetailController extends GetxController with ClientModule {
   /// form
   var formList = RxList<CompanyFormEntity>();
 
-  final RxList<DropDownItem<User>> dropdownItems = <DropDownItem<User>>[].obs;
+  final RxList<DropDownItem<JobTypeEntity>> _mockingDropDownForTrade =
+      <DropDownItem<JobTypeEntity>>[].obs;
 
-  void loadItems() {
-    if (dropdownItems.isEmpty) {
-      var user1 = User("1", "John Doe");
-      var user2 = User("2", "Jane Smith");
+  final RxList<DropDownItem<JobTypeEntity>> _mockingDropDownForJobTypes =
+      <DropDownItem<JobTypeEntity>>[].obs;
 
-      dropdownItems.addAll([
-        DropDownItem<User>(title: "User 1", model: user1),
-        DropDownItem<User>(title: "User 2", model: user2),
-      ]);
+  final RxList<DropDownItem<AssetClassEntity>> _mockingDropDownForAssetClass =
+      <DropDownItem<AssetClassEntity>>[].obs;
+
+  RxList<DropDownItem> getMockingDropDownByFieldKey(FieldKey fieldKey) {
+    if (fieldKey == FieldKey.trade) {
+      return _mockingDropDownForTrade;
+    } else if (fieldKey == FieldKey.jobType) {
+      return _mockingDropDownForJobTypes;
+    } else {
+      return _mockingDropDownForAssetClass;
     }
   }
 
@@ -108,9 +115,11 @@ class RuleDetailController extends GetxController with ClientModule {
   }
 
   @override
-  void onInit() {
+  void onInit() async {
     super.onInit();
-    ruleDetail.value = const RuleEntity();
+    await _getRuleDetail();
+    await _setupRuleData();
+
     editTradeController.text = '';
     editRuleNameController.addListener(() {
       editRuleName.value = editRuleNameController.text;
@@ -120,10 +129,103 @@ class RuleDetailController extends GetxController with ClientModule {
     // Use ever to observe changes in selectedTrade and selectedJobType
     ever(selectedTrade, (_) => _updateAddButtonState());
     ever(selectedJobType, (_) => _updateAddButtonState());
-    loadItems();
   }
 
-  bool detectHasChange(){
+  Future<void> _getRuleDetail() async {
+    ruleDetail.value = RuleEntity(
+      id: 0,
+      name: 'Rule 09',
+      customerId: 001,
+      customerName: 'Customer name',
+      siteId: 001,
+      siteName: 'Site name',
+      assetClassId: 001,
+      assetClassName: 'Asset class name',
+      jobTypes: [
+        JobTypeEntity(
+          id: 001,
+          name: 'Type 01',
+          uniqueId: '001',
+        ),
+        JobTypeEntity(
+          id: 002,
+          name: 'Type 02',
+          uniqueId: '002',
+        ),
+      ],
+      trades: [
+        JobTypeEntity(
+          id: 001,
+          name: 'Trade 01',
+          uniqueId: '001',
+        ),
+        JobTypeEntity(
+          id: 002,
+          name: 'Trade 02',
+          uniqueId: '002',
+        ),
+      ],
+      forms: [
+        CompanyFormEntity(
+            formId: 0,
+            name: 'CD51 Asset Information',
+            industry: 'Air Conditioning & Refrigerator',
+            isAsset: false,
+            isVisit: false,
+            type: 'Assets / Visit',
+            showOnEntities: [
+              ShowOnEntity(id: 0, name: 'Accept'),
+              ShowOnEntity(id: 1, name: 'Travel'),
+            ]),
+        CompanyFormEntity(
+            formId: 0,
+            name: 'CD51 Asset Information',
+            industry: 'Air Conditioning & Refrigerator',
+            isAsset: false,
+            isVisit: false,
+            type: 'Assets / Visit',
+            showOnEntities: [
+              ShowOnEntity(id: 0, name: 'Accept'),
+              ShowOnEntity(id: 1, name: 'Travel'),
+            ])
+      ],
+    );
+  }
+
+  Future<void> _setupRuleData() async {
+    /// Rule name
+    editRuleNameController.text = ruleDetail.value?.name ?? '';
+    if (_mockingDropDownForTrade.isEmpty) {
+      _mockingDropDownForTrade.addAll(ruleDetail.value!.trades!
+          .map(
+              (e) => DropDownItem<JobTypeEntity>(title: e.name ?? '', model: e))
+          .toList());
+    }
+
+    if (_mockingDropDownForJobTypes.isEmpty) {
+      _mockingDropDownForJobTypes.addAll(ruleDetail.value!.jobTypes!
+          .map(
+              (e) => DropDownItem<JobTypeEntity>(title: e.name ?? '', model: e))
+          .toList());
+    }
+
+    if (_mockingDropDownForAssetClass.isEmpty) {
+      var user1 = AssetClassEntity(id: 1, name: "Asset 1", uniqueId: "");
+      var user2 = AssetClassEntity(id: 2, name: "Asset 2", uniqueId: "");
+
+      _mockingDropDownForAssetClass.addAll([
+        DropDownItem<AssetClassEntity>(title: "Asset 1", model: user1),
+        DropDownItem<AssetClassEntity>(title: "Asset 2", model: user2),
+      ]);
+    }
+
+    /// Check if
+    /// Action
+    /// jobs form
+    formList.assignAll(ruleDetail.value?.forms ?? []);
+  }
+
+  bool detectHasChange() {
     return ruleDetailCopied != ruleDetail.value;
   }
 
