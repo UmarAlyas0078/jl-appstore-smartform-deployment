@@ -41,6 +41,8 @@ class _AddFormPopUpState extends State<AddFormPopUp> {
 
   int get _pageSize => _controller.pageSize.value;
 
+  int get _totalItems => _controller.totalItems.value;
+
   @override
   Widget build(BuildContext context) {
     return Dialog(
@@ -111,10 +113,9 @@ class _AddFormPopUpState extends State<AddFormPopUp> {
                     ),
                   ),
                   PaginationIndicatorWidget(
-                    totalItem: 100,
+                    totalItem: _totalItems,
                     onSelectPage: (page, pageSize) {
-                      _controller.requestGetForms(
-                          page: page, pSize: pageSize);
+                      _controller.requestGetForms(page: page, pSize: pageSize);
                     },
                   ),
 

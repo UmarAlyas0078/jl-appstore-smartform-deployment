@@ -2,6 +2,7 @@ import 'package:smart_form_deployment/data/api/request/company_form_request.dart
 import 'package:smart_form_deployment/data/api/request/delete_company_form_request.dart';
 import 'package:smart_form_deployment/data/api/request/get_company_form_request.dart';
 import 'package:smart_form_deployment/data/datasource/form/company_form_datasource.dart';
+import 'package:smart_form_deployment/data/mapper/form_mapper.dart';
 import 'package:smart_form_deployment/domain/entity/company_form_entity.dart';
 import 'package:smart_form_deployment/domain/repositories/company_form_repository.dart';
 
@@ -24,10 +25,11 @@ class CompanyFormRepositoryImpl implements CompanyFormRepository {
         if (response == null) {
           throw BaseErrorEntity.noData();
         } else {
+          final forms = response
+              .map((e) => CompanyFormMapper.toCompanyFormPagingEntity(e))
+              .toList();
           return CompanyFormPagingEntity(
               companyFormEntities: [], totalForms: 20);
-          // final forms =
-          // response.map((e) => InvoiceMapper.toAllInvoiceEntity(response: e)).toList();
         }
       } on BaseErrorResponse catch (error) {
         throw ExceptionMapper.toBaseErrorEntity(error);
