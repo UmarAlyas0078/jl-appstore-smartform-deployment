@@ -1,8 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
+import 'package:smart_form_deployment/data/api/request/rule_request.dart';
 import 'package:smart_form_deployment/domain/entity/asset_class_entity.dart';
 import 'package:smart_form_deployment/domain/entity/job_type_entity.dart';
 import 'package:smart_form_deployment/domain/entity/trade_entity.dart';
+import 'package:smart_form_deployment/domain/usecase/add_rule_use_case.dart';
 import 'package:smart_form_deployment/domain/usecase/search_asset_class_use_case.dart';
 import 'package:smart_form_deployment/domain/usecase/search_customer_use_case.dart';
 import 'package:smart_form_deployment/domain/usecase/search_job_types_use_case.dart';
@@ -23,6 +25,7 @@ class AddRuleController extends GetxController with ClientModule {
     required this.searchSiteUseCase,
     required this.searchTradeUseCase,
     required this.searchJobTypesUseCase,
+    required this.addRuleUseCase,
   });
 
   final SearchAssetClassUseCase searchAssetClassUseCase;
@@ -30,6 +33,7 @@ class AddRuleController extends GetxController with ClientModule {
   final SearchSiteUseCase searchSiteUseCase;
   final SearchTradeUseCase searchTradeUseCase;
   final SearchJobTypesUseCase searchJobTypesUseCase;
+  final AddRuleUseCase addRuleUseCase;
 
   final isAssetVisible = false.obs;
   final TextEditingController editRuleNameController = TextEditingController();
@@ -42,8 +46,6 @@ class AddRuleController extends GetxController with ClientModule {
   final errorMessage = ''.obs;
   final selectedCustomer = ''.obs;
   final selectedSite = ''.obs;
-  final selectedJobType = ''.obs;
-  final selectedTrade = ''.obs;
 
   RxBool isDropdownCustomerOpen = false.obs;
   RxBool isDropDownSiteOpen = false.obs;
@@ -171,8 +173,8 @@ class AddRuleController extends GetxController with ClientModule {
     });
 
     // Use ever to observe changes in selectedTrade and selectedJobType
-    ever(selectedTrade, (_) => _updateAddButtonState());
-    ever(selectedJobType, (_) => _updateAddButtonState());
+    ever(selectedTradeTags, (_) => _updateAddButtonState());
+    ever(selectedJobTypeTags, (_) => _updateAddButtonState());
     loadItems();
   }
 
@@ -268,8 +270,8 @@ class AddRuleController extends GetxController with ClientModule {
   }
 
   void _updateAddButtonState() {
-    isEnableAddButton.value = selectedTrade.value.isNotEmpty &&
-        selectedJobType.value.isNotEmpty &&
+    isEnableAddButton.value = selectedTradeTags.isNotEmpty &&
+        selectedJobTypeTags.isNotEmpty &&
         editRuleName.value.isNotEmpty &&
         errorMessage.value.isEmpty;
   }
@@ -300,6 +302,26 @@ class AddRuleController extends GetxController with ClientModule {
   void onPress() {
     editRuleNameController.clear();
     validateRuleName();
+  }
+
+  Future<void> addRule() async {
+    final tradeGuids =
+        selectedTradeTags.map((dropDown) => dropDown.title).toList();
+    final jobTypeIds = selectedJobTypeTags
+        .map((dropDown) => int.parse(dropDown.title))
+        .toList();
+    final assetClassId =
+        selectedAssetClassTags.map((dropDown) => dropDown.title).toList();
+
+    await addRuleUseCase.execute(RuleRequest(
+      name: editRuleName.value,
+      siteId: int.parse(selectedSite.value),
+      customerId: int.parse(selectedCustomer.value),
+      forms: List.empty(),
+      tradeGuids: tradeGuids,
+      jobTypeIds: jobTypeIds,
+      assetClassId: 0,
+    ));
   }
 
   @override
