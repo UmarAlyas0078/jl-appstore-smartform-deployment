@@ -25,11 +25,7 @@ class CompanyFormRepositoryImpl implements CompanyFormRepository {
         if (response == null) {
           throw BaseErrorEntity.noData();
         } else {
-          final forms = response
-              .map((e) => CompanyFormMapper.toCompanyFormPagingEntity(e))
-              .toList();
-          return CompanyFormPagingEntity(
-              companyFormEntities: [], totalForms: 20);
+          return CompanyFormMapper.toCompanyFormPagingEntity(response);
         }
       } on BaseErrorResponse catch (error) {
         throw ExceptionMapper.toBaseErrorEntity(error);

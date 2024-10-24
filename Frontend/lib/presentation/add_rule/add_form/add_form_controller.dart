@@ -3,6 +3,9 @@ import 'package:smart_form_deployment/data/api/request/get_company_form_request.
 import 'package:smart_form_deployment/domain/entity/company_form_entity.dart';
 import 'package:smart_form_deployment/domain/usecase/get_company_form_use_case.dart';
 
+import '../../widgets/common/snack_bar.dart';
+import '../../widgets/indicator/loading_indicator_widget.dart';
+
 class AddFormController extends GetxController {
   final GetCompanyFormUseCase getCompanyFormUseCase;
 
@@ -10,7 +13,7 @@ class AddFormController extends GetxController {
 
   var formList = RxList<CompanyFormEntity>();
   var pageSize = 10.obs;
-  var totalItems = 100.obs;
+  var totalItems = 0.obs;
   var isSelectAll = false.obs;
 
   CompanyFormEntity get companyForm => CompanyFormEntity(
@@ -25,28 +28,43 @@ class AddFormController extends GetxController {
             ShowOnEntity(id: 1, name: 'Travel'),
           ]);
 
-  @override
-  void onInit() {
-    super.onInit();
-    formList.value = List.generate(
-      10,
-      (i) => companyForm,
-    );
-  }
-
-  void requestGetForms({required int page, required int pSize}) async {
+  Future<void> requestGetForms({required int page, required int pSize}) async {
     final request = GetCompanyFormRequest(
       pageIndex: page,
       pageSize: pSize,
     );
-    final result = await getCompanyFormUseCase.execute(request);
-    pageSize.value = pSize;
-    totalItems.value = result.totalForms;
-    formList.assignAll(result.companyFormEntities);
-    formList.value = List.generate(
-      pSize,
-      (i) => companyForm,
-    );
+    _showLoadingIndicator();
+    try {
+      final result = await getCompanyFormUseCase.execute(request);
+      pageSize.value = pSize;
+      totalItems.value = result.totalForms;
+      formList.assignAll(result.companyFormEntities);
+      // formList.value = List.generate(
+      //   pSize,
+      //   (i) => companyForm,
+      // );
+      _hideLoadingIndicator();
+    } on String catch (error) {
+      _hideLoadingIndicator();
+      showSnackBar(description: error);
+    }
+  }
+
+  /// Show loading indicator
+  void _showLoadingIndicator() {
+    Future.delayed(const Duration(milliseconds: 100), () async {
+      Get.generalDialog(
+        pageBuilder: (_, __, ___) {
+          return const LoadingIndicatorWidget();
+        },
+        transitionDuration: const Duration(),
+      );
+    });
+  }
+
+  /// Hide loading indicator
+  void _hideLoadingIndicator() {
+    Get.back();
   }
 
   void setSelectedForm({required selected, required int index}) {
