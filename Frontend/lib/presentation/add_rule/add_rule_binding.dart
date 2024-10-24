@@ -17,24 +17,23 @@ class AddRuleBinding extends Bindings
   @override
   void dependencies() {
     Get.lazyPut(() => AddRuleController(
-          searchAssetClassUseCase: SearchAssetClassUseCase(
-            assetClassRepository: assetClassRepository,
-          ),
-          searchCustomerUseCase: SearchCustomerUseCase(
-            customerRepository: customerRepository,
-          ),
-          searchSiteUseCase: SearchSiteUseCase(
-            siteRepository: siteRepository,
-          ),
-          searchTradeUseCase: SearchTradeUseCase(
-            tradeRepository: tradeRepository,
-          ),
-          searchJobTypesUseCase: SearchJobTypesUseCase(
-            jobTypesRepository: jobTypeRepository,
-          ),
+        searchAssetClassUseCase: SearchAssetClassUseCase(
+          assetClassRepository: assetClassRepository,
+        ),
+        searchCustomerUseCase: SearchCustomerUseCase(
+          customerRepository: customerRepository,
+        ),
+        searchSiteUseCase: SearchSiteUseCase(
+          siteRepository: siteRepository,
+        ),
+        searchTradeUseCase: SearchTradeUseCase(
+          tradeRepository: tradeRepository,
+        ),
+        searchJobTypesUseCase: SearchJobTypesUseCase(
+          jobTypesRepository: jobTypeRepository,
+        ),
         addRuleUseCase: AddRuleUseCase(
           repository: ruleRepository,
-        )
-        ));
+        )));
   }
 }

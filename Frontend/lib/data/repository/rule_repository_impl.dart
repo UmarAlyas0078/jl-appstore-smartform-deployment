@@ -21,7 +21,7 @@ class RuleRepositoryImpl implements RuleRepository {
         if (response == null) {
           throw BaseErrorEntity.noData();
         } else {
-          return RuleEntity();
+          return const RuleEntity();
         }
       } on BaseErrorResponse catch (error) {
         throw ExceptionMapper.toBaseErrorEntity(error);
