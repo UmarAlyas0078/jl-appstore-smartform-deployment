@@ -3,26 +3,25 @@ import 'package:get/get.dart';
 
 import '../../app/config/app_colors.dart';
 import '../../app/utils/widget_extension.dart';
-import '../add_rule/add_rule_controller.dart';
 import 'app_text_builder.dart';
 
 class RuleNameTextField extends StatelessWidget {
   final RxBool isError;
   final Function validateRuleName;
   final Function onClearPress;
+  final TextEditingController controller;
 
-  const RuleNameTextField({super.key,
+  const RuleNameTextField({
+    super.key,
     required this.isError,
     required this.validateRuleName,
     required this.onClearPress,
+    required this.controller,
   });
 
   @override
   Widget build(BuildContext context) {
-    final AddRuleController controller = Get.find();
-
     return Obx(() {
-      final text = controller.editRuleNameController.text;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -40,7 +39,7 @@ class RuleNameTextField extends StatelessWidget {
               children: [
                 Expanded(
                   child: TextField(
-                    controller: controller.editRuleNameController,
+                    controller: controller,
                     decoration: InputDecorationExtensions.decorationHintText(
                       'Enter your value',
                     ),
@@ -53,7 +52,8 @@ class RuleNameTextField extends StatelessWidget {
                   ),
                 ),
                 Visibility(
-                  visible: text.isNotEmpty, // Show when text is not empty
+                  visible: controller.text.isNotEmpty,
+                  // Show when text is not empty
                   child: IconButton(
                     icon: const Icon(Icons.clear, color: AppColors.grey777),
                     onPressed: () {
