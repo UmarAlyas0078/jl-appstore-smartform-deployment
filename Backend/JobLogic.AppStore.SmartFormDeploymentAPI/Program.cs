@@ -64,7 +64,7 @@ app.UseSwaggerDocumentation();
 
 app.UseHttpsRedirection();
 
-app.UseCors(CorsConfig.CorsPolicy);
+//app.UseCors(CorsConfig.CorsPolicy);
 
 app.UseAppLifetimeLogging();
 

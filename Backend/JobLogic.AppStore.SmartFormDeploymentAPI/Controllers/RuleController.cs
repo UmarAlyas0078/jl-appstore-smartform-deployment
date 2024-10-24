@@ -59,8 +59,11 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteRule(int id)
         {
-            await _ruleService.DeleteRule(id);
-            return Ok();
+            var message = await _ruleService.DeleteRule(id);
+            return Ok(new {
+                Data = new { IsDeleted = string.IsNullOrEmpty(message) },
+                Error = message
+            });
         }
     }
 }

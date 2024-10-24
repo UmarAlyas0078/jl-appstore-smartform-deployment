@@ -15,7 +15,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
         public Task<IEnumerable<RuleResponse>> GetRules(string? searchFilter);
         public Task<SearchResponse<List<RuleResponse>>> SearchRule(string? searchFilter, int? pageIndex, int? pageSize, string? customerId, string? assetClassId, string? tradeId, string? jobTypeId, string? siteId);
         public Task<Rule> AddRule(RuleRequest rule);
-        public Task DeleteRule(int id);
+        public Task<string> DeleteRule(int id);
         public Task<RuleResponse> GetRule(int id);
         public Task UpdateRule(int id, RuleRequest rule);
     }
@@ -347,20 +347,19 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
             //return NoContent();
         }
 
-        public async Task DeleteRule(int id)
+        public async Task<string> DeleteRule(int id)
         {
             var tenantId = _operationContext.Company.TenantId;
             var rule = await _context.Rules.Where(rule => rule.TenantId == tenantId && rule.Id == id).FirstOrDefaultAsync();
             if (rule == null)
             {
-                //return NotFound();
-                throw new Exception("not found");
+                return "Cannot find rule to delete";
             }
 
             _context.Rules.Remove(rule);
             await _context.SaveChangesAsync();
 
-            //return NoContent();
+            return null!;
         }
 
         private async Task<bool> RuleExistsAsync(int id)
