@@ -34,7 +34,7 @@ builder.Services.AddCors(configuration, env);
 
 builder.Services.ConfigureProblemDetails();
 
-builder.Services.AddAuth(configuration, env);
+// builder.Services.AddAuth(configuration, env);
 
 builder.Services.AddIdentityServerClient(configuration);
 
