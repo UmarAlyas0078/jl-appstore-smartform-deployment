@@ -16,13 +16,13 @@ class CompanyFormDatasourceImpl implements CompanyFormDatasource {
   final APIClientType apiClient;
 
   @override
-  Future<List<GetCompanyFormResponse>?> getCompanyForms(
+  Future<CompanyFormPagingResponse?> getCompanyForms(
       GetCompanyFormRequest request) async {
     try {
       final response = await apiClient.getCompanyForms(
         request.toQueryParameters(),
       );
-      return response.data;
+      return CompanyFormPagingResponse(companyForms: response.data, totalForms: response.total);
     } on DioException catch (error) {
       throw BaseErrorResponse.handleErrorResponse(error);
     }

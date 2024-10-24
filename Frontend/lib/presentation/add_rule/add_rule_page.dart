@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:smart_form_deployment/app/config/app_colors.dart';
 import 'package:smart_form_deployment/app/config/app_icon.dart';
 import 'package:smart_form_deployment/app/services/app_get_view_stateful.dart';
+import 'package:smart_form_deployment/presentation/add_rule/add_form/add_form_controller.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/add_form_button.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/app_text_builder.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/custom_drop_down.dart';
@@ -431,16 +432,20 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
             const SizedBox(width: 10),
             AddFormsButton(
               onPressed: () async {
-                await showDialog(
-                  context: context,
-                  builder: (BuildContext context) {
-                    return AddFormPopUp(
-                      onAddForm: (formList) {
-                        addRuleController.onAddForm(formList);
-                      },
-                    );
-                  },
-                );
+                final controller = Get.find<AddFormController>();
+                await controller.requestGetForms(page: 1, pSize: 10);
+                if (mounted) {
+                  await showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return AddFormPopUp(
+                        onAddForm: (formList) {
+                          addRuleController.onAddForm(formList);
+                        },
+                      );
+                    },
+                  );
+                }
               },
             ),
           ],

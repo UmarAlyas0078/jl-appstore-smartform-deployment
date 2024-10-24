@@ -20,6 +20,10 @@ class CompanyFormEntity {
   List<ShowOnEntity>? showOnEntities;
   bool isCheck;
 
+  bool isValidUrl() {
+    return reviewUrl != null && reviewUrl!.isNotEmpty;
+  }
+
   CompanyFormEntity({
     this.formId,
     this.uniqueId,
