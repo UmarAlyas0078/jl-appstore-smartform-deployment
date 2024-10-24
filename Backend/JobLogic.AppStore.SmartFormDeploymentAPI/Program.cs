@@ -65,9 +65,9 @@ app.UseCors(CorsConfig.CorsPolicy);
 
 app.UseAppLifetimeLogging();
 
-app.UseAuthentication();
+// app.UseAuthentication();
 
-app.UseAuthorization();
+// app.UseAuthorization();
 
 app.UseMiddleware<UserContextMiddleware>();
 
