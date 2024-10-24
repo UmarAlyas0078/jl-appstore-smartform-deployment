@@ -1644,6 +1644,7 @@ file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/api/response/error_response.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/api/response/get_company_form_response.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/api/response/rule_response.dart
+file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/api/response/rule_response.g.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/api/response/search_asset_class_response.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/api/response/search_asset_class_response.g.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/api/response/search_customer_response.dart
@@ -1662,11 +1663,13 @@ file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/datasource/user_detail/user_detail_datasource.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/datasource/user_detail/user_detail_datasource_impl.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/mapper/exception_mapper.dart
+file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/mapper/form_mapper.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/mapper/user_detail_mapper.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/repository/asset_class_repository_impl.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/repository/company_form_repository_impl.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/repository/customer_repository_impl.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/repository/job_types_repository_impl.dart
+file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/repository/rule_repository_impl.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/repository/site_repository_impl.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/repository/trade_repository_impl.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/repository/user_detail_repository_impl.dart
@@ -1687,9 +1690,11 @@ file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/domain/repositories/company_form_repository.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/domain/repositories/customer_repository.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/domain/repositories/job_types_repository.dart
+file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/domain/repositories/rule_repository.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/domain/repositories/site_repository.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/domain/repositories/trade_repository.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/domain/repositories/user_detail_repository.dart
+file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/domain/usecase/add_rule_use_case.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/domain/usecase/base_usecase.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/domain/usecase/get_company_form_use_case.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/domain/usecase/get_user_detail_use_case.dart
@@ -1716,6 +1721,7 @@ file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/presentation/custom_widget/bottom_nav_bar.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/presentation/custom_widget/button_smart_form.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/presentation/custom_widget/custom_drop_down.dart
+file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/presentation/custom_widget/custom_tag_selector.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/presentation/custom_widget/draw_text_view.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/presentation/custom_widget/drop_down_menu.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/presentation/custom_widget/drop_down_menu_with_combo_box.dart
@@ -1738,6 +1744,8 @@ file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/presentation/splash/splash_page.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/presentation/widgets/app_text.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/presentation/widgets/button/primary_button.dart
+file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/presentation/widgets/common/snack_bar.dart
+file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/presentation/widgets/indicator/loading_indicator_widget.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/presentation/widgets/indicator/pagination_indicator_widget.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/presentation/widgets/textfield/search_select_textfield.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/presentation/widgets/textfield/search_textfield.dart
