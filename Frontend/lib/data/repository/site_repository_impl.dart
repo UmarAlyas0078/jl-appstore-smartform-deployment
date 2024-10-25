@@ -20,34 +20,9 @@ class SiteRepositoryImpl extends SiteRepository {
         if (response != null) {
           return response
               .map((response) => SiteEntity(
-                    id: response.id,
-                    name: response.name,
-                    contact: response.contact,
-                    telephone: response.telephone,
-                    customerAutoId: response.customerAutoId,
-                    customerId: response.customerId,
-                    customerStringId: response.customerStringId,
-                    customer: response.customer,
-                    emailAddress: response.emailAddress,
-                    impactJobPriority: response.impactJobPriority,
-                    fcLibraryId: response.fcLibraryId,
-                    priorityId: response.priorityId,
-                    priorityStringId: response.priorityStringId,
-                    priorityDescription: response.priorityDescription,
-                    customerPriorityId: response.customerPriorityId,
-                    accountManagerId: response.accountManagerId,
-                    accountManagerName: response.accountManagerName,
-                    customerPriorityStringId: response.customerPriorityStringId,
-                    customerPriorityDescription:
-                        response.customerPriorityDescription,
-                    address1: response.address1,
-                    address2: response.address2,
-                    address3: response.address3,
-                    address4: response.address4,
-                    postCode: response.postCode,
-                    description: response.description,
-                    jobOrderNumberMandatory: response.jobOrderNumberMandatory,
-                  ))
+                  id: response.id,
+                  name: response.name,
+                  uniqueId: response.uniqueId))
               .toList();
         } else {
           throw BaseErrorEntity.noData();

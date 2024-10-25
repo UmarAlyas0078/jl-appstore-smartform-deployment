@@ -311,7 +311,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
           menu: MenuDropDown.single,
           context: context,
           buttonKey: dropdownKey,
-          items: addRuleController.getMockingDropDownByFieldKey(key),
+          items: addRuleController.getDropdownList(key),
           onItemSelect: (selectedItem, isCheck) {
             value.value = selectedItem.title;
             dropdownIcon.value = false;

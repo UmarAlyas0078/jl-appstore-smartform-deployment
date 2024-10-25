@@ -111,8 +111,8 @@ class _DropDownMenuWithCheckboxWidgetState
                                 },
                               );
                             }),
-                            const SizedBox(width: 6),
-                            widget.itemBuilder(currentItem),
+                            const SizedBox(width: 7),
+                            Flexible(child: widget.itemBuilder(currentItem)),
                           ],
                         ),
                       ),

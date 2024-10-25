@@ -30,6 +30,9 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
   late AnimationController controllerJobType;
   late Animation<double> animationJobType;
 
+  late AnimationController controllerAssetClass;
+  late Animation<double> animationAssetClass;
+
   @override
   void initState() {
     super.initState();
@@ -51,7 +54,7 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
             menu: MenuDropDown.multi,
             context: context,
             buttonKey: dropdownKey,
-            items: controller.getMockingDropDownByFieldKey(fieldKey),
+            items: controller.getDropdownList(fieldKey),
             onItemSelect: (selectedItem, isCheck) {
               setState(() {
                 final selectedTags =
@@ -222,6 +225,17 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
       curve: Curves.easeInOut,
     ));
 
+    controllerAssetClass = AnimationController(
+      duration: const Duration(milliseconds: 200),
+      vsync: this,
+    );
+
+    animationAssetClass =
+        Tween<double>(begin: 0.0, end: 0.5).animate(CurvedAnimation(
+      parent: controllerAssetClass,
+      curve: Curves.easeInOut,
+    ));
+
     controller.isDropdownTradeOpen.listen((isOpen) {
       if (isOpen) {
         controllerTrade.forward();
@@ -237,13 +251,23 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
         controllerJobType.reverse();
       }
     });
+
+    controller.isAssetDropDownOpen.listen((isOpen) {
+      if (isOpen) {
+        controllerAssetClass.forward();
+      } else {
+        controllerAssetClass.reverse();
+      }
+    });
   }
 
   Animation<double> getAnimation(FieldKey fieldKey) {
     if (fieldKey == FieldKey.trade) {
       return animationTrade;
-    } else {
+    } else if (fieldKey == FieldKey.jobType) {
       return animationJobType;
+    } else {
+      return animationAssetClass;
     }
   }
 }

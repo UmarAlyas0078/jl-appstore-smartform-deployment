@@ -21,21 +21,8 @@ class CustomerRepositoryImpl extends CustomerRepository {
           return response
               .map((response) => CustomerEntity(
                   id: response.id,
-                  customerId: response.stringId,
-                  customerName: response.name,
-                  address1: response.address1,
-                  address2: response.address2,
-                  address3: response.address3,
-                  address4: response.address4,
-                  postCode: response.postCode,
-                  contact: response.contact,
-                  emailAddress: response.emailAddress,
-                  telephone: response.telephone,
-                  accountManagerId: response.accountManagerId,
-                  accountManagerName: response.accountManagerName,
-                  jobOrderNumberMandatory: response.isOrderNumberMandatory,
-                  fcLibraryId: response.fcLibraryId,
-                  impactJobPriority: response.impactJobPriority))
+                  name: response.name,
+                  uniqueId: response.uniqueId))
               .toList();
         } else {
           throw BaseErrorEntity.noData();
