@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:smart_form_deployment/app/utils/country_code_picker/strings/id.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/custom_drop_down.dart';
 import 'package:smart_form_deployment/presentation/model/drop_down_item.dart';
 
@@ -30,6 +33,9 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
   late AnimationController controllerJobType;
   late Animation<double> animationJobType;
 
+  late AnimationController controllerAssetClass;
+  late Animation<double> animationAssetClass;
+
   @override
   void initState() {
     super.initState();
@@ -51,19 +57,10 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
             menu: MenuDropDown.multi,
             context: context,
             buttonKey: dropdownKey,
-            items: controller.getMockingDropDownByFieldKey(fieldKey),
+            items: controller.getDropdownList(fieldKey),
             onItemSelect: (selectedItem, isCheck) {
-              setState(() {
-                final selectedTags =
-                    controller.getSelectedTagsByKey(widget.fieldKey);
-                if (selectedTags.contains(selectedItem)) {
-                  selectedTags.remove(selectedItem);
-                } else {
-                  selectedTags.add(selectedItem);
-                }
-              });
-
-              controller.getDropDownState(widget.fieldKey).value = false;
+              onItemSelect(selectedItem, isCheck!, fieldKey);
+              controller.getDropDownState(fieldKey).value = false;
             },
           );
     } else {
@@ -77,7 +74,50 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
     } else {
       controller.getSelectedTagsByKey(widget.fieldKey).add(item);
     }
-    controller.getSelectedTagsByKey(widget.fieldKey).refresh();
+  }
+
+  void onItemSelect(DropDownItem item, bool isChecked, FieldKey fieldKey) {
+    if (isChecked) {
+      switch (fieldKey) {
+        case FieldKey.trade:
+          controller.selectedTradeTags.add(item);
+          controller.selectedTradeIDs.add(item.id.toString());
+          break;
+        case FieldKey.jobType:
+          controller.selectedJobTypeTags.add(item);
+          controller.selectedJobTypeIDs.add(item.id.toString());
+          break;
+        case FieldKey.asset:
+          controller.selectedAssetClassTags.add(item);
+          controller.selectedAssetClassIDs.add(item.id.toString());
+          break;
+        case FieldKey.customer:
+          break;
+        case FieldKey.site:
+          break;
+      }
+    } else {
+      switch (fieldKey) {
+        case FieldKey.trade:
+          controller.selectedTradeTags.removeWhere((tag) => tag.id == item.id);
+          controller.selectedTradeIDs.remove(item.id.toString());
+          break;
+        case FieldKey.jobType:
+          controller.selectedJobTypeTags
+              .removeWhere((tag) => tag.id == item.id);
+          controller.selectedJobTypeIDs.remove(item.id.toString());
+          break;
+        case FieldKey.asset:
+          controller.selectedAssetClassTags
+              .removeWhere((tag) => tag.id == item.id);
+          controller.selectedAssetClassIDs.remove(item.id.toString());
+          break;
+        case FieldKey.customer:
+          break;
+        case FieldKey.site:
+          break;
+      }
+    }
   }
 
   @override
@@ -145,6 +185,10 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
     );
   }
 
+  Timer? _debounce;
+  final Duration debounceDuration =
+      const Duration(milliseconds: 300); // Set your debounce duration
+
   Widget _buildTextField(FieldKey key) {
     return Expanded(
       child: Padding(
@@ -167,7 +211,13 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
             );
           },
           onChanged: (value) {
-            setState(() {}); // Trigger rebuild if necessary
+            if (_debounce?.isActive ?? false) _debounce!.cancel();
+            _debounce = Timer(debounceDuration, () {
+              setState(() {
+                controller
+                    .getTradesList(value); // Trigger your method after debounce
+              });
+            });
           },
         ),
       ),
@@ -199,6 +249,7 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
     );
   }
 
+  // This is for animation icon drop down
   void initAnimationState() {
     controllerTrade = AnimationController(
       duration: const Duration(milliseconds: 200),
@@ -222,6 +273,17 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
       curve: Curves.easeInOut,
     ));
 
+    controllerAssetClass = AnimationController(
+      duration: const Duration(milliseconds: 200),
+      vsync: this,
+    );
+
+    animationAssetClass =
+        Tween<double>(begin: 0.0, end: 0.5).animate(CurvedAnimation(
+      parent: controllerAssetClass,
+      curve: Curves.easeInOut,
+    ));
+
     controller.isDropdownTradeOpen.listen((isOpen) {
       if (isOpen) {
         controllerTrade.forward();
@@ -237,13 +299,23 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
         controllerJobType.reverse();
       }
     });
+
+    controller.isAssetDropDownOpen.listen((isOpen) {
+      if (isOpen) {
+        controllerAssetClass.forward();
+      } else {
+        controllerAssetClass.reverse();
+      }
+    });
   }
 
   Animation<double> getAnimation(FieldKey fieldKey) {
     if (fieldKey == FieldKey.trade) {
       return animationTrade;
-    } else {
+    } else if (fieldKey == FieldKey.jobType) {
       return animationJobType;
+    } else {
+      return animationAssetClass;
     }
   }
 }

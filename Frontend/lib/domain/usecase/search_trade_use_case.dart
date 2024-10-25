@@ -4,15 +4,15 @@ import 'package:smart_form_deployment/domain/usecase/base_usecase.dart';
 
 import '../entity/error_entity.dart';
 
-class SearchTradeUseCase extends ParamUseCase<List<TradeEntity>, void> {
+class SearchTradeUseCase extends ParamUseCase<List<TradeEntity>, String> {
   final TradeRepository tradeRepository;
 
   SearchTradeUseCase({required this.tradeRepository});
 
   @override
-  Future<List<TradeEntity>> execute(void params) async {
+  Future<List<TradeEntity>> execute(String params) async {
     try {
-      final result = await tradeRepository.getTradeList("");
+      final result = await tradeRepository.getTradeList(params);
       return result;
     } on BaseErrorEntity catch (error) {
       throw error.message ?? '';
