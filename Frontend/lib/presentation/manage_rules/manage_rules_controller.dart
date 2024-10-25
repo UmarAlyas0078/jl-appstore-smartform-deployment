@@ -171,7 +171,8 @@ class ManageRulesController extends GetxController with ConfigModule {
     return wrapHeight;
   }
 
-  Future<void> getRulesList(String searchFilter, {bool showLoader = true}) async {
+  Future<void> getRulesList(String searchFilter,
+      {bool showLoader = true}) async {
     try {
       if (showLoader) {
         showLoadingIndicator();
@@ -199,7 +200,7 @@ class ManageRulesController extends GetxController with ConfigModule {
     }
   }
 
-  Future<void> onCustomerSearchChanged(String value) async{
+  Future<void> onCustomerSearchChanged(String value) async {
     if (_debounce?.isActive ?? false) _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 700), () {
       getCustomers(value);
@@ -212,15 +213,23 @@ class ManageRulesController extends GetxController with ConfigModule {
       final result = await customersUseCase.execute(
         GetCustomersUseCaseParams(searchItem: searchFilter),
       );
-      customersEntityList.value = result.map((customer) {
+
+      // Update customersEntityList by combining unique customers from result and selectedCustomers
+      final updateCustomersEntityList = result.map((customer) {
         final isSelected =
-            selectedCustomers.any((selected) => selected.id == customer.id);
+        selectedCustomers.any((selected) => selected.id == customer.id);
         return customer.copyWith(isSelected: isSelected);
       }).toList();
 
-      if(selectedCustomers.isEmpty){
-        customersEntityList.addAll(selectedCustomers);
-      }
+      // Add only those selectedCustomers which are not already in updatedList
+      final uniqueSelectedCustomers = selectedCustomers
+          .where((selected) =>
+      !updateCustomersEntityList.any((customer) => customer.id == selected.id))
+          .toList();
+
+      // Combine updated list with unique selected customers
+      customersEntityList.value =
+      [...updateCustomersEntityList, ...uniqueSelectedCustomers];
       customersEntityList.refresh();
       customersIsLoading.value = false;
     } on String catch (error) {
@@ -242,15 +251,23 @@ class ManageRulesController extends GetxController with ConfigModule {
       final result = await sitesUseCase.execute(
         GetSitesUseCaseParams(searchItem: searchFilter),
       );
-      siteEntityList.value = result.map((customer) {
-        final isSelected =
-            selectedSites.any((selected) => selected.id == customer.id);
+
+      // Update sitesEntityList by combining unique customers from result and selectedCustomers
+      final updatedSitesEntityList = result.map((customer) {
+        final isSelected = selectedSites.any((selected) =>
+        selected.id == customer.id);
         return customer.copyWith(isSelected: isSelected);
       }).toList();
 
-      if(selectedSites.isEmpty) {
-        siteEntityList.addAll(selectedSites);
-      }
+      // Add only those selectedSites which are not already in updatedList
+      final uniqueSelectedSites = selectedSites
+          .where((selected) =>
+      !updatedSitesEntityList.any((customer) => customer.id == selected.id))
+          .toList();
+
+      // Combine updated list with unique selected sites
+      siteEntityList.value =
+      [...updatedSitesEntityList, ...uniqueSelectedSites];
       siteEntityList.refresh();
       sitesIsLoading.value = false;
     } on String catch (error) {
@@ -272,16 +289,20 @@ class ManageRulesController extends GetxController with ConfigModule {
       final result = await jobTypeUseCase.execute(
         GetJobTypeUseCaseParams(searchItem: searchFilter),
       );
-
-      jobTypeEntityList.value = result.map((customer) {
+      // Update jobTypeEntityList by combining unique jobType from result and selectedJobType
+      final updatedJobTypeEntityList = result.map((customer) {
         final isSelected =
-            selectedJobType.any((selected) => selected.id == customer.id);
+        selectedJobType.any((selected) => selected.id == customer.id);
         return customer.copyWith(isSelected: isSelected);
       }).toList();
 
-      if(selectedJobType.isEmpty){
-        jobTypeEntityList.addAll(selectedJobType);
-      }
+      final uniqueSelectedJobType = selectedJobType
+          .where((selected) =>
+      !updatedJobTypeEntityList.any((customer) => customer.id == selected.id))
+          .toList();
+
+      jobTypeEntityList.value =
+      [...updatedJobTypeEntityList, ...uniqueSelectedJobType];
       jobTypeEntityList.refresh();
       jobTypeIsLoading.value = false;
     } on String catch (error) {
@@ -303,14 +324,21 @@ class ManageRulesController extends GetxController with ConfigModule {
       final result = await tradeUseCase.execute(
         GetJobTradeUseCaseParams(searchItem: searchFilter),
       );
-      jobTradeEntityList.value = result.map((customer) {
+
+      final updatedJobTradeEntityList = result.map((customer) {
         final isSelected = selectedJobTrade
             .any((selected) => selected.uniqueId == customer.uniqueId);
         return customer.copyWith(isSelected: isSelected);
       }).toList();
-      if(selectedJobTrade.isEmpty) {
-        jobTradeEntityList.addAll(selectedJobTrade);
-      }
+
+      final uniqueSelectedJobTrade = selectedJobTrade
+          .where((selected) =>
+      !updatedJobTradeEntityList.any((item) =>
+      item.uniqueId == selected.uniqueId))
+          .toList();
+
+      jobTradeEntityList.value =
+      [...updatedJobTradeEntityList, ...uniqueSelectedJobTrade];
       jobTradeEntityList.refresh();
       tradeIsLoading.value = false;
     } on String catch (error) {
@@ -332,15 +360,24 @@ class ManageRulesController extends GetxController with ConfigModule {
       final result = await assetsClassUseCase.execute(
         GetAssetsClassUseCaseParams(searchItem: searchFilter),
       );
-      assetsClassEntityList.value = result.map((customer) {
+
+      final updatedAssetsClassEntityList = result.map((customer) {
         final isSelected =
-            selectedAssetsClass.any((selected) => selected.id == customer.id);
+        selectedAssetsClass.any((selected) => selected.id == customer.id);
         return customer.copyWith(isSelected: isSelected);
       }).toList();
 
-      if(selectedAssetsClass.isEmpty) {
-        assetsClassEntityList.addAll(selectedAssetsClass);
-      }
+      final updatedUniqueSelectedAssetsClass = selectedAssetsClass
+          .where((selected) =>
+      !updatedAssetsClassEntityList.any((item) =>
+      item.id == selected.id))
+          .toList();
+
+
+      assetsClassEntityList.value = [
+        ...updatedAssetsClassEntityList,
+        ...updatedUniqueSelectedAssetsClass
+      ]; // Combine updated list with unique selected assetsClassEntityList
       assetsClassEntityList.refresh();
       assetsClassIsLoading.value = false;
     } on String catch (error) {
@@ -419,7 +456,7 @@ class ManageRulesController extends GetxController with ConfigModule {
 
   Future<void> onJobTradeItemChanged(CustomerEntity item) async {
     final index =
-        jobTradeEntityList.indexWhere((it) => it.uniqueId == item.uniqueId);
+    jobTradeEntityList.indexWhere((it) => it.uniqueId == item.uniqueId);
     if (index != -1) {
       jobTradeEntityList[index].isSelected = !item.isSelected;
 
@@ -427,7 +464,7 @@ class ManageRulesController extends GetxController with ConfigModule {
         selectedJobTrade.add(jobTradeEntityList[index]); // Add to selected
       } else {
         selectedJobTrade.removeWhere(
-            (it) => it.uniqueId == item.uniqueId); // Remove from selected
+                (it) => it.uniqueId == item.uniqueId); // Remove from selected
       }
       jobTradeEntityList.refresh();
       selectedJobTrade.refresh();
@@ -463,7 +500,7 @@ class ManageRulesController extends GetxController with ConfigModule {
     onInit();
   }
 
-  Future<void> deleteFromRule(FormRulesEntity item) async{
+  Future<void> deleteFromRule(FormRulesEntity item) async {
     try {
       showLoadingIndicator();
       final result = await deleteFormRuleUseCase.execute(
@@ -471,7 +508,7 @@ class ManageRulesController extends GetxController with ConfigModule {
           id: item.id,
         ),
       );
-      if(result.isDeleted){
+      if (result.isDeleted) {
         getRulesList('', showLoader: false);
         showSnackBar(description: 'Form rule deleted successfully');
       } else {

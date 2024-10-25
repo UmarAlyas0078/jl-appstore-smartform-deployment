@@ -115,21 +115,24 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
               ),
               gapH12,
               Obx(
-                () => Column(
-                  children: [
-                    if (_allFormRulesData.isEmpty &&
-                        _searchController.text.isEmpty) ...[
-                      _buildListView,
-                    ] else ...[
-                      if (_allFormRulesData.isEmpty) ...{
-                        _buildListView,
-                      } else ...{
-                        _buildListView,
-                        _buildPaginationControls,
-                      }
-                    ],
-                  ],
-                ),
+                    () =>
+                    Column(
+                      children: [
+                        if (_allFormRulesData.isEmpty &&
+                            _searchController.text.isEmpty) ...[
+                          _buildListView,
+                        ] else
+                          ...[
+                            if (_allFormRulesData.isEmpty) ...{
+                              _buildListView,
+                            } else
+                              ...{
+                                _buildListView,
+                                _buildPaginationControls,
+                              }
+                          ],
+                      ],
+                    ),
               ),
             ],
           ),
@@ -187,14 +190,14 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
           prefixIcon: const Icon(Icons.search, color: AppColors.grey777),
           suffixIcon: _searchController.text.isNotEmpty
               ? InkWell(
-                  onTap: () {
-                    controller.onSubmitSearch(searchTerm: '');
-                  },
-                  child: const Icon(
-                    Icons.clear,
-                    color: AppColors.grey777,
-                  ),
-                )
+            onTap: () {
+              controller.onSubmitSearch(searchTerm: '');
+            },
+            child: const Icon(
+              Icons.clear,
+              color: AppColors.grey777,
+            ),
+          )
               : null,
           textAlign: TextAlign.start,
           backgroundColor: AppColors.white,
@@ -203,537 +206,58 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
     );
   }
 
-  Widget _customerWidget() {
-    return Expanded(
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.only(top: 5, bottom: 5),
-            child: Row(
-              children: <Widget>[
-                Text(
-                  'Customer'.tr,
-                  style: const TextStyle(
-                    color: Color(0xff333333),
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14.0,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Obx(
-            () => Container(
-              key: controller.tagsTypeKey,
-              decoration: BoxDecoration(
-                border: Border.all(color: const Color(0xffE0E0E0)),
-                borderRadius: const BorderRadius.all(Radius.circular(4)),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Wrap(
-                      key: controller.wrapKey,
-                      spacing: 1.0,
-                      runSpacing: 1.0,
-                      children: [
-                        for (var tag in controller.selectedCustomers
-                            .where((tag) => tag.isSelected))
-                          Container(
-                            margin: const EdgeInsets.only(
-                                left: 3.0, top: 2.0, bottom: 1.0),
-                            child: Chip(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(4.0),
-                              ),
-                              backgroundColor: AppColors.green8DB,
-                              onDeleted: () =>
-                                  controller.onCustomerItemChanged(tag),
-                              deleteIcon: const Icon(
-                                Icons.close,
-                                color: AppColors.grey5F5,
-                                size: 14.0,
-                              ),
-                              label: AppText.primary(
-                                tag.name,
-                                fontWeight: FontWeightType.regular,
-                                color: AppColors.grey5F5,
-                              ),
-                            ),
-                          ),
-                        TextFormField(
-                          controller: controller.customerTextEditingController,
-                          textAlign: TextAlign.start,
-                          focusNode: controller.tagsFocusNode,
-                          onFieldSubmitted: (value) {},
-                          onChanged: (value) {
-                            controller.onCustomerSearchChanged(value);
-                          },
-                          autofocus: false,
-                          onTap: () async {
-                            await showCustomerDialog();
-                          },
-                          cursorColor: AppColors.black333,
-                          style: const TextStyle(
-                              color: AppColors.black333, fontSize: 12.0),
-                          decoration: InputDecoration(
-                            filled: false,
-                            isDense: true,
-                            hintText: controller.customersEntityList
-                                    .any((tag) => tag.isSelected)
-                                ? null
-                                : LocaleKeys.common_select_an_option.tr,
-                            contentPadding: const EdgeInsets.only(
-                                left: 10, top: 13.0, bottom: 13.0),
-                            border: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            hintStyle: const TextStyle(
-                              color: Colors.grey,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(
-                    width: 40.0,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 1.0,
-                          height: controller.customersEntityList
-                                  .any((tag) => tag.isSelected)
-                              ? controller.checkWrapHeight(true)
-                              : 32.0,
-                          color: AppColors.greyFEF,
-                        ),
-                        if (controller.customersIsLoading.value) ...{
-                          _loadingIndicator(),
-                        } else ...{
-                          Container(
-                            alignment: Alignment.center,
-                            child: const Padding(
-                              padding: EdgeInsets.only(top: 4.0),
-                              child: Icon(Icons.arrow_drop_down_outlined),
-                            ),
-                          ),
-                        },
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _customerSiteWidget() {
-    return Expanded(
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.only(top: 5, bottom: 5),
-            child: Row(
-              children: <Widget>[
-                Text(
-                  'Site'.tr,
-                  style: const TextStyle(
-                    color: Color(0xff333333),
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14.0,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Obx(
-            () => Container(
-              key: controller.siteTypeKey,
-              decoration: BoxDecoration(
-                border: Border.all(color: const Color(0xffE0E0E0)),
-                borderRadius: const BorderRadius.all(Radius.circular(4)),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Wrap(
-                      key: controller.siteWrapKey,
-                      spacing: 1.0,
-                      runSpacing: 1.0,
-                      children: [
-                        for (var tag in controller.selectedSites
-                            .where((tag) => tag.isSelected))
-                          Container(
-                            margin: const EdgeInsets.only(
-                                left: 3.0, top: 2.0, bottom: 1.0),
-                            child: Chip(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  4.0,
-                                ), // Adjust the radius as needed
-                              ),
-                              onDeleted: () {
-                                controller.onSiteItemChanged(tag);
-                              },
-                              backgroundColor: AppColors.green8DB,
-                              deleteIcon: const Icon(
-                                Icons.close,
-                                color: AppColors.grey5F5,
-                                size: 14.0,
-                              ),
-                              label: AppText.primary(
-                                tag.name,
-                                fontWeight: FontWeightType.regular,
-                                color: AppColors.grey5F5,
-                              ),
-                            ),
-                          ),
-                        TextFormField(
-                          controller: controller.siteTextEditingController,
-                          textAlign: TextAlign.start,
-                          autofocus: false,
-                          onTap: () async {
-                            showSiteDialog();
-                          },
-                          onChanged: (value) async {
-                            controller.onSitesSearchChanged(value);
-                          },
-                          style: const TextStyle(
-                              color: AppColors.black333, fontSize: 12.0),
-                          decoration: InputDecoration(
-                            filled: false,
-                            isDense: true,
-                            hintText: controller.siteEntityList
-                                    .any((tag) => tag.isSelected)
-                                ? null
-                                : LocaleKeys.common_select_an_option.tr,
-                            contentPadding: const EdgeInsets.only(
-                                left: 10, top: 13.0, bottom: 13.0),
-                            border: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            hintStyle: const TextStyle(
-                              color: Colors.grey,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(
-                    width: 40.0,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 1.0,
-                          height: controller.siteEntityList
-                                  .any((tag) => tag.isSelected)
-                              ? controller.checkWrapHeight(true)
-                              : 32.0,
-                          color: AppColors.greyFEF,
-                        ),
-                        if (controller.sitesIsLoading.value) ...{
-                          _loadingIndicator(),
-                        } else ...{
-                          Container(
-                            alignment: Alignment.center,
-                            child: const Padding(
-                              padding: EdgeInsets.only(top: 4.0),
-                              child: Icon(Icons.arrow_drop_down_outlined),
-                            ),
-                          ),
-                        }
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _jobTypeWidget() {
-    return Expanded(
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.only(top: 5, bottom: 5),
-            child: Row(
-              children: <Widget>[
-                Text(
-                  'JobType'.tr,
-                  style: const TextStyle(
-                    color: Color(0xff333333),
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14.0,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Obx(
-            () => Container(
-              key: controller.jobTypeKey,
-              decoration: BoxDecoration(
-                border: Border.all(color: const Color(0xffE0E0E0)),
-                borderRadius: const BorderRadius.all(Radius.circular(4)),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Wrap(
-                      key: controller.jobWrapKey,
-                      spacing: 1.0,
-                      runSpacing: 1.0,
-                      children: [
-                        for (var tag in controller.jobTypeEntityList
-                            .where((tag) => tag.isSelected))
-                          Container(
-                            margin: const EdgeInsets.only(
-                                left: 3.0, top: 2.0, bottom: 1.0),
-                            child: Chip(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                    4.0), // Adjust the radius as needed
-                              ),
-                              onDeleted: () =>
-                                  controller.onJobTypeItemChanged(tag),
-                              backgroundColor: AppColors.green8DB,
-                              deleteIcon: const Icon(
-                                Icons.close,
-                                color: AppColors.grey5F5,
-                                size: 14.0,
-                              ),
-                              label: AppText.primary(
-                                tag.name,
-                                fontWeight: FontWeightType.regular,
-                                color: AppColors.grey5F5,
-                              ),
-                            ),
-                          ),
-                        TextFormField(
-                          controller: controller.jobTypeTextEditingController,
-                          textAlign: TextAlign.start,
-                          autofocus: false,
-                          onChanged: (value) async {
-                            controller.onJobTypeSearchChanged(value);
-                          },
-                          onTap: () async {
-                            showJobTypeDialog();
-                          },
-                          style: const TextStyle(
-                              color: AppColors.black333, fontSize: 12.0),
-                          decoration: InputDecoration(
-                            filled: false,
-                            isDense: true,
-                            hintText: controller.jobTypeEntityList
-                                    .any((tag) => tag.isSelected)
-                                ? null
-                                : LocaleKeys.common_select_an_option.tr,
-                            contentPadding: const EdgeInsets.only(
-                                left: 10, top: 13.0, bottom: 13.0),
-                            border: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            hintStyle: const TextStyle(
-                              color: Colors.grey,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(
-                    width: 40.0,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 1.0,
-                          height: controller.jobTypeEntityList
-                                  .any((tag) => tag.isSelected)
-                              ? controller.checkWrapHeight(true)
-                              : 32.0,
-                          color: AppColors.greyFEF,
-                        ),
-                        if (controller.jobTypeIsLoading.value) ...{
-                          _loadingIndicator(),
-                        } else ...{
-                          Container(
-                            alignment: Alignment.center,
-                            child: const Padding(
-                              padding: EdgeInsets.only(top: 4.0),
-                              child: Icon(Icons.arrow_drop_down_outlined),
-                            ),
-                          ),
-                        }
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _tradeWidget() {
-    return Expanded(
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.only(top: 5, bottom: 5),
-            child: Row(
-              children: <Widget>[
-                Text(
-                  'Trade'.tr,
-                  style: const TextStyle(
-                    color: Color(0xff333333),
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14.0,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Obx(
-            () => Container(
-              key: controller.jobTradeKey,
-              decoration: BoxDecoration(
-                border: Border.all(color: const Color(0xffE0E0E0)),
-                borderRadius: const BorderRadius.all(Radius.circular(4)),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Wrap(
-                      key: controller.tradeWrapKey,
-                      spacing: 1.0,
-                      runSpacing: 1.0,
-                      children: [
-                        for (var tag in controller.jobTradeEntityList
-                            .where((tag) => tag.isSelected))
-                          Container(
-                            margin: const EdgeInsets.only(
-                                left: 3.0, top: 2.0, bottom: 1.0),
-                            child: Chip(
-                              backgroundColor: AppColors.green8DB,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                    4.0), // Adjust the radius as needed
-                              ),
-                              onDeleted: () {
-                                controller.onJobTradeItemChanged(tag);
-                              },
-                              deleteIcon: const Icon(
-                                Icons.close,
-                                color: AppColors.grey5F5,
-                                size: 14.0,
-                              ),
-                              label: AppText.primary(
-                                tag.name,
-                                fontWeight: FontWeightType.regular,
-                                color: AppColors.grey5F5,
-                              ),
-                            ),
-                          ),
-                        TextFormField(
-                          controller: controller.tradeTextEditingController,
-                          textAlign: TextAlign.start,
-                          onChanged: (value) async {
-                            controller.onJobTradeSearchChanged(value);
-                          },
-                          autofocus: false,
-                          onTap: () async {
-                            showTradeDialog();
-                          },
-                          cursorColor: AppColors.black333,
-                          style: const TextStyle(
-                              color: AppColors.black333, fontSize: 12.0),
-                          decoration: InputDecoration(
-                            filled: false,
-                            isDense: true,
-                            hintText: controller.jobTradeEntityList
-                                    .any((tag) => tag.isSelected)
-                                ? null
-                                : LocaleKeys.common_select_an_option.tr,
-                            contentPadding: const EdgeInsets.only(
-                                left: 10, top: 13.0, bottom: 13.0),
-                            border: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            hintStyle: const TextStyle(
-                              color: Colors.grey,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(
-                    width: 40.0,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 1.0,
-                          height: controller.jobTradeEntityList
-                                  .any((tag) => tag.isSelected)
-                              ? controller.checkWrapHeight(true)
-                              : 32.0,
-                          color: AppColors.greyFEF,
-                        ),
-                        if (controller.tradeIsLoading.value) ...{
-                          _loadingIndicator(),
-                        } else ...{
-                          Container(
-                            alignment: Alignment.center,
-                            child: const Padding(
-                              padding: EdgeInsets.only(top: 4.0),
-                              child: Icon(Icons.arrow_drop_down_outlined),
-                            ),
-                          ),
-                        }
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+    return _buildTagSelectionWidget(
+      title: 'Trade',
+      key: controller.jobTradeKey,
+      wrapKey: controller.tradeWrapKey,
+      selectedTags: controller.selectedJobTrade,
+      textController: controller.tradeTextEditingController,
+      focusNode: FocusNode(),
+      isLoading: controller.tradeIsLoading,
+      tagList: controller.jobTradeEntityList,
+      onTagRemoved: controller.onJobTradeItemChanged,
+      onSearchChanged: controller.onJobTradeSearchChanged,
+      onTapDialog: () async {
+        showTradeDialog();
+      },
+      checkWrapHeight: controller.checkWrapHeight,
     );
   }
 
   Widget _assetsClassWidget() {
+    return _buildTagSelectionWidget(
+      title: 'Assets Class',
+      key: controller.jobAssetsKey,
+      wrapKey: controller.jobAssetsWrapKey,
+      selectedTags: controller.selectedAssetsClass,
+      textController: controller.assetsClassTextEditingController,
+      focusNode: FocusNode(),
+      isLoading: controller.assetsClassIsLoading,
+      tagList: controller.assetsClassEntityList,
+      onTagRemoved: controller.onAssetsClassItemChanged,
+      onSearchChanged: controller.onAssetsClassSearchChanged,
+      onTapDialog: () async {
+        showAssetClassDialog();
+      },
+      checkWrapHeight: controller.checkWrapHeight,
+    );
+  }
+
+  Widget _buildTagSelectionWidget({
+    required String title,
+    required GlobalKey key,
+    required GlobalKey wrapKey,
+    required RxList<CustomerEntity> selectedTags,
+    required TextEditingController textController,
+    required FocusNode focusNode,
+    required RxBool isLoading,
+    required List<CustomerEntity> tagList,
+    required void Function(CustomerEntity) onTagRemoved,
+    required void Function(String) onSearchChanged,
+    required Future<void> Function() onTapDialog,
+    required double Function(bool) checkWrapHeight,
+  }) {
     return Expanded(
       child: Column(
         children: [
@@ -742,7 +266,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
             child: Row(
               children: <Widget>[
                 Text(
-                  'Assets Class'.tr,
+                  title.tr,
                   style: const TextStyle(
                     color: Color(0xff333333),
                     fontWeight: FontWeight.w600,
@@ -752,116 +276,164 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
               ],
             ),
           ),
-          Obx(
-            () => Container(
-              key: controller.jobAssetsKey,
-              decoration: BoxDecoration(
-                border: Border.all(color: const Color(0xffE0E0E0)),
-                borderRadius: const BorderRadius.all(Radius.circular(4)),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Wrap(
-                      key: controller.jobAssetsWrapKey,
-                      spacing: 1.0,
-                      runSpacing: 1.0,
-                      children: [
-                        for (var tag in controller.assetsClassEntityList
-                            .where((tag) => tag.isSelected))
-                          Container(
-                            margin: const EdgeInsets.only(
-                                left: 3.0, top: 2.0, bottom: 1.0),
-                            child: Chip(
-                              backgroundColor: AppColors.green8DB,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                    4.0), // Adjust the radius as needed
+          Obx(() =>
+              Container(
+                key: key,
+                decoration: BoxDecoration(
+                  border: Border.all(color: const Color(0xffE0E0E0)),
+                  borderRadius: const BorderRadius.all(Radius.circular(4)),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Wrap(
+                        key: wrapKey,
+                        spacing: 1.0,
+                        runSpacing: 1.0,
+                        children: [
+                          for (var tag in selectedTags.where((tag) =>
+                          tag.isSelected))
+                            Container(
+                              margin: const EdgeInsets.only(
+                                  left: 3.0, top: 2.0, bottom: 1.0),
+                              child: Chip(
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(4.0),
+                                ),
+                                backgroundColor: AppColors.green8DB,
+                                onDeleted: () => onTagRemoved(tag),
+                                deleteIcon: const Icon(
+                                  Icons.close,
+                                  color: AppColors.grey5F5,
+                                  size: 14.0,
+                                ),
+                                label: AppText.primary(
+                                  tag.name,
+                                  fontWeight: FontWeightType.regular,
+                                  color: AppColors.grey5F5,
+                                ),
                               ),
-                              onDeleted: () =>
-                                  controller.onAssetsClassItemChanged(tag),
-                              deleteIcon: const Icon(
-                                Icons.close,
-                                color: AppColors.grey5F5,
-                                size: 14.0,
-                              ),
-                              label: AppText.primary(
-                                tag.name,
-                                fontWeight: FontWeightType.regular,
-                                color: AppColors.grey5F5,
+                            ),
+                          TextFormField(
+                            controller: textController,
+                            textAlign: TextAlign.start,
+                            focusNode: focusNode,
+                            onFieldSubmitted: (value) {},
+                            onChanged: (value) => onSearchChanged(value),
+                            autofocus: false,
+                            onTap: onTapDialog,
+                            cursorColor: AppColors.black333,
+                            style: const TextStyle(
+                                color: AppColors.black333, fontSize: 12.0),
+                            decoration: InputDecoration(
+                              filled: false,
+                              isDense: true,
+                              hintText: tagList.any((tag) => tag.isSelected)
+                                  ? null
+                                  : LocaleKeys.common_select_an_option.tr,
+                              contentPadding: const EdgeInsets.only(
+                                  left: 10, top: 13.0, bottom: 13.0),
+                              border: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              hintStyle: const TextStyle(
+                                color: Colors.grey,
+                                fontSize: 13,
                               ),
                             ),
                           ),
-                        TextFormField(
-                          controller:
-                              controller.assetsClassTextEditingController,
-                          textAlign: TextAlign.start,
-                          onChanged: (value) async {
-                            controller.onAssetsClassSearchChanged(value);
-                          },
-                          autofocus: false,
-                          onTap: () async {
-                            showAssetClassDialog();
-                          },
-                          style: const TextStyle(
-                              color: AppColors.black333, fontSize: 12.0),
-                          decoration: InputDecoration(
-                            filled: false,
-                            isDense: true,
-                            hintText: controller.assetsClassEntityList
-                                    .any((tag) => tag.isSelected)
-                                ? null
-                                : LocaleKeys.common_select_an_option.tr,
-                            contentPadding: const EdgeInsets.only(
-                                left: 10, top: 13.0, bottom: 13.0),
-                            border: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            hintStyle: const TextStyle(
-                              color: Colors.grey,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  SizedBox(
-                    width: 40.0,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 1.0,
-                          height: controller.assetsClassEntityList
-                                  .any((tag) => tag.isSelected)
-                              ? controller.checkWrapHeight(true)
-                              : 32.0,
-                          color: AppColors.greyFEF,
-                        ),
-                        if (controller.assetsClassIsLoading.value) ...{
-                          _loadingIndicator(),
-                        } else ...{
+                    SizedBox(
+                      width: 40.0,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Container(
-                            alignment: Alignment.center,
-                            child: const Padding(
-                              padding: EdgeInsets.only(top: 4.0),
-                              child: Icon(Icons.arrow_drop_down_outlined),
-                            ),
+                            width: 1.0,
+                            height: tagList.any((tag) => tag.isSelected)
+                                ? checkWrapHeight(true)
+                                : 32.0,
+                            color: AppColors.greyFEF,
                           ),
-                        }
-                      ],
+                          if (isLoading.value) ...{
+                            _loadingIndicator(),
+                          } else
+                            ...{
+                              Container(
+                                alignment: Alignment.center,
+                                child: const Padding(
+                                  padding: EdgeInsets.only(top: 4.0),
+                                  child: Icon(Icons.arrow_drop_down_outlined),
+                                ),
+                              ),
+                            }
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _customerWidget() {
+    return _buildTagSelectionWidget(
+      title: 'Customer',
+      key: controller.tagsTypeKey,
+      wrapKey: controller.wrapKey,
+      selectedTags: controller.selectedCustomers,
+      textController: controller.customerTextEditingController,
+      focusNode: FocusNode(),
+      isLoading: controller.customersIsLoading,
+      tagList: controller.customersEntityList,
+      onTagRemoved: controller.onCustomerItemChanged,
+      onSearchChanged: controller.onCustomerSearchChanged,
+      onTapDialog: showCustomerDialog,
+      checkWrapHeight: controller.checkWrapHeight,
+    );
+  }
+
+  Widget _customerSiteWidget() {
+    return _buildTagSelectionWidget(
+      title: 'Site',
+      key: controller.siteTypeKey,
+      wrapKey: controller.siteWrapKey,
+      selectedTags: controller.selectedSites,
+      textController: controller.siteTextEditingController,
+      focusNode: FocusNode(),
+      isLoading: controller.sitesIsLoading,
+      tagList: controller.siteEntityList,
+      onTagRemoved: controller.onSiteItemChanged,
+      onSearchChanged: controller.onSitesSearchChanged,
+      onTapDialog: showSiteDialog,
+      checkWrapHeight: controller.checkWrapHeight,
+    );
+  }
+
+  Widget _jobTypeWidget() {
+    return _buildTagSelectionWidget(
+      title: 'JobType',
+      key: controller.jobTypeKey,
+      wrapKey: controller.jobWrapKey,
+      selectedTags: controller.jobTypeEntityList,
+      textController: controller.jobTypeTextEditingController,
+      focusNode: FocusNode(),
+      isLoading: controller.jobTypeIsLoading,
+      tagList: controller.jobTypeEntityList,
+      onTagRemoved: controller.onJobTypeItemChanged,
+      onSearchChanged: controller.onJobTypeSearchChanged,
+      onTapDialog: () async {
+        showJobTypeDialog();
+      },
+      checkWrapHeight: controller.checkWrapHeight,
     );
   }
 
@@ -912,7 +484,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                             return DataTable(
                               headingRowHeight: 40.0,
                               headingRowColor: WidgetStateColor.resolveWith(
-                                  (states) => AppColors.greyFEF),
+                                      (states) => AppColors.greyFEF),
                               dataRowMinHeight: 48.0,
                               dataRowMaxHeight: 48.0,
                               columns: _buildDataColumns,
@@ -965,17 +537,17 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
 
   Widget get _buildPaginationControls {
     int totalPages =
-        (controller.totalInvoices / controller.rowsPerPage.value).ceil();
+    (controller.totalInvoices / controller.rowsPerPage.value).ceil();
     List<Widget> pageButtons = [];
 
     // Define how many pages to show at a time
     int maxVisibleButtons = 10;
     int currentPageRangeStart =
         ((controller.currentPage.value - 1) ~/ maxVisibleButtons) *
-                maxVisibleButtons +
+            maxVisibleButtons +
             1;
     int currentPageRangeEnd =
-        (currentPageRangeStart + maxVisibleButtons - 1).clamp(1, totalPages);
+    (currentPageRangeStart + maxVisibleButtons - 1).clamp(1, totalPages);
 
     // Create page buttons dynamically based on current page range
     for (int i = currentPageRangeStart; i <= currentPageRangeEnd; i++) {
@@ -987,7 +559,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
           },
           child: Container(
             padding:
-                const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+            const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
             decoration: BoxDecoration(
               border: const Border(
                 right: BorderSide(color: AppColors.grey90, width: 1.0),
@@ -1027,9 +599,9 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
               ),
             ),
             padding:
-                const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+            const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
             child:
-                const Text('...', style: TextStyle(color: AppColors.green8DB)),
+            const Text('...', style: TextStyle(color: AppColors.green8DB)),
           ),
         ),
       );
@@ -1052,9 +624,9 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
               ),
             ),
             padding:
-                const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+            const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
             child:
-                const Text('...', style: TextStyle(color: AppColors.green8DB)),
+            const Text('...', style: TextStyle(color: AppColors.green8DB)),
           ),
         ),
       );
@@ -1089,9 +661,9 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                 splashRadius: 20,
                 onPressed: controller.currentPage.value > 1
                     ? () {
-                        controller.currentPage.value = 1;
-                        controller.findAllFormRules();
-                      }
+                  controller.currentPage.value = 1;
+                  controller.findAllFormRules();
+                }
                     : null,
               ),
               IconButton(
@@ -1107,9 +679,9 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                 splashRadius: 20,
                 onPressed: controller.currentPage.value > 1
                     ? () {
-                        controller.currentPage.value--;
-                        controller.findAllFormRules();
-                      }
+                  controller.currentPage.value--;
+                  controller.findAllFormRules();
+                }
                     : null,
               ),
               Row(children: pageButtons),
@@ -1126,9 +698,9 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                 splashRadius: 20,
                 onPressed: controller.currentPage.value < totalPages
                     ? () {
-                        controller.currentPage.value++;
-                        controller.findAllFormRules();
-                      }
+                  controller.currentPage.value++;
+                  controller.findAllFormRules();
+                }
                     : null,
               ),
               IconButton(
@@ -1144,9 +716,9 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                 splashRadius: 20,
                 onPressed: controller.currentPage.value < totalPages
                     ? () {
-                        controller.currentPage.value = totalPages;
-                        controller.findAllFormRules();
-                      }
+                  controller.currentPage.value = totalPages;
+                  controller.findAllFormRules();
+                }
                     : null,
               ),
             ],
@@ -1240,7 +812,8 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                       checkColor: AppColors.white,
                       activeColor: AppColors.green9A5,
                       side: WidgetStateBorderSide.resolveWith(
-                        (states) => const BorderSide(
+                            (states) =>
+                        const BorderSide(
                           width: 1.0,
                           color: AppColors.greyCCC,
                         ),
@@ -1299,18 +872,19 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
       return [
         DataRow(
             cells: List.generate(
-          _buildDataColumns.length,
-          (index) => index == 3
-              ? DataCell(
-                  AppText.primary(
-                    'No data to display.'.tr,
-                    fontSize: 14.0,
-                    fontWeight: FontWeightType.regular,
-                    color: AppColors.blackE8E,
-                  ),
-                )
-              : DataCell.empty,
-        ))
+              _buildDataColumns.length,
+                  (index) =>
+              index == 3
+                  ? DataCell(
+                AppText.primary(
+                  'No data to display.'.tr,
+                  fontSize: 14.0,
+                  fontWeight: FontWeightType.regular,
+                  color: AppColors.blackE8E,
+                ),
+              )
+                  : DataCell.empty,
+            ))
       ];
     }
     return _allFormRulesData.map((item) {
@@ -1319,8 +893,8 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
   }
 
   /// Function to build the list of DataCells based on visibility
-  List<DataCell> _buildDataCells(
-      FormRulesEntity item, BuildContext parentContext) {
+  List<DataCell> _buildDataCells(FormRulesEntity item,
+      BuildContext parentContext) {
     List<DataCell> cells = [];
     final enableColumns = controller.columnsVisibility
         .where((name) => name.isChecked.value == true);
@@ -1364,12 +938,10 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
   }
 
   /// rule data cell
-  DataCell _formRuleDataCell(
-    String invoiceNumber,
-    String? invoiceId,
-    String columnKey,
-    FormRulesEntity entity,
-  ) {
+  DataCell _formRuleDataCell(String invoiceNumber,
+      String? invoiceId,
+      String columnKey,
+      FormRulesEntity entity,) {
     final GlobalKey deleteButtonKey = GlobalKey();
     if (columnKey == ConstantsAllSaleColumnKey.forms) {
       int maxVisibleItems = 1;
@@ -1396,7 +968,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                   showPopupOverlay(
                     context,
                     deleteButtonKey,
-                    () {},
+                        () {},
                     entity,
                     'forms',
                   );
@@ -1447,7 +1019,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                   showPopupOverlay(
                     context,
                     deleteButtonKey,
-                    () {},
+                        () {},
                     entity,
                     'jobTypes',
                   );
@@ -1498,7 +1070,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                   showPopupOverlay(
                     context,
                     deleteButtonKey,
-                    () {},
+                        () {},
                     entity,
                     'trades',
                   );
@@ -1549,7 +1121,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                   showPopupOverlay(
                     context,
                     deleteButtonKey,
-                    () {},
+                        () {},
                     entity,
                     'assetClasses',
                   );
@@ -1616,8 +1188,8 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
   }
 
   Future<void> showCustomerDialog() async {
-    RenderBox renderBox =
-        controller.tagsTypeKey.currentContext!.findRenderObject() as RenderBox;
+    RenderBox renderBox = controller.tagsTypeKey.currentContext!
+        .findRenderObject() as RenderBox;
     Offset position = renderBox.localToGlobal(Offset.zero);
     Size size = renderBox.size;
 
@@ -1650,17 +1222,19 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                     width: dialogWidth,
                     height: 120.0,
                     child: Obx(
-                      () => ListView(
-                        children: [
-                          ...controller.customersEntityList
-                              .map<Widget>((item) => _buildItemWidget(
+                          () =>
+                          ListView(
+                            children: [
+                              ...controller.customersEntityList
+                                  .map<Widget>((item) =>
+                                  _buildItemWidget(
                                     value: item,
                                     onCheckboxItemChanged: (item) {
                                       controller.onCustomerItemChanged(item);
                                     },
                                   )),
-                        ],
-                      ),
+                            ],
+                          ),
                     ),
                   ),
                 ),
@@ -1675,7 +1249,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
 
   Future<void> showSiteDialog() async {
     RenderBox renderBox =
-        controller.siteTypeKey.currentContext!.findRenderObject() as RenderBox;
+    controller.siteTypeKey.currentContext!.findRenderObject() as RenderBox;
     Offset position = renderBox.localToGlobal(Offset.zero);
     Size size = renderBox.size;
     double screenWidth = Get.width;
@@ -1705,17 +1279,19 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                     width: dialogWidth,
                     height: 120.0,
                     child: Obx(
-                      () => ListView(
-                        children: [
-                          ...controller.siteEntityList
-                              .map<Widget>((country) => _buildItemWidget(
+                          () =>
+                          ListView(
+                            children: [
+                              ...controller.siteEntityList
+                                  .map<Widget>((country) =>
+                                  _buildItemWidget(
                                     value: country,
                                     onCheckboxItemChanged: (item) {
                                       controller.onSiteItemChanged(item);
                                     },
                                   )),
-                        ],
-                      ),
+                            ],
+                          ),
                     ),
                   ),
                 ),
@@ -1735,7 +1311,10 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
           borderRadius: BorderRadius.circular(4.0),
         ),
         child: Container(
-          width: MediaQuery.of(context).size.width * 0.4,
+          width: MediaQuery
+              .of(context)
+              .size
+              .width * 0.4,
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
@@ -1820,166 +1399,172 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
     popupOverlay();
 
     final RenderBox renderBox =
-        buttonKey.currentContext?.findRenderObject() as RenderBox;
+    buttonKey.currentContext?.findRenderObject() as RenderBox;
     final Offset buttonPosition =
-        renderBox.localToGlobal(Offset.zero); // Get button's global position
+    renderBox.localToGlobal(Offset.zero); // Get button's global position
 
     controller.overlayEntry = OverlayEntry(
-      builder: (context) => Positioned(
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        child: GestureDetector(
-          onTap: () {
-            popupOverlay();
-          },
-          child: Stack(
-            children: <Widget>[
-              Container(color: Colors.transparent),
-              Positioned(
-                top: buttonPosition.dy - 67,
-                left: buttonPosition.dx - 85,
-                child: Material(
-                  color: Colors.transparent,
-                  child: Column(
-                    children: [
-                      Container(
-                        constraints: const BoxConstraints(
-                            maxWidth: 200.0, minWidth: 200.0, maxHeight: 56.0),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(6),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Colors.black12,
-                              blurRadius: 7,
-                              offset: Offset(4, 8), // Shadow position
+      builder: (context) =>
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: GestureDetector(
+              onTap: () {
+                popupOverlay();
+              },
+              child: Stack(
+                children: <Widget>[
+                  Container(color: Colors.transparent),
+                  Positioned(
+                    top: buttonPosition.dy - 67,
+                    left: buttonPosition.dx - 85,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: Column(
+                        children: [
+                          Container(
+                            constraints: const BoxConstraints(
+                                maxWidth: 200.0,
+                                minWidth: 200.0,
+                                maxHeight: 56.0),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(6),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Colors.black12,
+                                  blurRadius: 7,
+                                  offset: Offset(4, 8), // Shadow position
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 8.0),
-                        child: SingleChildScrollView(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (listType == 'forms') ...{
-                                ...entity.forms.skip(1).map((item) {
-                                  return Row(
-                                    children: [
-                                      gapW12,
-                                      Container(
-                                        height: 4.0,
-                                        width: 4.0,
-                                        decoration: BoxDecoration(
-                                            borderRadius:
+                            padding: const EdgeInsets.symmetric(vertical: 8.0),
+                            child: SingleChildScrollView(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (listType == 'forms') ...{
+                                    ...entity.forms.skip(1).map((item) {
+                                      return Row(
+                                        children: [
+                                          gapW12,
+                                          Container(
+                                            height: 4.0,
+                                            width: 4.0,
+                                            decoration: BoxDecoration(
+                                                borderRadius:
                                                 BorderRadius.circular(100.0),
-                                            color: AppColors.black54),
-                                      ),
-                                      gapW8,
-                                      AppText.primary(
-                                        item.name,
-                                        fontSize: 13.0,
-                                        fontWeight: FontWeightType.regular,
-                                        color: AppColors.black54,
-                                      ),
-                                      gapW12,
-                                    ],
-                                  );
-                                }),
-                              },
-                              if (listType == 'jobTypes') ...{
-                                ...entity.jobTypes.skip(1).map((item) {
-                                  return Row(
-                                    children: [
-                                      gapW12,
-                                      Container(
-                                        height: 4.0,
-                                        width: 4.0,
-                                        decoration: BoxDecoration(
-                                            borderRadius:
+                                                color: AppColors.black54),
+                                          ),
+                                          gapW8,
+                                          AppText.primary(
+                                            item.name,
+                                            fontSize: 13.0,
+                                            fontWeight: FontWeightType.regular,
+                                            color: AppColors.black54,
+                                          ),
+                                          gapW12,
+                                        ],
+                                      );
+                                    }),
+                                  },
+                                  if (listType == 'jobTypes') ...{
+                                    ...entity.jobTypes.skip(1).map((item) {
+                                      return Row(
+                                        children: [
+                                          gapW12,
+                                          Container(
+                                            height: 4.0,
+                                            width: 4.0,
+                                            decoration: BoxDecoration(
+                                                borderRadius:
                                                 BorderRadius.circular(100.0),
-                                            color: AppColors.black54),
-                                      ),
-                                      gapW8,
-                                      AppText.primary(
-                                        item.name,
-                                        fontSize: 13.0,
-                                        fontWeight: FontWeightType.regular,
-                                        color: AppColors.black54,
-                                      ),
-                                      gapW12,
-                                    ],
-                                  );
-                                }),
-                              },
-                              if (listType == 'trades') ...{
-                                ...entity.trades.skip(1).map((item) {
-                                  return Row(
-                                    children: [
-                                      gapW12,
-                                      Container(
-                                        height: 4.0,
-                                        width: 4.0,
-                                        decoration: BoxDecoration(
-                                            borderRadius:
+                                                color: AppColors.black54),
+                                          ),
+                                          gapW8,
+                                          AppText.primary(
+                                            item.name,
+                                            fontSize: 13.0,
+                                            fontWeight: FontWeightType.regular,
+                                            color: AppColors.black54,
+                                          ),
+                                          gapW12,
+                                        ],
+                                      );
+                                    }),
+                                  },
+                                  if (listType == 'trades') ...{
+                                    ...entity.trades.skip(1).map((item) {
+                                      return Row(
+                                        children: [
+                                          gapW12,
+                                          Container(
+                                            height: 4.0,
+                                            width: 4.0,
+                                            decoration: BoxDecoration(
+                                                borderRadius:
                                                 BorderRadius.circular(100.0),
-                                            color: AppColors.black54),
-                                      ),
-                                      gapW8,
-                                      AppText.primary(
-                                        item.name,
-                                        fontSize: 13.0,
-                                        fontWeight: FontWeightType.regular,
-                                        color: AppColors.black54,
-                                      ),
-                                      gapW12,
-                                    ],
-                                  );
-                                }),
-                              } else ...{
-                                ...entity.assetClasses.skip(1).map((item) {
-                                  return Row(
-                                    children: [
-                                      gapW12,
-                                      Container(
-                                        height: 4.0,
-                                        width: 4.0,
-                                        decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(100.0),
-                                            color: AppColors.black54),
-                                      ),
-                                      gapW8,
-                                      AppText.primary(
-                                        item.name,
-                                        fontSize: 13.0,
-                                        fontWeight: FontWeightType.regular,
-                                        color: AppColors.black54,
-                                      ),
-                                      gapW12,
-                                    ],
-                                  );
-                                }),
-                              }
-                            ],
+                                                color: AppColors.black54),
+                                          ),
+                                          gapW8,
+                                          AppText.primary(
+                                            item.name,
+                                            fontSize: 13.0,
+                                            fontWeight: FontWeightType.regular,
+                                            color: AppColors.black54,
+                                          ),
+                                          gapW12,
+                                        ],
+                                      );
+                                    }),
+                                  } else
+                                    ...{
+                                      ...entity.assetClasses.skip(1).map((
+                                          item) {
+                                        return Row(
+                                          children: [
+                                            gapW12,
+                                            Container(
+                                              height: 4.0,
+                                              width: 4.0,
+                                              decoration: BoxDecoration(
+                                                  borderRadius:
+                                                  BorderRadius.circular(100.0),
+                                                  color: AppColors.black54),
+                                            ),
+                                            gapW8,
+                                            AppText.primary(
+                                              item.name,
+                                              fontSize: 13.0,
+                                              fontWeight: FontWeightType
+                                                  .regular,
+                                              color: AppColors.black54,
+                                            ),
+                                            gapW12,
+                                          ],
+                                        );
+                                      }),
+                                    }
+                                ],
+                              ),
+                            ),
                           ),
-                        ),
+                          CustomPaint(
+                            size: const Size(18.0, 10.0),
+                            painter: TrianglePainter(color: AppColors.white),
+                          ),
+                        ],
                       ),
-                      CustomPaint(
-                        size: const Size(18.0, 10.0),
-                        painter: TrianglePainter(color: AppColors.white),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
     );
 
     Overlay.of(context).insert(controller.overlayEntry!);
@@ -1994,7 +1579,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
 
   void showJobTypeDialog() {
     RenderBox renderBox =
-        controller.jobTypeKey.currentContext!.findRenderObject() as RenderBox;
+    controller.jobTypeKey.currentContext!.findRenderObject() as RenderBox;
     Offset position = renderBox.localToGlobal(Offset.zero);
     Size size = renderBox.size;
     double screenWidth = Get.width;
@@ -2024,17 +1609,19 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                     width: dialogWidth,
                     height: 120.0,
                     child: Obx(
-                      () => ListView(
-                        children: [
-                          ...controller.jobTypeEntityList
-                              .map<Widget>((country) => _buildItemWidget(
+                          () =>
+                          ListView(
+                            children: [
+                              ...controller.jobTypeEntityList
+                                  .map<Widget>((country) =>
+                                  _buildItemWidget(
                                     value: country,
                                     onCheckboxItemChanged: (item) {
                                       controller.onJobTypeItemChanged(item);
                                     },
                                   )),
-                        ],
-                      ),
+                            ],
+                          ),
                     ),
                   ),
                 ),
@@ -2049,7 +1636,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
 
   void showTradeDialog() {
     RenderBox renderBox =
-        controller.jobTradeKey.currentContext!.findRenderObject() as RenderBox;
+    controller.jobTradeKey.currentContext!.findRenderObject() as RenderBox;
     Offset position = renderBox.localToGlobal(Offset.zero);
     Size size = renderBox.size;
     double screenWidth = Get.width;
@@ -2079,17 +1666,19 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                     width: dialogWidth,
                     height: 120.0,
                     child: Obx(
-                      () => ListView(
-                        children: [
-                          ...controller.jobTradeEntityList
-                              .map<Widget>((country) => _buildItemWidget(
+                          () =>
+                          ListView(
+                            children: [
+                              ...controller.jobTradeEntityList
+                                  .map<Widget>((country) =>
+                                  _buildItemWidget(
                                     value: country,
                                     onCheckboxItemChanged: (item) {
                                       controller.onJobTradeItemChanged(item);
                                     },
                                   )),
-                        ],
-                      ),
+                            ],
+                          ),
                     ),
                   ),
                 ),
@@ -2104,7 +1693,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
 
   void showAssetClassDialog() {
     RenderBox renderBox =
-        controller.jobAssetsKey.currentContext!.findRenderObject() as RenderBox;
+    controller.jobAssetsKey.currentContext!.findRenderObject() as RenderBox;
     Offset position = renderBox.localToGlobal(Offset.zero);
     Size size = renderBox.size;
     double screenWidth = Get.width;
@@ -2134,17 +1723,19 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                     width: dialogWidth,
                     height: 120.0,
                     child: Obx(
-                      () => ListView(
-                        children: [
-                          ...controller.assetsClassEntityList
-                              .map<Widget>((country) => _buildItemWidget(
+                          () =>
+                          ListView(
+                            children: [
+                              ...controller.assetsClassEntityList
+                                  .map<Widget>((country) =>
+                                  _buildItemWidget(
                                     value: country,
                                     onCheckboxItemChanged: (item) {
                                       controller.onAssetsClassItemChanged(item);
                                     },
                                   )),
-                        ],
-                      ),
+                            ],
+                          ),
                     ),
                   ),
                 ),
