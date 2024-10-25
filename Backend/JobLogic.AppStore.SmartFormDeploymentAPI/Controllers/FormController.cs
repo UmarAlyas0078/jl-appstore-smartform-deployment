@@ -19,9 +19,9 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
         }
 
         [HttpGet("GetCompanyForms")]
-        public async Task<ActionResult<List<CompanyFormResponse>>> GetFormsFromBAUAsync(string? searchFilter, int? pageIndex, int? pageSize)
+        public async Task<ActionResult<List<CompanyFormResponse>>> GetFormsFromBAUAsync(string? searchFilter, [FromQuery] List<int> industryId, int? pageIndex, int? pageSize)
         {
-            var data = await _formService.GetFormsFromBAUAsync(searchFilter, pageIndex, pageSize);
+            var data = await _formService.GetFormsFromBAUAsync(searchFilter, industryId, pageIndex, pageSize);
             return Ok(new SearchResponse<List<CompanyFormResponse>>()
             {
                 Data = data.Paginate(pageIndex, pageSize),

@@ -11,7 +11,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
 {
     public interface IFormService
     {
-        public Task<List<CompanyFormResponse>> GetFormsFromBAUAsync(string? searchFilter, int? pageIndex, int? pageSize);
+        public Task<List<CompanyFormResponse>> GetFormsFromBAUAsync(string? searchFilter, List<int> industryId, int? pageIndex, int? pageSize);
         public Task DeleteFormAsync(int ruleId, int id);
         public Task UpdateFormAsync(FormRequest input);
         public Task AddFormAsync(FormRequest input);
@@ -31,12 +31,12 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
             _internalApiClient = proxyClientFactory.CreateClient<InternalApiClient>();
         }
 
-        public async Task<List<CompanyFormResponse>> GetFormsFromBAUAsync(string? searchFilter, int? pageIndex, int? pageSize)
+        public async Task<List<CompanyFormResponse>> GetFormsFromBAUAsync(string? searchFilter, List<int> industryId, int? pageIndex, int? pageSize)
         {
             pageIndex = pageIndex.GetValueOrDefault() < 1 ? 1 : pageIndex;
             pageSize = pageSize.GetValueOrDefault() <= 0 ? 50 : pageSize;
 
-            var response = await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(searchFilter, null, 0, 0, _operationContext.Company.TenantId);
+            var response = await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(searchFilter, industryId, 0, 0, _operationContext.Company.TenantId);
             if (response == null) return [];
             var data = response.Select(item => new CompanyFormResponse()
             {
