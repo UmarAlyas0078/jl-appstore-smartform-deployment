@@ -35,6 +35,7 @@ class BottomNavBar extends StatelessWidget {
                   label: cancelLabel,
                   onPressed: onCancelPressed,
                   isEnable: true,
+                  buttonType: ButtonType.cancel,
                 ),
                 const SizedBox(width: 10),
                 Obx(() {
@@ -42,6 +43,7 @@ class BottomNavBar extends StatelessWidget {
                     label: addLabel,
                     onPressed: onAddPressed,
                     isEnable: controller.isEnableAddButton.value,
+                    buttonType: ButtonType.add,
                   );
                 })
               ],

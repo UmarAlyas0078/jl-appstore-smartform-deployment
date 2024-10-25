@@ -1,12 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
+import 'package:smart_form_deployment/data/api/request/company_form_request.dart';
 import 'package:smart_form_deployment/data/api/request/rule_request.dart';
 import 'package:smart_form_deployment/domain/entity/asset_class_entity.dart';
 import 'package:smart_form_deployment/domain/entity/customer_entity.dart';
 import 'package:smart_form_deployment/domain/entity/job_type_entity.dart';
 import 'package:smart_form_deployment/domain/entity/site_entity.dart';
 import 'package:smart_form_deployment/domain/entity/trade_entity.dart';
-import 'package:smart_form_deployment/domain/entity/user_detail_entity.dart';
 import 'package:smart_form_deployment/domain/usecase/add_rule_use_case.dart';
 import 'package:smart_form_deployment/domain/usecase/search_asset_class_use_case.dart';
 import 'package:smart_form_deployment/domain/usecase/search_customer_use_case.dart';
@@ -55,158 +55,51 @@ class AddRuleController extends GetxController with ClientModule {
 
   final isEnableAddButton = false.obs;
 
-  RxList<String> selectedItemsRx = <String>[].obs;
-
   final TextEditingController editTradeController = TextEditingController();
-  var selectedItems = <String>[].obs; // List to store selected items
-  var searchQuery = ''.obs; // Observable for the search query
-  var isLoading = false.obs;
-  var dropDownIcon = false.obs;
 
   /// form
   var formList = RxList<CompanyFormEntity>();
 
-  final RxList<DropDownItem<TradeEntity>> _mockingDropDownForTrade =
+  final RxList<DropDownItem<TradeEntity>> _dropDownListTrades =
       <DropDownItem<TradeEntity>>[].obs;
 
-  final RxList<DropDownItem<JobTypeEntity>> _mockingDropDownForJobTypes =
+  final RxList<DropDownItem<JobTypeEntity>> _dropDownJobTypesList =
       <DropDownItem<JobTypeEntity>>[].obs;
 
-  final RxList<DropDownItem<AssetClassEntity>> _mockingDropDownForAssetClass =
+  final RxList<DropDownItem<AssetClassEntity>> _dropDownListAssetClass =
       <DropDownItem<AssetClassEntity>>[].obs;
 
-  final RxList<DropDownItem<CustomerEntity>> _mockingDropDownForCustomers =
+  final RxList<DropDownItem<CustomerEntity>> _dropdownListCustomer =
       <DropDownItem<CustomerEntity>>[].obs;
 
-  final RxList<DropDownItem<SiteEntity>> _mockingDropDownForSite =
+  final RxList<DropDownItem<SiteEntity>> _dropDownListForSite =
       <DropDownItem<SiteEntity>>[].obs;
 
-  RxList<DropDownItem> getMockingDropDownByFieldKey(FieldKey fieldKey) {
+  var selectedTradeIDs = <String>{}.obs; // Observable set for trade IDs
+  var selectedJobTypeIDs = <String>{}.obs; // Observable set for job type IDs
+  var selectedAssetClassIDs =
+      <String>{}.obs; // Observable set for asset class IDs
+
+  RxList<DropDownItem> getDropdownList(FieldKey fieldKey) {
     if (fieldKey == FieldKey.trade) {
-      return _mockingDropDownForTrade;
+      return _dropDownListTrades;
     } else if (fieldKey == FieldKey.jobType) {
-      return _mockingDropDownForJobTypes;
+      return _dropDownJobTypesList;
     } else if (fieldKey == FieldKey.asset) {
-      return _mockingDropDownForAssetClass;
+      return _dropDownListAssetClass;
     } else if (fieldKey == FieldKey.customer) {
-      return _mockingDropDownForCustomers;
+      return _dropdownListCustomer;
     } else {
-      return _mockingDropDownForSite;
+      return _dropDownListForSite;
     }
   }
 
   void loadItems() {
-    if (_mockingDropDownForTrade.isEmpty) {
-      var user1 = TradeEntity(id: 1, name: "Trade1", uniqueId: "");
-      var user2 = TradeEntity(id: 2, name: "Trade2", uniqueId: "");
-
-      _mockingDropDownForTrade.addAll([
-        DropDownItem<TradeEntity>(title: "Trade 1", model: user1),
-        DropDownItem<TradeEntity>(title: "Trade 2", model: user2),
-      ]);
-    }
-
-    if (_mockingDropDownForJobTypes.isEmpty) {
-      var user1 = JobTypeEntity(id: 1, name: "JobType1", uniqueId: "");
-      var user2 = JobTypeEntity(id: 2, name: "JobType2", uniqueId: "");
-
-      _mockingDropDownForJobTypes.addAll([
-        DropDownItem<JobTypeEntity>(title: "JobType1", model: user1),
-        DropDownItem<JobTypeEntity>(title: "JobType2", model: user2),
-      ]);
-    }
-
-    if (_mockingDropDownForAssetClass.isEmpty) {
-      var user1 = AssetClassEntity(id: 1, name: "Asset 1", uniqueId: "");
-      var user2 = AssetClassEntity(id: 2, name: "Asset 2", uniqueId: "");
-
-      _mockingDropDownForAssetClass.addAll([
-        DropDownItem<AssetClassEntity>(title: "Asset 1", model: user1),
-        DropDownItem<AssetClassEntity>(title: "Asset 2", model: user2),
-      ]);
-    }
-
-    if (_mockingDropDownForCustomers.isEmpty) {
-      var user1 = CustomerEntity(
-        id: 1,
-        customerId: "CUST-001",
-        customerName: "Acme Corporation",
-        address1: "123 Main Street",
-        address2: "Suite 400",
-        address3: "Business Park",
-        address4: "City Center",
-        postCode: "12345",
-        contact: "Jane Smith",
-        emailAddress: "jane.smith@acmecorp.com",
-        telephone: "+1-555-123-4567",
-        accountManagerId: 101,
-        accountManagerName: "John Doe",
-        jobOrderNumberMandatory: true,
-        fcLibraryId: 201,
-        impactJobPriority: false,
-      );
-      var user2 = CustomerEntity(
-        id: 2,
-        customerId: "CUST-001",
-        customerName: "Me Corporation",
-        address1: "123 Main Street",
-        address2: "Suite 400",
-        address3: "Business Park",
-        address4: "City Center",
-        postCode: "12345",
-        contact: "Jane Smith",
-        emailAddress: "jane.smith@acmecorp.com",
-        telephone: "+1-555-123-4567",
-        accountManagerId: 101,
-        accountManagerName: "John Doe",
-        jobOrderNumberMandatory: true,
-        fcLibraryId: 201,
-        impactJobPriority: false,
-      );
-
-      _mockingDropDownForCustomers.addAll([
-        DropDownItem<CustomerEntity>(
-            title: user1.customerName ?? "", model: user1),
-        DropDownItem<CustomerEntity>(
-            title: user2.customerName ?? "", model: user2),
-      ]);
-    }
-
-    if (_mockingDropDownForSite.isEmpty) {
-      var user1 = SiteEntity(
-        id: 1,
-        name: "Main Office",
-        contact: "John Doe",
-        telephone: "+1-555-987-6543",
-        isOrderNumberMandatory: true,
-        customerAutoId: 1001,
-        customerId: "CUST-001",
-        customerStringId: "CUST-STR-001",
-        customer: "Acme Corporation",
-        emailAddress: "contact@acmecorp.com",
-        impactJobPriority: false,
-        fcLibraryId: 3001,
-        priorityId: 2,
-        priorityStringId: "PRI-002",
-        priorityDescription: "High Priority",
-        customerPriorityId: 3,
-        accountManagerId: 201,
-        accountManagerName: "Jane Smith",
-        customerPriorityStringId: "CUST-PRI-003",
-        customerPriorityDescription: "Urgent",
-        address1: "456 Industrial Road",
-        address2: "Building 7",
-        address3: "Business District",
-        address4: "Suite 1200",
-        postCode: "67890",
-        description: "Main operational site for the company.",
-        jobOrderNumberMandatory: true,
-      );
-
-      _mockingDropDownForSite.addAll([
-        DropDownItem<SiteEntity>(title: "Main Office", model: user1),
-      ]);
-    }
+    getTradesList("");
+    getJobTypesList();
+    getCustomerList();
+    getSites();
+    getAssetClasList();
   }
 
   RxList<DropDownItem> selectedTradeTags = <DropDownItem>[].obs;
@@ -220,16 +113,6 @@ class AddRuleController extends GetxController with ClientModule {
   RxList<DropDownItem> selectedAssetClassTags = <DropDownItem>[].obs;
   TextEditingController searchAssetClassController = TextEditingController();
   RxBool isAssetDropDownOpen = false.obs;
-
-  void toggleItemSelection(String item) {
-    if (selectedItems.contains(item)) {
-      selectedItems.remove(item);
-    } else {
-      selectedItems.add(item);
-    }
-    // Update the TextField content with selected items
-    editTradeController.text = selectedItems.join(', ');
-  }
 
   void onAddForm(List<CompanyFormEntity> forms) {
     formList.assignAll(forms);
@@ -262,6 +145,8 @@ class AddRuleController extends GetxController with ClientModule {
   void onInit() {
     super.onInit();
     editTradeController.text = '';
+    loadItems();
+
     editRuleNameController.addListener(() {
       editRuleName.value = editRuleNameController.text;
       _updateAddButtonState();
@@ -270,7 +155,6 @@ class AddRuleController extends GetxController with ClientModule {
     // Use ever to observe changes in selectedTrade and selectedJobType
     ever(selectedTradeTags, (_) => _updateAddButtonState());
     ever(selectedJobTypeTags, (_) => _updateAddButtonState());
-    loadItems();
   }
 
   TextEditingController getSearchController(FieldKey fieldKey) {
@@ -316,11 +200,11 @@ class AddRuleController extends GetxController with ClientModule {
   bool isSelected(DropDownItem item, FieldKey fieldKey) {
     switch (fieldKey) {
       case FieldKey.trade:
-        return selectedTradeTags.contains(item);
+        return selectedTradeIDs.contains(item.id.toString());
       case FieldKey.jobType:
-        return selectedJobTypeTags.contains(item);
+        return selectedJobTypeIDs.contains(item.id.toString());
       case FieldKey.asset:
-        return selectedAssetClassTags.contains(item);
+        return selectedAssetClassIDs.contains(item.id.toString());
       default:
         return false;
     }
@@ -354,36 +238,122 @@ class AddRuleController extends GetxController with ClientModule {
     }
   }
 
-// Utility method to return the dropdown map
+  // Utility method to return the dropdown map
   Map<FieldKey, RxBool> _getDropdownMap() {
     return {
       FieldKey.trade: isDropdownTradeOpen,
       FieldKey.jobType: isDropdownJobTypeOpen,
-      FieldKey.site: isDropDownSiteOpen,
-      FieldKey.customer: isDropdownCustomerOpen,
+      FieldKey.asset: isAssetDropDownOpen,
     };
   }
 
-  void _updateAddButtonState() {
-    isEnableAddButton.value = selectedTradeTags.isNotEmpty &&
-        selectedJobTypeTags.isNotEmpty &&
-        editRuleName.value.isNotEmpty &&
-        errorMessage.value.isEmpty;
+  Future<void> getTradesList(String searchFilter) async {
+    try {
+      final List<TradeEntity> response =
+          await searchTradeUseCase.execute(searchFilter);
+      _dropDownListTrades.clear();
+      for (var item in response) {
+        _dropDownListTrades.add(
+          DropDownItem<TradeEntity>(
+            id: item.uniqueId ?? "",
+            title: item.name ?? "",
+            model: item,
+          ),
+        );
+      }
+    } catch (e) {
+      errorMessage.value = 'Failed to load trades: $e';
+    }
+  }
+
+  Future<void> getJobTypesList() async {
+    try {
+      final List<JobTypeEntity> response =
+          await searchJobTypesUseCase.execute(null);
+      _dropDownJobTypesList.clear();
+      for (var item in response) {
+        _dropDownJobTypesList.add(
+          DropDownItem<JobTypeEntity>(
+            id: item.uniqueId ?? "",
+            title: item.name ?? "",
+            model: item,
+          ),
+        );
+      }
+    } catch (e) {
+      errorMessage.value = 'Failed to load job types: $e';
+    }
+  }
+
+  Future<void> getCustomerList() async {
+    try {
+      final List<CustomerEntity> response =
+          await searchCustomerUseCase.execute(null);
+      _dropdownListCustomer.clear();
+      for (var item in response) {
+        _dropdownListCustomer.add(
+          DropDownItem<CustomerEntity>(
+            id: item.id.toString(),
+            title: item.name ?? "",
+            model: item,
+          ),
+        );
+      }
+    } catch (e) {
+      errorMessage.value = 'Failed to load customers: $e';
+    }
+  }
+
+  Future<void> getSites() async {
+    try {
+      final List<SiteEntity> response = await searchSiteUseCase.execute(null);
+      _dropDownListForSite.clear();
+      for (var item in response) {
+        _dropDownListForSite.add(
+          DropDownItem<SiteEntity>(
+            id: item.id.toString(),
+            title: item.name ?? "",
+            model: item,
+          ),
+        );
+      }
+    } catch (e) {
+      errorMessage.value = 'Failed to load sites: $e';
+    }
+  }
+
+  Future<void> getAssetClasList() async {
+    try {
+      final List<AssetClassEntity> response =
+          await searchAssetClassUseCase.execute(null);
+      _dropDownListAssetClass.clear();
+      for (var item in response) {
+        _dropDownListAssetClass.add(
+          DropDownItem<AssetClassEntity>(
+            id: item.uniqueId ?? "",
+            title: item.name ?? "",
+            model: item,
+          ),
+        );
+      }
+    } catch (e) {
+      errorMessage.value = 'Failed to load asset classes: $e';
+    }
   }
 
   void validateRuleName() {
-    String text = editRuleNameController.text;
-
-    if (text.isEmpty) {
+    if (editRuleName.value.isEmpty) {
       isRuleNameError.value = true;
-      errorMessage.value = 'This field is required.';
-    } else if (text.length > 255) {
-      isRuleNameError.value = true;
-      errorMessage.value = 'The maximum character limit is 255.';
-    } else {
-      isRuleNameError.value = false;
-      errorMessage.value = '';
+      return;
     }
+    isRuleNameError.value = false;
+  }
+
+  void _updateAddButtonState() {
+    isEnableAddButton.value = !isRuleNameError.value &&
+        editRuleName.value.isNotEmpty &&
+        selectedTradeIDs.isNotEmpty &&
+        selectedJobTypeIDs.isNotEmpty;
   }
 
   void updateSelection(RadioOption radioSelect) {
@@ -392,6 +362,7 @@ class AddRuleController extends GetxController with ClientModule {
     } else {
       isAssetVisible.value = true;
     }
+    handleTouchOutside();
   }
 
   void onPress() {
@@ -400,29 +371,40 @@ class AddRuleController extends GetxController with ClientModule {
   }
 
   Future<void> addRule() async {
-    final tradeGuids =
-        selectedTradeTags.map((dropDown) => dropDown.title).toList();
-    final jobTypeIds = selectedJobTypeTags
-        .map((dropDown) => int.parse(dropDown.title))
-        .toList();
-    final assetClassId =
-        selectedAssetClassTags.map((dropDown) => dropDown.title).toList();
-
-    await addRuleUseCase.execute(RuleRequest(
-      name: editRuleName.value,
-      siteId: int.parse(selectedSite.value),
-      customerId: int.parse(selectedCustomer.value),
-      forms: List.empty(),
-      tradeGuids: tradeGuids,
-      jobTypeIds: jobTypeIds,
-      assetClassId: 0,
-    ));
+    final response = await addRuleUseCase.execute(RuleRequest(
+        name: editRuleNameController.text.toString(),
+        jobTypeIds: selectedJobTypeTags
+            .map((tag) => (tag.model as JobTypeEntity).id)
+            .whereType<int>()
+            .toList(),
+        assetClassId: selectedAssetClassTags
+            .map((tag) => (tag.model as AssetClassEntity).id)
+            .whereType<int>()
+            .toList(),
+        tradeGuids: selectedTradeTags
+            .map((tag) => (tag.model as TradeEntity).uniqueId)
+            .whereType<String>() // Filters out any null values, ensuring a List<String>
+            .toList(),
+        customerId: int.parse(selectedCustomer.value),
+        siteId: int.parse(selectedSite.value),
+        forms: formList
+            .map((form) => CompanyFormRequest(
+                id: form.formId,
+                isRequiredOnAsset: form.isAsset,
+                isRequiredOnVisit: form.isVisit,
+                showOns: form.showOnEntities
+                    ?.map((showOn) => showOn.id.toString())
+                    .toList()))
+            .toList()));
   }
 
   @override
   void onClose() {
-    editRuleNameController.dispose();
     editTradeController.dispose();
+    editRuleNameController.dispose();
+    searchTradeController.dispose();
+    searchJobTypeController.dispose();
+    searchAssetClassController.dispose();
     super.onClose();
   }
 }

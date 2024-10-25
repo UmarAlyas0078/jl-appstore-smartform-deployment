@@ -197,15 +197,15 @@ class RuleDetailController extends GetxController with ClientModule {
     editRuleNameController.text = ruleDetail.value?.name ?? '';
     if (_mockingDropDownForTrade.isEmpty) {
       _mockingDropDownForTrade.addAll(ruleDetail.value!.trades!
-          .map(
-              (e) => DropDownItem<JobTypeEntity>(title: e.name ?? '', model: e))
+          .map((e) => DropDownItem<JobTypeEntity>(
+              id: e.uniqueId ?? "", title: e.name ?? '', model: e))
           .toList());
     }
 
     if (_mockingDropDownForJobTypes.isEmpty) {
       _mockingDropDownForJobTypes.addAll(ruleDetail.value!.jobTypes!
-          .map(
-              (e) => DropDownItem<JobTypeEntity>(title: e.name ?? '', model: e))
+          .map((e) => DropDownItem<JobTypeEntity>(
+              id: e.uniqueId ?? "", title: e.name ?? '', model: e))
           .toList());
     }
 
@@ -214,8 +214,10 @@ class RuleDetailController extends GetxController with ClientModule {
       var user2 = AssetClassEntity(id: 2, name: "Asset 2", uniqueId: "");
 
       _mockingDropDownForAssetClass.addAll([
-        DropDownItem<AssetClassEntity>(title: "Asset 1", model: user1),
-        DropDownItem<AssetClassEntity>(title: "Asset 2", model: user2),
+        DropDownItem<AssetClassEntity>(
+            id: user1.uniqueId.toString(), title: "Asset 1", model: user1),
+        DropDownItem<AssetClassEntity>(
+            id: user1.uniqueId.toString(), title: "Asset 2", model: user2),
       ]);
     }
 

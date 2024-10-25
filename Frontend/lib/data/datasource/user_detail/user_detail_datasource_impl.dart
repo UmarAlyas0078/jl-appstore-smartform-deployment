@@ -16,11 +16,13 @@ class UserDetailDataSourceImpl implements UserDetailDataSource {
     try {
       final response = await apiClient.getUserDetail(AppStorage.instance.email);
       final userDetailResponse = response.data;
+      print("AAAAAAA $userDetailResponse");
       if (userDetailResponse != null) {
         _storePersonalData(userDetailResponse.first);
         return userDetailResponse.first;
       }
     } on DioException catch (error) {
+      print("AAAAAAA $error");
       throw BaseErrorResponse.handleErrorResponse(error);
     }
     return null;
