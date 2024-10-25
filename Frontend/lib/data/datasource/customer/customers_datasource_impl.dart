@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:smart_form_deployment/data/api/response/base_response.dart';
-import 'package:smart_form_deployment/data/api/response/customer_response.dart';
 import 'package:smart_form_deployment/data/api/response/form_rules_response.dart';
+import 'package:smart_form_deployment/data/api/response/search_customer_response.dart';
 import 'package:smart_form_deployment/data/datasource/customer/customers_datasource.dart';
 
 import '../../api/api_client/api_client_type.dart';
@@ -15,7 +15,8 @@ class CustomersDatasourceImpl implements CustomersDatasource {
   CustomersDatasourceImpl({required this.apiClientIgnoreToken});
 
   @override
-  Future<List<CustomerResponse>?> getCustomers(String searchFilter) async {
+  Future<List<SearchCustomerResponse>?> getCustomers(
+      String searchFilter) async {
     try {
       final response = await apiClientIgnoreToken.getCustomers(searchFilter);
       return response.data;
@@ -25,17 +26,7 @@ class CustomersDatasourceImpl implements CustomersDatasource {
   }
 
   @override
-  Future<List<CustomerResponse>?> getSites(String searchFilter) async{
-    try {
-      final response = await apiClientIgnoreToken.getSites(searchFilter);
-      return response.data;
-    } on DioException catch (error) {
-      throw BaseErrorResponse.handleErrorResponse(error);
-    }
-  }
-
-  @override
-  Future<List<CustomerResponse>?> getJobType(String searchFilter)  async{
+  Future<List<SearchCustomerResponse>?> getJobType(String searchFilter) async {
     try {
       final response = await apiClientIgnoreToken.getJobType(searchFilter);
       return response.data;
@@ -45,7 +36,7 @@ class CustomersDatasourceImpl implements CustomersDatasource {
   }
 
   @override
-  Future<List<CustomerResponse>?> getJobTrade(String searchFilter) async {
+  Future<List<SearchCustomerResponse>?> getJobTrade(String searchFilter) async {
     try {
       final response = await apiClientIgnoreToken.getJobTrade(searchFilter);
       return response.data;
@@ -55,7 +46,8 @@ class CustomersDatasourceImpl implements CustomersDatasource {
   }
 
   @override
-  Future<List<CustomerResponse>?> getAssetsClass(String searchFilter) async {
+  Future<List<SearchCustomerResponse>?> getAssetsClass(
+      String searchFilter) async {
     try {
       final response = await apiClientIgnoreToken.getAssetsClass(searchFilter);
       return response.data;
@@ -65,7 +57,8 @@ class CustomersDatasourceImpl implements CustomersDatasource {
   }
 
   @override
-  Future<BasePagingResponse<FormRulesResponse>> getFormRules(FindAllFormRulesRequest request) async {
+  Future<BasePagingResponse<FormRulesResponse>> getFormRules(
+      FindAllFormRulesRequest request) async {
     try {
       var queryParameters = request.toQueryParameters();
       final response = await apiClientIgnoreToken.getFormRules(
@@ -88,6 +81,16 @@ class CustomersDatasourceImpl implements CustomersDatasource {
   Future<DeleteFormRuleFlag?> deleteFormRule(int id) async {
     try {
       final response = await apiClientIgnoreToken.deleteFormRule(id);
+      return response.data;
+    } on DioException catch (error) {
+      throw BaseErrorResponse.handleErrorResponse(error);
+    }
+  }
+
+  @override
+  Future<List<SearchCustomerResponse>?> getSites(String searchFilter) async {
+    try {
+      final response = await apiClientIgnoreToken.getSites(searchFilter);
       return response.data;
     } on DioException catch (error) {
       throw BaseErrorResponse.handleErrorResponse(error);

@@ -1,12 +1,13 @@
-import 'package:smart_form_deployment/data/api/response/customer_response.dart';
 import 'package:smart_form_deployment/domain/entity/customer_entity.dart';
 
+import '../api/response/search_customer_response.dart';
+
 class CustomerMapper {
-  static CustomerEntity toCustomerEntity(CustomerResponse response) {
+  static CustomerEntity toCustomerEntity(SearchCustomerResponse response) {
     return CustomerEntity(
-      id: response.id,
-      name: response.name,
-      uniqueId: response.uniqueId,
+      id: response.id ?? 0,
+      name: response.name ?? '',
+      uniqueId: response.uniqueId ?? '',
     );
   }
 }

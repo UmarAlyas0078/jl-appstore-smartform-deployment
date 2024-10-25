@@ -3,6 +3,9 @@ import 'package:smart_form_deployment/data/datasource/customer/customers_datasou
 import 'package:smart_form_deployment/data/datasource/rule/rule_datasource_impl.dart';
 import 'package:smart_form_deployment/data/datasource/user_detail/user_detail_datasource.dart';
 import 'package:smart_form_deployment/data/datasource/user_detail/user_detail_datasource_impl.dart';
+import '../data/datasource/form/company_form_datasource.dart';
+import '../data/datasource/form/company_form_datasource_impl.dart';
+import '../data/datasource/rule/rule_datasource.dart';
 import 'client_module.dart';
 
 mixin DatasourceModule on ClientModule {

@@ -175,14 +175,14 @@ class _APIClientType implements APIClientType {
   }
 
   @override
-  Future<BaseListResponse<SearchSiteResponse>> getSites(
+  Future<BaseListResponse<SearchCustomerResponse>> getSites(
       String customerId) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'searchFilter': customerId};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options =
-        _setStreamType<BaseListResponse<SearchSiteResponse>>(Options(
+        _setStreamType<BaseListResponse<SearchCustomerResponse>>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
@@ -199,11 +199,11 @@ class _APIClientType implements APIClientType {
               baseUrl,
             )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late BaseListResponse<SearchSiteResponse> _value;
+    late BaseListResponse<SearchCustomerResponse> _value;
     try {
-      _value = BaseListResponse<SearchSiteResponse>.fromJson(
+      _value = BaseListResponse<SearchCustomerResponse>.fromJson(
         _result.data!,
-        (json) => SearchSiteResponse.fromJson(json as Map<String, dynamic>),
+        (json) => SearchCustomerResponse.fromJson(json as Map<String, dynamic>),
       );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
@@ -444,34 +444,35 @@ class _APIClientType implements APIClientType {
   }
 
   @override
-  Future<BaseListResponse<CustomerResponse>> getCustomers(
+  Future<BaseListResponse<SearchCustomerResponse>> getJobType(
       String searchFilter) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'searchFilter': searchFilter};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<BaseListResponse<CustomerResponse>>(Options(
+    final _options =
+        _setStreamType<BaseListResponse<SearchCustomerResponse>>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
     )
-        .compose(
-          _dio.options,
-          '/api/Customer',
-          queryParameters: queryParameters,
-          data: _data,
-        )
-        .copyWith(
-            baseUrl: _combineBaseUrls(
-          _dio.options.baseUrl,
-          baseUrl,
-        )));
+            .compose(
+              _dio.options,
+              '/api/JobType',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(
+                baseUrl: _combineBaseUrls(
+              _dio.options.baseUrl,
+              baseUrl,
+            )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late BaseListResponse<CustomerResponse> _value;
+    late BaseListResponse<SearchCustomerResponse> _value;
     try {
-      _value = BaseListResponse<CustomerResponse>.fromJson(
+      _value = BaseListResponse<SearchCustomerResponse>.fromJson(
         _result.data!,
-        (json) => CustomerResponse.fromJson(json as Map<String, dynamic>),
+        (json) => SearchCustomerResponse.fromJson(json as Map<String, dynamic>),
       );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
@@ -481,34 +482,35 @@ class _APIClientType implements APIClientType {
   }
 
   @override
-  Future<BaseListResponse<CustomerResponse>> getSites(
+  Future<BaseListResponse<SearchCustomerResponse>> getJobTrade(
       String searchFilter) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'searchFilter': searchFilter};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<BaseListResponse<CustomerResponse>>(Options(
+    final _options =
+        _setStreamType<BaseListResponse<SearchCustomerResponse>>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
     )
-        .compose(
-          _dio.options,
-          '/api/Site',
-          queryParameters: queryParameters,
-          data: _data,
-        )
-        .copyWith(
-            baseUrl: _combineBaseUrls(
-          _dio.options.baseUrl,
-          baseUrl,
-        )));
+            .compose(
+              _dio.options,
+              '/api/Trade',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(
+                baseUrl: _combineBaseUrls(
+              _dio.options.baseUrl,
+              baseUrl,
+            )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late BaseListResponse<CustomerResponse> _value;
+    late BaseListResponse<SearchCustomerResponse> _value;
     try {
-      _value = BaseListResponse<CustomerResponse>.fromJson(
+      _value = BaseListResponse<SearchCustomerResponse>.fromJson(
         _result.data!,
-        (json) => CustomerResponse.fromJson(json as Map<String, dynamic>),
+        (json) => SearchCustomerResponse.fromJson(json as Map<String, dynamic>),
       );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
@@ -518,108 +520,35 @@ class _APIClientType implements APIClientType {
   }
 
   @override
-  Future<BaseListResponse<CustomerResponse>> getJobType(
+  Future<BaseListResponse<SearchCustomerResponse>> getAssetsClass(
       String searchFilter) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'searchFilter': searchFilter};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<BaseListResponse<CustomerResponse>>(Options(
+    final _options =
+        _setStreamType<BaseListResponse<SearchCustomerResponse>>(Options(
       method: 'GET',
       headers: _headers,
       extra: _extra,
     )
-        .compose(
-          _dio.options,
-          '/api/JobType',
-          queryParameters: queryParameters,
-          data: _data,
-        )
-        .copyWith(
-            baseUrl: _combineBaseUrls(
-          _dio.options.baseUrl,
-          baseUrl,
-        )));
+            .compose(
+              _dio.options,
+              '/api/AssetClass',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(
+                baseUrl: _combineBaseUrls(
+              _dio.options.baseUrl,
+              baseUrl,
+            )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late BaseListResponse<CustomerResponse> _value;
+    late BaseListResponse<SearchCustomerResponse> _value;
     try {
-      _value = BaseListResponse<CustomerResponse>.fromJson(
+      _value = BaseListResponse<SearchCustomerResponse>.fromJson(
         _result.data!,
-        (json) => CustomerResponse.fromJson(json as Map<String, dynamic>),
-      );
-    } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
-      rethrow;
-    }
-    return _value;
-  }
-
-  @override
-  Future<BaseListResponse<CustomerResponse>> getJobTrade(
-      String searchFilter) async {
-    final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{r'searchFilter': searchFilter};
-    final _headers = <String, dynamic>{};
-    const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<BaseListResponse<CustomerResponse>>(Options(
-      method: 'GET',
-      headers: _headers,
-      extra: _extra,
-    )
-        .compose(
-          _dio.options,
-          '/api/Trade',
-          queryParameters: queryParameters,
-          data: _data,
-        )
-        .copyWith(
-            baseUrl: _combineBaseUrls(
-          _dio.options.baseUrl,
-          baseUrl,
-        )));
-    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late BaseListResponse<CustomerResponse> _value;
-    try {
-      _value = BaseListResponse<CustomerResponse>.fromJson(
-        _result.data!,
-        (json) => CustomerResponse.fromJson(json as Map<String, dynamic>),
-      );
-    } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
-      rethrow;
-    }
-    return _value;
-  }
-
-  @override
-  Future<BaseListResponse<CustomerResponse>> getAssetsClass(
-      String searchFilter) async {
-    final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{r'searchFilter': searchFilter};
-    final _headers = <String, dynamic>{};
-    const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<BaseListResponse<CustomerResponse>>(Options(
-      method: 'GET',
-      headers: _headers,
-      extra: _extra,
-    )
-        .compose(
-          _dio.options,
-          '/api/AssetClass',
-          queryParameters: queryParameters,
-          data: _data,
-        )
-        .copyWith(
-            baseUrl: _combineBaseUrls(
-          _dio.options.baseUrl,
-          baseUrl,
-        )));
-    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late BaseListResponse<CustomerResponse> _value;
-    try {
-      _value = BaseListResponse<CustomerResponse>.fromJson(
-        _result.data!,
-        (json) => CustomerResponse.fromJson(json as Map<String, dynamic>),
+        (json) => SearchCustomerResponse.fromJson(json as Map<String, dynamic>),
       );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);

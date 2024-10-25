@@ -14,8 +14,6 @@ import '../request/company_form_request.dart';
 import '../response/delete_company_form_response.dart';
 import '../response/get_company_form_response.dart';
 import '../response/search_customer_response.dart';
-import '../response/search_site_response.dart';
-import '../response/customer_response.dart';
 import '../response/delete_form_rule_response.dart';
 import '../response/form_rules_response.dart';
 
@@ -43,7 +41,7 @@ abstract class APIClientType {
       @retrofit.Query('searchFilter') String searchTerm);
 
   @retrofit.GET('/api/Site')
-  Future<BaseListResponse<SearchSiteResponse>> getSites(
+  Future<BaseListResponse<SearchCustomerResponse>> getSites(
       @retrofit.Query('searchFilter') String customerId);
 
   @retrofit.GET('/api/Form/GetCompanyForms')
@@ -71,29 +69,17 @@ abstract class APIClientType {
   @retrofit.GET('/api/User')
   Future<BaseListResponse<UserDetailResponse>> getUserDetail(
       @retrofit.Query('email') String email);
-  @retrofit.GET('/user')
-  Future<BaseResponse<UserDetailResponse>> getUserDetail(
-    @retrofit.Query('email') String email,
-  );
-
-  @retrofit.GET('/api/Customer')
-  Future<BaseListResponse<CustomerResponse>> getCustomers(
-      @retrofit.Query('searchFilter') String searchFilter);
-
-  @retrofit.GET('/api/Site')
-  Future<BaseListResponse<CustomerResponse>> getSites(
-      @retrofit.Query('searchFilter') String searchFilter);
 
   @retrofit.GET('/api/JobType')
-  Future<BaseListResponse<CustomerResponse>> getJobType(
+  Future<BaseListResponse<SearchCustomerResponse>> getJobType(
       @retrofit.Query('searchFilter') String searchFilter);
 
   @retrofit.GET('/api/Trade')
-  Future<BaseListResponse<CustomerResponse>> getJobTrade(
+  Future<BaseListResponse<SearchCustomerResponse>> getJobTrade(
       @retrofit.Query('searchFilter') String searchFilter);
 
   @retrofit.GET('/api/AssetClass')
-  Future<BaseListResponse<CustomerResponse>> getAssetsClass(
+  Future<BaseListResponse<SearchCustomerResponse>> getAssetsClass(
       @retrofit.Query('searchFilter') String searchFilter);
 
   @retrofit.GET('/api/Rule/SearchRule')
