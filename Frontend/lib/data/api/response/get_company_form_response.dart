@@ -1,3 +1,13 @@
+class CompanyFormPagingResponse {
+  final List<GetCompanyFormResponse>? companyForms;
+  final int? totalForms;
+
+  CompanyFormPagingResponse({
+    required this.companyForms,
+    required this.totalForms,
+  });
+}
+
 class GetCompanyFormResponse {
   int? formId;
   String? uniqueId;

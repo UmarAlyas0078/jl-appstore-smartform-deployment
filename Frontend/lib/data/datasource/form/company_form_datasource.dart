@@ -7,7 +7,7 @@ import 'package:smart_form_deployment/data/api/response/get_company_form_respons
 import '../../api/request/delete_company_form_request.dart';
 
 abstract class CompanyFormDatasource {
-  Future<List<GetCompanyFormResponse>?> getCompanyForms(
+  Future<CompanyFormPagingResponse?> getCompanyForms(
       GetCompanyFormRequest request);
 
   Future<CompanyFormResponse?> addCompanyForm(CompanyFormRequest request);
