@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:smart_form_deployment/app/config/app_colors.dart';
 import 'package:smart_form_deployment/app/config/app_icon.dart';
 import 'package:smart_form_deployment/app/services/app_get_view_stateful.dart';
+import 'package:smart_form_deployment/presentation/add_rule/add_form/add_form_controller.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/add_form_button.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/app_text_builder.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/custom_drop_down.dart';
@@ -10,16 +11,16 @@ import 'package:smart_form_deployment/presentation/custom_widget/error_notificat
 import 'package:smart_form_deployment/presentation/custom_widget/radio_group_select.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/tag_select_widget.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/text_field_no_drop_down.dart';
-import 'package:smart_form_deployment/presentation/model/drop_down_item.dart';
 import 'package:smart_form_deployment/presentation/widgets/app_text.dart';
 
+import '../../app/config/app_enum.dart';
 import '../../app/services/responsive.dart';
 import '../../di/client_module.dart';
+import '../../domain/entity/company_form_entity.dart';
 import '../add_rule/add_form/add_form_pop_up.dart';
 import '../custom_widget/bottom_nav_bar.dart';
 import '../custom_widget/overlay_manager.dart';
 import '../custom_widget/table_common_widget.dart';
-import 'add_form/add_form_controller.dart';
 import 'add_rule_controller.dart';
 
 class AddRulePage extends GetStatefulWidget<AddRuleController> {
@@ -33,7 +34,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
   AddRuleController get addRuleController => widget.controller;
   late ScrollController _scrollController;
 
-  List<FormModel> get _formList => addRuleController.formList.toList();
+  List<CompanyFormEntity> get _formList => addRuleController.formList.toList();
 
   int get _jobForm => _formList.length;
 
@@ -101,6 +102,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
           const SizedBox(height: 12),
           // Rule Name edit text
           RuleNameTextField(
+            controller: addRuleController.editRuleNameController,
             isError: addRuleController.isRuleNameError,
             validateRuleName: addRuleController.validateRuleName,
             onClearPress: addRuleController.onPress,
@@ -145,8 +147,12 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildActionColumn('Customer', addRuleController.selectedCustomer,
-            addRuleController.isDropdownCustomerOpen, FieldKey.customer),
+        _buildActionColumn(
+          'Customer',
+          addRuleController.selectedCustomer,
+          addRuleController.isDropdownCustomerOpen,
+          FieldKey.customer,
+        ),
         const SizedBox(width: 25),
         _buildActionColumn(
           'Site',
@@ -171,9 +177,10 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
   // Method for creating a Column for Asset
   Widget _buildAssetField(String title) {
     return _buildColumn(
-      title,
-      isMandatory: true,
-      child: _buildTextEditAssetSection(),
+      'Assets Class',
+      child: const TagSelectorWidget(
+        fieldKey: FieldKey.asset,
+      ),
     );
   }
 
@@ -200,84 +207,97 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
           borderRadius: BorderRadius.circular(6),
           color: Colors.white,
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center, // Center vertically
-          children: [
-            Expanded(
-              child: Obx(() {
-                return TextField(
-                  controller: TextEditingController(text: textRx.value),
-                  decoration: InputDecoration(
-                    hintText: hintText,
-                    border: InputBorder.none,
-                    hintStyle: AppTextBuilder.buildTextStyle(AppColors.grey60),
-                    contentPadding: const EdgeInsets.symmetric(
-                      vertical: 12,
-                      horizontal: 12,
+        child: IntrinsicHeight(
+          // Ensure that the container takes up the full height of its children
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            // Stretch items to match height
+            children: [
+              Expanded(
+                child: Obx(() {
+                  return TextField(
+                    controller: TextEditingController(text: textRx.value),
+                    decoration: InputDecoration(
+                      hintText: hintText,
+                      border: InputBorder.none,
+                      hintStyle:
+                          AppTextBuilder.buildTextStyle(AppColors.grey60),
+                      contentPadding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                        horizontal: 12,
+                      ),
+                      suffixIcon: textRx.value.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear),
+                              onPressed: () {
+                                textRx.value = ''; // Clear the text
+                              },
+                            )
+                          : null, // Only show the clear icon when there's text
                     ),
-                    suffixIcon: textRx.value.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear),
-                            onPressed: () {
-                              textRx.value = ''; // Clear the text
-                            },
-                          )
-                        : null, // Only show the clear icon when there's text
-                  ),
-                  style: AppTextBuilder.buildTextStyle(AppColors.black),
-                  cursorColor: AppColors.black,
-                  readOnly: false,
+                    style: AppTextBuilder.buildTextStyle(AppColors.black),
+                    cursorColor: AppColors.black,
+                    readOnly: false,
+                    onTap: () {
+                      _handleDropdownTap(
+                        dropdownKey,
+                        context,
+                        textRx,
+                        dropDownIcon,
+                        key,
+                      );
+                    },
+                    onChanged: (value) {
+                      textRx.value = value; // Update observable on text change
+                    },
+                  );
+                }),
+              ),
+
+              // Divider between TextField and Icon
+              Container(
+                width: 1.5, // Set the width of the divider
+                color: Colors.grey[300], // Set the color of the divider
+              ),
+
+              // Icon Section
+              Obx(() {
+                return GestureDetector(
                   onTap: () {
-                    _handleDropdownTap(
-                      dropdownKey,
-                      context,
-                      textRx,
-                      dropDownIcon,
-                      key,
-                    );
+                    if (dropDownIcon.value) {
+                      dropDownIcon.value = false;
+                      OverlayManager().overlayDropDownWidget.removeOverlay();
+                    } else {
+                      dropDownIcon.value = true;
+                      _handleDropdownTap(
+                        dropdownKey,
+                        context,
+                        textRx,
+                        dropDownIcon,
+                        key,
+                      );
+                    }
                   },
-                  onChanged: (value) {
-                    textRx.value = value; // Update observable on text change
-                  },
+                  child: isLoading.value
+                      ? const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: CircularProgressIndicator(
+                            backgroundColor: AppColors.grey30,
+                            strokeWidth: 2.0,
+                          ),
+                        )
+                      : Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Icon(
+                            dropDownIcon.value
+                                ? Icons.arrow_drop_up
+                                : Icons.arrow_drop_down,
+                          ),
+                        ),
                 );
               }),
-            ),
-            Obx(() {
-              return GestureDetector(
-                onTap: () {
-                  if (dropDownIcon.value) {
-                    dropDownIcon.value = false;
-                    OverlayManager().overlayDropDownWidget.removeOverlay();
-                  } else {
-                    dropDownIcon.value = true;
-                    _handleDropdownTap(
-                      dropdownKey,
-                      context,
-                      textRx,
-                      dropDownIcon,
-                      key,
-                    );
-                  }
-                },
-                child: isLoading.value
-                    ? const Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: CircularProgressIndicator(
-                          backgroundColor: AppColors.grey30,
-                          strokeWidth: 2.0,
-                        ),
-                      )
-                    : Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Icon(
-                          dropDownIcon.value
-                              ? Icons.arrow_drop_up
-                              : Icons.arrow_drop_down,
-                        ),
-                      ),
-              );
-            }),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -287,25 +307,16 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
       RxString value, RxBool dropdownIcon, FieldKey key) {
     addRuleController.setOffAnotherDropDown(key);
     OverlayManager().overlayDropDownWidget.showOverlay(
+          fieldKey: key,
           menu: MenuDropDown.single,
           context: context,
           buttonKey: dropdownKey,
-          items: mockItems(),
+          items: addRuleController.getMockingDropDownByFieldKey(key),
           onItemSelect: (selectedItem, isCheck) {
             value.value = selectedItem.title;
             dropdownIcon.value = false;
           },
         );
-  }
-
-// Specific method for building the asset section
-  Widget _buildTextEditAssetSection() {
-    return _buildTextFieldWithDropdown(
-      addRuleController.selectedAsset,
-      addRuleController.isDropdownCustomerOpen,
-      'Select options',
-      FieldKey.asset,
-    );
   }
 
 // Specific method for text view with an option
@@ -408,33 +419,37 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
 
 // Helper method to create the job forms row
   Widget _buildJobFormsRow() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Row(
+    return Obx(() => Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            AppTextBuilder.textViewTrigger('Job Forms'),
-            const SizedBox(width: 3),
-            AppTextBuilder.semiBoldTitle('($_jobForm)', AppColors.grey30),
-          ],
-        ),
-        const SizedBox(width: 10),
-        AddFormsButton(
-          onPressed: () async {
-            await showDialog(
-              context: context,
-              builder: (BuildContext context) {
-                return AddFormPopUp(
-                  onAddForm: (formList) {
-                    addRuleController.onAddForm(formList);
-                  },
-                );
+            Row(
+              children: [
+                AppTextBuilder.textViewTrigger('Job Forms'),
+                const SizedBox(width: 3),
+                AppTextBuilder.semiBoldTitle('($_jobForm)', AppColors.grey30),
+              ],
+            ),
+            const SizedBox(width: 10),
+            AddFormsButton(
+              onPressed: () async {
+                final controller = Get.find<AddFormController>();
+                await controller.requestGetForms(page: 1, pSize: 10);
+                if (mounted) {
+                  await showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return AddFormPopUp(
+                        onAddForm: (formList) {
+                          addRuleController.onAddForm(formList);
+                        },
+                      );
+                    },
+                  );
+                }
               },
-            );
-          },
-        ),
-      ],
-    );
+            ),
+          ],
+        ));
   }
 
   final ScrollController _scrollHorizontal = ScrollController();
@@ -503,21 +518,21 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                         .map((e) => DataRow(
                               cells: [
                                 dataCell(
-                                  value: e.formName,
+                                  value: e.name ?? '',
                                   width: 328,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 dataCell(
-                                  value: e.type,
+                                  value: e.type ?? '',
                                   width: 96,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 DataCell(
                                   SizedBox(
                                     width: 40,
-                                    child: e.requiredAsset != null
+                                    child: e.isAsset != null
                                         ? cellCheckBox(
-                                            value: e.requiredAsset,
+                                            value: e.isAsset,
                                             onChanged: (v) {
                                               addRuleController
                                                   .setSelectedAssets(
@@ -529,9 +544,9 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                                 DataCell(
                                   SizedBox(
                                     width: 40,
-                                    child: e.requiredVisit != null
+                                    child: e.isVisit != null
                                         ? cellCheckBox(
-                                            value: e.requiredVisit,
+                                            value: e.isVisit,
                                             onChanged: (v) {
                                               addRuleController
                                                   .setSelectedVisit(
@@ -546,38 +561,49 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: Wrap(
-                                          crossAxisAlignment:
-                                              WrapCrossAlignment.center,
-                                          runSpacing: 2,
-                                          spacing: 2,
-                                          children: [
-                                            // Display the chips in the row
-                                            ...e.showOn.map((s) => Chip(
-                                                  backgroundColor:
-                                                      AppColors.green8DB,
-                                                  padding:
-                                                      const EdgeInsets.all(4),
-                                                  label: AppText.primary(
-                                                    s,
-                                                    fontSize: 13.0,
-                                                    color: AppColors.whiteF5,
-                                                  ),
-                                                  shape: RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            4), // Set the border radius here
-                                                  ),
-                                                  deleteIconColor:
-                                                      AppColors.whiteF5,
-                                                  deleteIcon: const Icon(
-                                                    Icons.close,
-                                                    size: 14,
-                                                  ),
-                                                  onDeleted: () {},
-                                                )),
-                                          ],
-                                        ),
+                                        child: e.showOnEntities != null
+                                            ? Wrap(
+                                                crossAxisAlignment:
+                                                    WrapCrossAlignment.center,
+                                                runSpacing: 2,
+                                                spacing: 2,
+                                                children: [
+                                                  // Display the chips in the row
+                                                  ...e.showOnEntities!
+                                                      .map((s) => Chip(
+                                                            backgroundColor:
+                                                                AppColors
+                                                                    .green8DB,
+                                                            padding:
+                                                                const EdgeInsets
+                                                                    .all(4),
+                                                            label:
+                                                                AppText.primary(
+                                                              s.name ?? '',
+                                                              fontSize: 13.0,
+                                                              color: AppColors
+                                                                  .whiteF5,
+                                                            ),
+                                                            shape:
+                                                                RoundedRectangleBorder(
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(
+                                                                          4), // Set the border radius here
+                                                            ),
+                                                            deleteIconColor:
+                                                                AppColors
+                                                                    .whiteF5,
+                                                            deleteIcon:
+                                                                const Icon(
+                                                              Icons.close,
+                                                              size: 14,
+                                                            ),
+                                                            onDeleted: () {},
+                                                          )),
+                                                ],
+                                              )
+                                            : const SizedBox.shrink(),
                                       ),
                                       IconButton(
                                         onPressed: () {

@@ -4,6 +4,7 @@ import 'package:smart_form_deployment/presentation/custom_widget/custom_drop_dow
 import 'package:smart_form_deployment/presentation/model/drop_down_item.dart';
 
 import '../../app/config/app_colors.dart';
+import '../../app/config/app_enum.dart';
 import '../add_rule/add_rule_controller.dart';
 import 'app_text_builder.dart';
 import 'overlay_manager.dart';
@@ -19,7 +20,7 @@ class TagSelectorWidget extends StatefulWidget {
 
 class _TagSelectorWidgetState extends State<TagSelectorWidget>
     with TickerProviderStateMixin {
-  final AddRuleController controller = Get.put(AddRuleController());
+  final AddRuleController controller = Get.find();
 
   final GlobalKey globalKey = GlobalKey();
 
@@ -35,17 +36,22 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
     initAnimationState();
   }
 
-  void _handleDropdownTap(GlobalKey dropdownKey, BuildContext context,
-      RxBool dropdownIcon, FieldKey fieldKey) {
+  void _handleDropdownTap(
+    GlobalKey dropdownKey,
+    BuildContext context,
+    RxBool dropdownIcon,
+    FieldKey fieldKey,
+  ) {
     dropdownIcon.value = !dropdownIcon.value;
 
     if (dropdownIcon.value) {
       controller.setOffAnotherDropDown(fieldKey);
       OverlayManager().overlayDropDownWidget.showOverlay(
+            fieldKey: fieldKey,
             menu: MenuDropDown.multi,
             context: context,
             buttonKey: dropdownKey,
-            items: mockItems(),
+            items: controller.getMockingDropDownByFieldKey(fieldKey),
             onItemSelect: (selectedItem, isCheck) {
               setState(() {
                 final selectedTags =
@@ -71,6 +77,7 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
     } else {
       controller.getSelectedTagsByKey(widget.fieldKey).add(item);
     }
+    controller.getSelectedTagsByKey(widget.fieldKey).refresh();
   }
 
   @override

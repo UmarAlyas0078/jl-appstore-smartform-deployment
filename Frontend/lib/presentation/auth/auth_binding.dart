@@ -13,8 +13,9 @@ class AuthBinding extends Bindings
   void dependencies() {
     Get.lazyPut(
       () => AuthController(
-          getUserDetailUseCase:
-              GetUserDetailUseCase(repository: userDetailRepository)),
+          getUserDetailUseCase: GetUserDetailUseCase(
+        repository: userDetailRepository,
+      )),
     );
   }
 }

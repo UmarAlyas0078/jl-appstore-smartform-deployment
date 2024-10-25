@@ -12,6 +12,7 @@ import '../../../app/services/responsive.dart';
 import '../../add_rule/add_rule_page.dart';
 import '../../custom_widget/draw_text_view.dart';
 import '../../custom_widget/invoice_item_text.dart';
+import '../../rule_detail/rule_detail_page.dart';
 import '../../widgets/app_text.dart';
 
 class HomePage extends GetStatefulWidget<HomeController> {
@@ -34,6 +35,8 @@ class _HomePageState extends State<HomePage> with ClientModule {
     _pages = [
       const ManageRulesPage(),
       const AddRulePage(),
+      const Placeholder(),
+      const RuleDetailPage(),
     ];
   }
 
@@ -100,7 +103,9 @@ class _HomePageState extends State<HomePage> with ClientModule {
                       child: InvoiceItemText(
                         text: '',
                         selected: false,
-                        onTap: () {},
+                        onTap: () {
+                          _setSelectedPage(2);
+                        },
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -182,7 +187,9 @@ class _HomePageState extends State<HomePage> with ClientModule {
                         child: InvoiceItemText(
                           text: "Rule1",
                           selected: false,
-                          onTap: () {},
+                          onTap: () {
+                            _setSelectedPage(2);
+                          },
                         ),
                       ),
                       const SizedBox(height: 24),

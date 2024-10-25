@@ -6,7 +6,7 @@ import '../widgets/app_text.dart';
 class AddFormsButton extends StatelessWidget {
   final VoidCallback onPressed;
 
-  const AddFormsButton({Key? key, required this.onPressed}) : super(key: key);
+  const AddFormsButton({super.key, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {

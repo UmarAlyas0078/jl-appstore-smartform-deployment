@@ -1,9 +1,9 @@
-
 #### Deploy website
+
 ```
 1. Make sure `flutter pub get` before you run the app.
 
-2. flutter build web -o [your local path]/jl-direct-sale/website/build/web
+2. flutter build web -o [your local path]/Frontend/website/build/web
 
 3. push the code of website folder to repo
 
