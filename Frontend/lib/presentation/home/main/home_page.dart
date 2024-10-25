@@ -33,9 +33,8 @@ class _HomePageState extends State<HomePage> with ClientModule {
   void initState() {
     super.initState();
     _pages = [
-      const ManageRulesPage(),
       const AddRulePage(),
-      const Placeholder(),
+      const ManageRulesPage(),
       const RuleDetailPage(),
     ];
   }

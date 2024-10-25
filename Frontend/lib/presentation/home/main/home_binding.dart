@@ -56,7 +56,7 @@ class HomeBinding extends Bindings
       ),
     );
     Get.lazyPut(
-          () => ManageRulesController(
+        () => ManageRulesController(
         customersUseCase: GetCustomersUseCase(repository: customersRepository),
         sitesUseCase: GetSitesUseCase(repository: customersRepository),
         jobTypeUseCase: GetJobTypeUseCase(repository: customersRepository),
