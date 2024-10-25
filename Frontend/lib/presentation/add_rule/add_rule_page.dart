@@ -82,6 +82,8 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
         },
         addLabel: 'Add',
         onAddPressed: () {
+          print("ADD BUTTON");
+          addRuleController.addRule();
           // Handle add action here
         },
       ),
@@ -313,7 +315,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
           buttonKey: dropdownKey,
           items: addRuleController.getDropdownList(key),
           onItemSelect: (selectedItem, isCheck) {
-            value.value = selectedItem.title;
+            value.value = selectedItem.id;
             dropdownIcon.value = false;
           },
         );

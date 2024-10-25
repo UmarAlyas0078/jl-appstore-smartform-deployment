@@ -1,12 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
+import 'package:smart_form_deployment/data/api/request/company_form_request.dart';
 import 'package:smart_form_deployment/data/api/request/rule_request.dart';
 import 'package:smart_form_deployment/domain/entity/asset_class_entity.dart';
 import 'package:smart_form_deployment/domain/entity/customer_entity.dart';
 import 'package:smart_form_deployment/domain/entity/job_type_entity.dart';
 import 'package:smart_form_deployment/domain/entity/site_entity.dart';
 import 'package:smart_form_deployment/domain/entity/trade_entity.dart';
-import 'package:smart_form_deployment/domain/entity/user_detail_entity.dart';
 import 'package:smart_form_deployment/domain/usecase/add_rule_use_case.dart';
 import 'package:smart_form_deployment/domain/usecase/search_asset_class_use_case.dart';
 import 'package:smart_form_deployment/domain/usecase/search_customer_use_case.dart';
@@ -55,10 +55,7 @@ class AddRuleController extends GetxController with ClientModule {
 
   final isEnableAddButton = false.obs;
 
-  RxList<String> selectedItemsRx = <String>[].obs;
-
   final TextEditingController editTradeController = TextEditingController();
-  var selectedItems = <String>[].obs; // List to store selected items
 
   /// form
   var formList = RxList<CompanyFormEntity>();
@@ -148,6 +145,8 @@ class AddRuleController extends GetxController with ClientModule {
   void onInit() {
     super.onInit();
     editTradeController.text = '';
+    loadItems();
+
     editRuleNameController.addListener(() {
       editRuleName.value = editRuleNameController.text;
       _updateAddButtonState();
@@ -156,7 +155,6 @@ class AddRuleController extends GetxController with ClientModule {
     // Use ever to observe changes in selectedTrade and selectedJobType
     ever(selectedTradeTags, (_) => _updateAddButtonState());
     ever(selectedJobTypeTags, (_) => _updateAddButtonState());
-    loadItems();
   }
 
   TextEditingController getSearchController(FieldKey fieldKey) {
@@ -204,9 +202,9 @@ class AddRuleController extends GetxController with ClientModule {
       case FieldKey.trade:
         return selectedTradeIDs.contains(item.id.toString());
       case FieldKey.jobType:
-        return selectedJobTypeIDs.contains(item.model.id);
+        return selectedJobTypeIDs.contains(item.id.toString());
       case FieldKey.asset:
-        return selectedAssetClassIDs.contains(item.model.id);
+        return selectedAssetClassIDs.contains(item.id.toString());
       default:
         return false;
     }
@@ -295,7 +293,7 @@ class AddRuleController extends GetxController with ClientModule {
       for (var item in response) {
         _dropdownListCustomer.add(
           DropDownItem<CustomerEntity>(
-            id: item.uniqueId ?? "",
+            id: item.id.toString(),
             title: item.name ?? "",
             model: item,
           ),
@@ -313,7 +311,7 @@ class AddRuleController extends GetxController with ClientModule {
       for (var item in response) {
         _dropDownListForSite.add(
           DropDownItem<SiteEntity>(
-            id: item.uniqueId ?? "",
+            id: item.id.toString(),
             title: item.name ?? "",
             model: item,
           ),
@@ -355,8 +353,7 @@ class AddRuleController extends GetxController with ClientModule {
     isEnableAddButton.value = !isRuleNameError.value &&
         editRuleName.value.isNotEmpty &&
         selectedTradeIDs.isNotEmpty &&
-        selectedJobTypeIDs.isNotEmpty &&
-        selectedAssetClassIDs.isNotEmpty;
+        selectedJobTypeIDs.isNotEmpty;
   }
 
   void updateSelection(RadioOption radioSelect) {
@@ -371,6 +368,34 @@ class AddRuleController extends GetxController with ClientModule {
   void onPress() {
     editRuleNameController.clear();
     validateRuleName();
+  }
+
+  Future<void> addRule() async {
+    final response = await addRuleUseCase.execute(RuleRequest(
+        name: editRuleNameController.text.toString(),
+        jobTypeIds: selectedJobTypeTags
+            .map((tag) => (tag.model as JobTypeEntity).id)
+            .whereType<int>()
+            .toList(),
+        assetClassId: selectedAssetClassTags
+            .map((tag) => (tag.model as AssetClassEntity).id)
+            .whereType<int>()
+            .toList(),
+        tradeGuids: selectedTradeTags
+            .map((tag) => (tag.model as TradeEntity).uniqueId)
+            .whereType<String>() // Filters out any null values, ensuring a List<String>
+            .toList(),
+        customerId: int.parse(selectedCustomer.value),
+        siteId: int.parse(selectedSite.value),
+        forms: formList
+            .map((form) => CompanyFormRequest(
+                id: form.formId,
+                isRequiredOnAsset: form.isAsset,
+                isRequiredOnVisit: form.isVisit,
+                showOns: form.showOnEntities
+                    ?.map((showOn) => showOn.id.toString())
+                    .toList()))
+            .toList()));
   }
 
   @override
