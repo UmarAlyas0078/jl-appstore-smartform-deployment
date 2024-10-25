@@ -1,9 +1,14 @@
 class DropDownItem<T> {
+  final String id;
   final String title;
   final String? subtitle;
   final T model;
 
-  DropDownItem({required this.title, this.subtitle, required this.model});
+  DropDownItem(
+      {required this.id,
+      required this.title,
+      this.subtitle,
+      required this.model});
 }
 
 class User {

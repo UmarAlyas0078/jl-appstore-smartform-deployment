@@ -98,12 +98,11 @@ class _DropDownMenuWithCheckboxWidgetState
                         child: Row(
                           children: [
                             Obx(() {
+                              bool isChecked = controller.isSelected(
+                                  currentItem, widget.fieldKey);
                               return Checkbox(
                                 activeColor: AppColors.cyanShade30,
-                                value: controller.isSelected(
-                                  currentItem,
-                                  widget.fieldKey,
-                                ),
+                                value: isChecked,
                                 onChanged: (bool? value) {
                                   if (value != null) {
                                     widget.onItemSelect(currentItem, value);
@@ -112,7 +111,10 @@ class _DropDownMenuWithCheckboxWidgetState
                               );
                             }),
                             const SizedBox(width: 7),
-                            Flexible(child: widget.itemBuilder(currentItem)),
+                            Flexible(
+                              child: widget.itemBuilder(
+                                  currentItem), // No need to wrap this in Obx
+                            ),
                           ],
                         ),
                       ),

@@ -78,6 +78,11 @@ class AddRuleController extends GetxController with ClientModule {
   final RxList<DropDownItem<SiteEntity>> _dropDownListForSite =
       <DropDownItem<SiteEntity>>[].obs;
 
+  var selectedTradeIDs = <String>{}.obs; // Observable set for trade IDs
+  var selectedJobTypeIDs = <String>{}.obs; // Observable set for job type IDs
+  var selectedAssetClassIDs =
+      <String>{}.obs; // Observable set for asset class IDs
+
   RxList<DropDownItem> getDropdownList(FieldKey fieldKey) {
     if (fieldKey == FieldKey.trade) {
       return _dropDownListTrades;
@@ -93,7 +98,7 @@ class AddRuleController extends GetxController with ClientModule {
   }
 
   void loadItems() {
-    getTradesList();
+    getTradesList("");
     getJobTypesList();
     getCustomerList();
     getSites();
@@ -197,11 +202,11 @@ class AddRuleController extends GetxController with ClientModule {
   bool isSelected(DropDownItem item, FieldKey fieldKey) {
     switch (fieldKey) {
       case FieldKey.trade:
-        return selectedTradeTags.contains(item);
+        return selectedTradeIDs.contains(item.id.toString());
       case FieldKey.jobType:
-        return selectedJobTypeTags.contains(item);
+        return selectedJobTypeIDs.contains(item.model.id);
       case FieldKey.asset:
-        return selectedAssetClassTags.contains(item);
+        return selectedAssetClassIDs.contains(item.model.id);
       default:
         return false;
     }
@@ -235,37 +240,123 @@ class AddRuleController extends GetxController with ClientModule {
     }
   }
 
-// Utility method to return the dropdown map
+  // Utility method to return the dropdown map
   Map<FieldKey, RxBool> _getDropdownMap() {
     return {
       FieldKey.trade: isDropdownTradeOpen,
       FieldKey.jobType: isDropdownJobTypeOpen,
-      FieldKey.site: isDropDownSiteOpen,
-      FieldKey.customer: isDropdownCustomerOpen,
       FieldKey.asset: isAssetDropDownOpen,
     };
   }
 
-  void _updateAddButtonState() {
-    isEnableAddButton.value = selectedTradeTags.isNotEmpty &&
-        selectedJobTypeTags.isNotEmpty &&
-        editRuleName.value.isNotEmpty &&
-        errorMessage.value.isEmpty;
+  Future<void> getTradesList(String searchFilter) async {
+    try {
+      final List<TradeEntity> response =
+          await searchTradeUseCase.execute(searchFilter);
+      _dropDownListTrades.clear();
+      for (var item in response) {
+        _dropDownListTrades.add(
+          DropDownItem<TradeEntity>(
+            id: item.uniqueId ?? "",
+            title: item.name ?? "",
+            model: item,
+          ),
+        );
+      }
+    } catch (e) {
+      errorMessage.value = 'Failed to load trades: $e';
+    }
+  }
+
+  Future<void> getJobTypesList() async {
+    try {
+      final List<JobTypeEntity> response =
+          await searchJobTypesUseCase.execute(null);
+      _dropDownJobTypesList.clear();
+      for (var item in response) {
+        _dropDownJobTypesList.add(
+          DropDownItem<JobTypeEntity>(
+            id: item.uniqueId ?? "",
+            title: item.name ?? "",
+            model: item,
+          ),
+        );
+      }
+    } catch (e) {
+      errorMessage.value = 'Failed to load job types: $e';
+    }
+  }
+
+  Future<void> getCustomerList() async {
+    try {
+      final List<CustomerEntity> response =
+          await searchCustomerUseCase.execute(null);
+      _dropdownListCustomer.clear();
+      for (var item in response) {
+        _dropdownListCustomer.add(
+          DropDownItem<CustomerEntity>(
+            id: item.uniqueId ?? "",
+            title: item.name ?? "",
+            model: item,
+          ),
+        );
+      }
+    } catch (e) {
+      errorMessage.value = 'Failed to load customers: $e';
+    }
+  }
+
+  Future<void> getSites() async {
+    try {
+      final List<SiteEntity> response = await searchSiteUseCase.execute(null);
+      _dropDownListForSite.clear();
+      for (var item in response) {
+        _dropDownListForSite.add(
+          DropDownItem<SiteEntity>(
+            id: item.uniqueId ?? "",
+            title: item.name ?? "",
+            model: item,
+          ),
+        );
+      }
+    } catch (e) {
+      errorMessage.value = 'Failed to load sites: $e';
+    }
+  }
+
+  Future<void> getAssetClasList() async {
+    try {
+      final List<AssetClassEntity> response =
+          await searchAssetClassUseCase.execute(null);
+      _dropDownListAssetClass.clear();
+      for (var item in response) {
+        _dropDownListAssetClass.add(
+          DropDownItem<AssetClassEntity>(
+            id: item.uniqueId ?? "",
+            title: item.name ?? "",
+            model: item,
+          ),
+        );
+      }
+    } catch (e) {
+      errorMessage.value = 'Failed to load asset classes: $e';
+    }
   }
 
   void validateRuleName() {
-    String text = editRuleNameController.text;
-
-    if (text.isEmpty) {
+    if (editRuleName.value.isEmpty) {
       isRuleNameError.value = true;
-      errorMessage.value = 'This field is required.';
-    } else if (text.length > 255) {
-      isRuleNameError.value = true;
-      errorMessage.value = 'The maximum character limit is 255.';
-    } else {
-      isRuleNameError.value = false;
-      errorMessage.value = '';
+      return;
     }
+    isRuleNameError.value = false;
+  }
+
+  void _updateAddButtonState() {
+    isEnableAddButton.value = !isRuleNameError.value &&
+        editRuleName.value.isNotEmpty &&
+        selectedTradeIDs.isNotEmpty &&
+        selectedJobTypeIDs.isNotEmpty &&
+        selectedAssetClassIDs.isNotEmpty;
   }
 
   void updateSelection(RadioOption radioSelect) {
@@ -274,6 +365,7 @@ class AddRuleController extends GetxController with ClientModule {
     } else {
       isAssetVisible.value = true;
     }
+    handleTouchOutside();
   }
 
   void onPress() {
@@ -281,114 +373,13 @@ class AddRuleController extends GetxController with ClientModule {
     validateRuleName();
   }
 
-  Future<void> getTradesList() async {
-    final List<TradeEntity> response = await searchTradeUseCase
-        .execute(null); // Assuming response is a List<TradeEntity>
-
-    if (response.isNotEmpty) {
-      _dropDownListTrades.clear();
-      for (var trade in response) {
-        _dropDownListTrades.add(
-          DropDownItem<TradeEntity>(
-            title: trade.name ?? "",
-            model: trade,
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> getJobTypesList() async {
-    final List<JobTypeEntity> response =
-        await searchJobTypesUseCase.execute(null);
-
-    if (response.isNotEmpty) {
-      _dropDownJobTypesList.clear();
-      for (var jobTypes in response) {
-        _dropDownJobTypesList.add(
-          DropDownItem<JobTypeEntity>(
-            title: jobTypes.name ?? "",
-            model: jobTypes,
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> getCustomerList() async {
-    final List<CustomerEntity> response =
-        await searchCustomerUseCase.execute(null);
-
-    if (response.isNotEmpty) {
-      _dropdownListCustomer.clear();
-      for (var jobTypes in response) {
-        _dropdownListCustomer.add(
-          DropDownItem<CustomerEntity>(
-            title: jobTypes.name ?? "",
-            model: jobTypes,
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> getSites() async {
-    final List<SiteEntity> response = await searchSiteUseCase.execute(null);
-
-    if (response.isNotEmpty) {
-      _dropDownListForSite.clear();
-      for (var jobTypes in response) {
-        _dropDownListForSite.add(
-          DropDownItem<SiteEntity>(
-            title: jobTypes.name ?? "",
-            model: jobTypes,
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> getAssetClasList() async {
-    final List<AssetClassEntity> response =
-        await searchAssetClassUseCase.execute(null);
-
-    if (response.isNotEmpty) {
-      _dropDownListAssetClass.clear();
-      for (var jobTypes in response) {
-        _dropDownListAssetClass.add(
-          DropDownItem<AssetClassEntity>(
-            title: jobTypes.name ?? "",
-            model: jobTypes,
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> addRule() async {
-    final tradeGuids =
-        selectedTradeTags.map((dropDown) => dropDown.title).toList();
-    final jobTypeIds = selectedJobTypeTags
-        .map((dropDown) => int.parse(dropDown.title))
-        .toList();
-    final assetClassId =
-        selectedAssetClassTags.map((dropDown) => dropDown.title).toList();
-
-    await addRuleUseCase.execute(RuleRequest(
-      name: editRuleName.value,
-      siteId: int.parse(selectedSite.value),
-      customerId: int.parse(selectedCustomer.value),
-      forms: List.empty(),
-      tradeGuids: tradeGuids,
-      jobTypeIds: jobTypeIds,
-      assetClassId: 0,
-    ));
-  }
-
   @override
   void onClose() {
-    editRuleNameController.dispose();
     editTradeController.dispose();
+    editRuleNameController.dispose();
+    searchTradeController.dispose();
+    searchJobTypeController.dispose();
+    searchAssetClassController.dispose();
     super.onClose();
   }
 }
