@@ -3,6 +3,7 @@ using JobLogic.AppStore.SmartFormDeploymentAPI.Models.Responses;
 using JobLogic.AppStore.SmartFormDeploymentAPI.Services;
 using JobLogic.AppStore.SmartFormDeploymentAPI.Shared.Extensions;
 using Microsoft.AspNetCore.Mvc;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
 {
@@ -22,6 +23,19 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
         {
             var data = await _formService.GetFormsFromBAUAsync(searchFilter, pageIndex, pageSize);
             return Ok(new SearchResponse<List<CompanyFormResponse>>()
+            {
+                Data = data.Paginate(pageIndex, pageSize),
+                Total = data.Count,
+                CurrentPage = pageIndex.GetValueOrDefault(),
+                PageSize = pageSize.GetValueOrDefault(),
+            });
+        }
+
+        [HttpGet("Industries")]
+        public async Task<ActionResult<List<IdNameResponse>>> GetIndustries(string? searchFilter, int? pageIndex, int? pageSize)
+        {
+            var data = await _formService.GetIndustriesAsync(searchFilter, pageIndex, pageSize);
+            return Ok(new SearchResponse<List<IdNameResponse>>()
             {
                 Data = data.Paginate(pageIndex, pageSize),
                 Total = data.Count,

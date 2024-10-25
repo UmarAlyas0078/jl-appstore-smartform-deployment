@@ -15,6 +15,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
         public Task DeleteFormAsync(int ruleId, int id);
         public Task UpdateFormAsync(FormRequest input);
         public Task AddFormAsync(FormRequest input);
+        public Task<List<IdNameResponse>> GetIndustriesAsync(string? searchFilter, int? pageIndex, int? pageSize);
     }
 
     public class FormService : IFormService
@@ -35,7 +36,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
             pageIndex = pageIndex.GetValueOrDefault() < 1 ? 1 : pageIndex;
             pageSize = pageSize.GetValueOrDefault() <= 0 ? 50 : pageSize;
 
-            var response = await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(searchFilter, 0, 0, _operationContext.Company.TenantId);
+            var response = await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(searchFilter, null, 0, 0, _operationContext.Company.TenantId);
             if (response == null) return [];
             var data = response.Select(item => new CompanyFormResponse()
             {
@@ -47,6 +48,24 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
                 IsAsset = item.IsAsset,
                 IsVisit = item.IsVisit,
                 Industry = item.Industry,
+            }).ToList();
+            return data;
+        }
+
+        public async Task<List<IdNameResponse>> GetIndustriesAsync(string? searchFilter, int? pageIndex, int? pageSize)
+        {
+            pageIndex = pageIndex.GetValueOrDefault() < 1 ? 1 : pageIndex;
+            pageSize = pageSize.GetValueOrDefault() <= 0 ? 50 : pageSize;
+            var response = await _internalApiClient.Tenancy_SmartForm_GetIndustriesAsync(searchFilter, 0, 0, _operationContext.Company.TenantId);
+            if (response == null)
+            {
+                return [];
+            }
+            var data = response.Items.Select(item => new IdNameResponse()
+            {
+                Id = item.Id,
+                Name = item.Name,
+                UniqueId = item.UniqueId,
             }).ToList();
             return data;
         }

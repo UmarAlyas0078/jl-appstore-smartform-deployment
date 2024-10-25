@@ -17,13 +17,11 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
     public class FormHandleService : IFormHandleService
     {
         private readonly AppDbContext _context;
-        //private readonly IOperationContext _operationContext;
         private readonly InternalApiClient _internalApiClient;
 
-        public FormHandleService(AppDbContext context, IProxyClientFactory proxyClientFactory)//, IOperationContext operationContext)
+        public FormHandleService(AppDbContext context, IProxyClientFactory proxyClientFactory)
         {
             _context = context;
-            //_operationContext = operationContext;
             _internalApiClient = proxyClientFactory.CreateClient<InternalApiClient>();
         }
 
@@ -44,7 +42,6 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
 
         private async Task<List<Rule>> FindRulesAsync(JobResponseModel jobInfo, Guid tenantId)
         {
-            //var tenantId = _operationContext.Company.TenantId;
             var rules = await _context.Rules.Include(rule => rule.Forms).Where(rule => rule.TenantId == tenantId).ToListAsync();
             var result = rules.Where(rule =>
                     (rule.CustomerId == null || rule.CustomerId == jobInfo.CustomerId) &&
@@ -59,7 +56,6 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
 
         private async Task<JobInfoDTO> FindFormIdsAsync(Guid jobUniqueId, Guid tenantId)
         {
-            //var tenantId = _operationContext.Company.TenantId;
             var jobInfo = await _internalApiClient.Tenancy_SmartForm_GetJobInfoAsync(jobUniqueId, tenantId);
 
             var rules = await FindRulesAsync(jobInfo, tenantId);
@@ -97,9 +93,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
 
         private async Task RemoveFormsFromRuleAsync(List<Guid> formGuids, Guid tenantId)
         {
-            //var tenantId = _operationContext.Company.TenantId;
-
-            var companyForms = (await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(null, 0, 0, tenantId))
+            var companyForms = (await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(null, null, 0, 0, tenantId))
                 .Where(form => formGuids.Contains(form.UniqueId));
 
             var forms = await _context.Forms.Where(form => form.TenantId == tenantId).ToListAsync();

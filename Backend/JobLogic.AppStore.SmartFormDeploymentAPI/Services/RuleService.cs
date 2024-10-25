@@ -55,7 +55,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
 
             var forms = await _context.Forms.Where(form => form_Ids.Contains(form.Id)).ToListAsync();
 
-            var companyForms = await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(null, 0, 0, _operationContext.Company.TenantId);
+            var companyForms = await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(null, null, 0, 0, _operationContext.Company.TenantId);
 
             var rules = ruleResponse.Select(rule => new RuleResponse()
             {
@@ -162,7 +162,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
 
             var forms = await _context.Forms.Where(form => form_Ids.Contains(form.Id)).ToListAsync();
 
-            var companyForms = await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(null, 0, 0, _operationContext.Company.TenantId);
+            var companyForms = await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(null, null, 0, 0, _operationContext.Company.TenantId);
 
             var rules = ruleResponse.Select(rule => new RuleResponse()
             {
@@ -251,7 +251,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
             }
 
             var forms = await _context.Forms.Where(form => form.TenantId == tenantId && form.RuleId == rule.Id).ToListAsync();
-            var companyForms = (await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(null, 0, 0, _operationContext.Company.TenantId))
+            var companyForms = (await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(null, null, 0, 0, _operationContext.Company.TenantId))
                 .Select(form => new FormResponse
                 {
                     Id = forms.Find(f => f.FormId == id)?.Id ?? 0,
