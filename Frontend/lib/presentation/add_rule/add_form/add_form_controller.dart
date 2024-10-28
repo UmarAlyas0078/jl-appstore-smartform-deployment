@@ -29,13 +29,11 @@ class AddFormController extends GetxController {
       pageSize: 20,
       searchFilter: searchFilter,
     );
-    _showLoadingIndicator();
+
     try {
       final result = await getIndustryUseCase.execute(request);
       industryList.assignAll(result);
-      _hideLoadingIndicator();
     } on String catch (error) {
-      _hideLoadingIndicator();
       showSnackBar(description: error);
     }
   }
@@ -44,11 +42,13 @@ class AddFormController extends GetxController {
     required int page,
     required int pSize,
     required String searchFilter,
+    List<IndustryEntity>? industries,
   }) async {
     final request = BasePagingRequest(
       pageIndex: page,
       pageSize: pSize,
       searchFilter: searchFilter,
+      industries: industries,
     );
     _showLoadingIndicator();
     try {

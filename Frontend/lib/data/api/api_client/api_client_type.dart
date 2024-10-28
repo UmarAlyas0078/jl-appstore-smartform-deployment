@@ -47,7 +47,8 @@ abstract class APIClientType {
 
   @retrofit.GET('/api/Form/GetCompanyForms')
   Future<BasePagingResponse<GetCompanyFormResponse>> getCompanyForms(
-      @retrofit.Queries() Map<String, dynamic> queries);
+    @retrofit.Queries() Map<String, dynamic> queries,
+  );
 
   @retrofit.GET('/api/Form/Industries')
   Future<BasePagingResponse<IndustryResponse>> getIndustries(
