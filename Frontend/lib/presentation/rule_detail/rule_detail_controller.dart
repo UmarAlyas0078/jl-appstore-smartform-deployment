@@ -201,10 +201,10 @@ class RuleDetailController extends GetxController with ClientModule {
           .toList());
 
       /// Set selected trades
-      getSelectedTagsByKey(FieldKey.trade).addAll(ruleDetail.value!.trades!
-          .map(
-              (e) => DropDownItem<JobTypeEntity>(title: e.name ?? '', model: e))
-          .toList());
+      // getSelectedTagsByKey(FieldKey.trade).addAll(ruleDetail.value!.trades!
+      //     .map(
+      //         (e) => DropDownItem<JobTypeEntity>(id: '', title: e.name ?? '', model: e))
+      //     .toList());
     }
 
     if (_mockingDropDownForJobTypes.isEmpty) {
@@ -213,11 +213,11 @@ class RuleDetailController extends GetxController with ClientModule {
               id: e.uniqueId ?? "", title: e.name ?? '', model: e))
           .toList());
 
-      /// Set selected job type
-      getSelectedTagsByKey(FieldKey.jobType).addAll(ruleDetail.value!.jobTypes!
-          .map(
-              (e) => DropDownItem<JobTypeEntity>(title: e.name ?? '', model: e))
-          .toList());
+      // /// Set selected job type
+      // getSelectedTagsByKey(FieldKey.jobType).addAll(ruleDetail.value!.jobTypes!
+      //     .map(
+      //         (e) => DropDownItem<JobTypeEntity>(id: '',title: e.name ?? '', model: e))
+      //     .toList());
     }
 
     /// Set selected assets class
