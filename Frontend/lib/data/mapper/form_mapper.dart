@@ -22,6 +22,19 @@ class CompanyFormMapper {
       reviewUrl: response.reviewUrl,
       isAsset: response.isVisit,
       isVisit: response.isVisit,
+      showOnEntities: showOnEntities,
     );
   }
+
+  static List<ShowOnEntity> showOnEntities = [
+    ShowOnEntity(id: 0, name: 'Accept'),
+    ShowOnEntity(id: 1, name: 'Travel'),
+    ShowOnEntity(id: 2, name: 'Arrive'),
+    ShowOnEntity(id: 3, name: 'Complete'),
+    ShowOnEntity(id: 4, name: 'Abandon Travel'),
+    ShowOnEntity(id: 5, name: 'Leave Site'),
+    ShowOnEntity(id: 6, name: 'Reject'),
+    ShowOnEntity(id: 7, name: 'Abort'),
+    ShowOnEntity(id: 8, name: 'No Access'),
+  ];
 }

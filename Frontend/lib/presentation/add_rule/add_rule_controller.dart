@@ -235,6 +235,12 @@ class AddRuleController extends GetxController with ClientModule {
     formList.assignAll(forms);
   }
 
+  void onRemoveShowOn(CompanyFormEntity form, ShowOnEntity showOn) {
+    final formIndex = formList.indexOf(form);
+    formList[formIndex].showOnEntities?.remove(showOn);
+    formList.refresh();
+  }
+
   void setSelectedAssets({required selected, required CompanyFormEntity form}) {
     final index = _returnIndex(form: form);
     if (index == -1) return;

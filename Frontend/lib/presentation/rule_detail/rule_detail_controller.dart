@@ -88,7 +88,7 @@ class RuleDetailController extends GetxController with ClientModule {
   }
 
   void onAddForm(List<CompanyFormEntity> forms) {
-    formList.assignAll(forms);
+    formList.addAll(forms);
   }
 
   void setSelectedAssets({required selected, required CompanyFormEntity form}) {
@@ -119,7 +119,7 @@ class RuleDetailController extends GetxController with ClientModule {
     super.onInit();
     await _getRuleDetail();
     await _setupRuleData();
-
+    print('init: ${selectedTradeTags.length}');
     editTradeController.text = '';
     editRuleNameController.addListener(() {
       editRuleName.value = editRuleNameController.text;
@@ -195,20 +195,23 @@ class RuleDetailController extends GetxController with ClientModule {
   Future<void> _setupRuleData() async {
     /// Rule name
     editRuleNameController.text = ruleDetail.value?.name ?? '';
-    if (_mockingDropDownForTrade.isEmpty) {
-      _mockingDropDownForTrade.addAll(ruleDetail.value!.trades!
+
+    /// Set selected trades
+      getSelectedTagsByKey(FieldKey.trade).addAll(ruleDetail.value!.trades!
           .map(
               (e) => DropDownItem<JobTypeEntity>(title: e.name ?? '', model: e))
           .toList());
-    }
 
-    if (_mockingDropDownForJobTypes.isEmpty) {
-      _mockingDropDownForJobTypes.addAll(ruleDetail.value!.jobTypes!
-          .map(
-              (e) => DropDownItem<JobTypeEntity>(title: e.name ?? '', model: e))
-          .toList());
-    }
+    /// Set selected job type
 
+    getSelectedTagsByKey(FieldKey.jobType).addAll(ruleDetail.value!.jobTypes!
+        .map(
+            (e) => DropDownItem<JobTypeEntity>(title: e.name ?? '', model: e))
+        .toList());
+
+    /// Set selected assets class
+
+    ///
     if (_mockingDropDownForAssetClass.isEmpty) {
       var user1 = AssetClassEntity(id: 1, name: "Asset 1", uniqueId: "");
       var user2 = AssetClassEntity(id: 2, name: "Asset 2", uniqueId: "");

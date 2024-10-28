@@ -16,22 +16,15 @@ class AddFormController extends GetxController {
   var totalItems = 0.obs;
   var isSelectAll = false.obs;
 
-  CompanyFormEntity get companyForm => CompanyFormEntity(
-          formId: 0,
-          name: 'CD51 Asset Information',
-          industry: 'Air Conditioning & Refrigerator',
-          isAsset: false,
-          isVisit: false,
-          type: 'Assets / Visit',
-          showOnEntities: [
-            ShowOnEntity(id: 0, name: 'Accept'),
-            ShowOnEntity(id: 1, name: 'Travel'),
-          ]);
-
-  Future<void> requestGetForms({required int page, required int pSize}) async {
+  Future<void> requestGetForms({
+    required int page,
+    required int pSize,
+    required String searchFilter,
+  }) async {
     final request = GetCompanyFormRequest(
       pageIndex: page,
       pageSize: pSize,
+      searchFilter: searchFilter,
     );
     _showLoadingIndicator();
     try {

@@ -16,6 +16,7 @@ import '../../app/config/app_enum.dart';
 import '../../app/services/responsive.dart';
 import '../../di/client_module.dart';
 import '../../domain/entity/company_form_entity.dart';
+import '../add_rule/add_form/add_form_controller.dart';
 import '../add_rule/add_form/add_form_pop_up.dart';
 import '../custom_widget/bottom_nav_bar.dart';
 import '../custom_widget/custom_tag_selector.dart';
@@ -414,16 +415,21 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
             const SizedBox(width: 10),
             AddFormsButton(
               onPressed: () async {
-                await showDialog(
-                  context: context,
-                  builder: (BuildContext context) {
-                    return AddFormPopUp(
-                      onAddForm: (formList) {
-                        ruleDetailController.onAddForm(formList);
-                      },
-                    );
-                  },
-                );
+                final controller = Get.find<AddFormController>();
+                await controller.requestGetForms(
+                    page: 1, pSize: 10, searchFilter: '');
+                if (mounted) {
+                  await showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return AddFormPopUp(
+                        onAddForm: (formList) {
+                          ruleDetailController.onAddForm(formList);
+                        },
+                      );
+                    },
+                  );
+                }
               },
             ),
           ],

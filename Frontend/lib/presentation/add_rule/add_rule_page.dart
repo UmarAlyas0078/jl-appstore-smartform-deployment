@@ -433,7 +433,8 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
             AddFormsButton(
               onPressed: () async {
                 final controller = Get.find<AddFormController>();
-                await controller.requestGetForms(page: 1, pSize: 10);
+                await controller.requestGetForms(
+                    page: 1, pSize: 10, searchFilter: '');
                 if (mounted) {
                   await showDialog(
                     context: context,
@@ -484,8 +485,8 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                     headingRowColor: WidgetStateColor.resolveWith(
                         (states) => AppColors.greyFEF),
                     horizontalMargin: 12,
-                    dataRowMinHeight: 48.0,
-                    dataRowMaxHeight: 48.0,
+                    dataRowMinHeight: 62.0,
+                    dataRowMaxHeight: 62.0,
                     columnSpacing: 8,
                     columns: [
                       dataColumn(
@@ -565,8 +566,8 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                                             ? Wrap(
                                                 crossAxisAlignment:
                                                     WrapCrossAlignment.center,
-                                                runSpacing: 2,
-                                                spacing: 2,
+                                                runSpacing: 1,
+                                                spacing: 1,
                                                 children: [
                                                   // Display the chips in the row
                                                   ...e.showOnEntities!
@@ -574,9 +575,6 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                                                             backgroundColor:
                                                                 AppColors
                                                                     .green8DB,
-                                                            padding:
-                                                                const EdgeInsets
-                                                                    .all(4),
                                                             label:
                                                                 AppText.primary(
                                                               s.name ?? '',
@@ -599,7 +597,11 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                                                               Icons.close,
                                                               size: 14,
                                                             ),
-                                                            onDeleted: () {},
+                                                            onDeleted: () {
+                                                              addRuleController
+                                                                  .onRemoveShowOn(
+                                                                      e, s);
+                                                            },
                                                           )),
                                                 ],
                                               )
