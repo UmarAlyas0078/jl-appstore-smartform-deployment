@@ -58,20 +58,13 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
             buttonKey: dropdownKey,
             items: controller.getDropdownList(fieldKey),
             onItemSelect: (selectedItem, isCheck) {
-              controller.onMultipleSelectField(selectedItem, isCheck!, fieldKey);
+              controller.onMultipleSelectField(
+                  selectedItem, isCheck!, fieldKey);
               controller.getDropDownState(fieldKey).value = false;
             },
           );
     } else {
       OverlayManager().overlayDropDownWidget.removeOverlay();
-    }
-  }
-
-  void selectTag(DropDownItem item) {
-    if (controller.getSelectedTagsByKey(widget.fieldKey).contains(item)) {
-      controller.getSelectedTagsByKey(widget.fieldKey).remove(item);
-    } else {
-      controller.getSelectedTagsByKey(widget.fieldKey).add(item);
     }
   }
 
@@ -131,7 +124,7 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
                   borderRadius: BorderRadius.circular(6),
                 ),
                 deleteIcon: const Icon(Icons.clear, color: Colors.white),
-                onDeleted: () => selectTag(tag),
+                onDeleted: () => controller.selectTag(tag, key),
               );
             }).toList(),
           ),

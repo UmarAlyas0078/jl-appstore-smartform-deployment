@@ -461,47 +461,60 @@ class AddRuleController extends GetxController with ClientModule {
     }
   }
 
-  void onMultipleSelectField(
-      DropDownItem item, bool isChecked, FieldKey fieldKey) {
+  void onMultipleSelectField(DropDownItem item, bool isChecked, FieldKey fieldKey) {
     if (isChecked) {
-      switch (fieldKey) {
-        case FieldKey.trade:
-          selectedTradeIDs.add(item.id.toString());
-          selectedTradeTags.add(item);
-          break;
-        case FieldKey.jobType:
-          selectedJobTypeIDs.add(item.id.toString());
-          selectedJobTypeTags.add(item);
-          break;
-        case FieldKey.asset:
-          selectedAssetClassIDs.add(item.id.toString());
-          selectedAssetClassTags.add(item);
-          break;
-        case FieldKey.customer:
-          break;
-        case FieldKey.site:
-          break;
-      }
+      _addTag(item, fieldKey);
     } else {
-      switch (fieldKey) {
-        case FieldKey.trade:
-          selectedTradeTags.removeWhere((tag) => tag.id == item.id);
-          selectedTradeIDs.remove(item.id.toString());
-          break;
-        case FieldKey.jobType:
-          selectedJobTypeTags.removeWhere((tag) => tag.id == item.id);
-          selectedJobTypeIDs.remove(item.id.toString());
-          break;
-        case FieldKey.asset:
-          selectedAssetClassTags.removeWhere((tag) => tag.id == item.id);
-          selectedAssetClassIDs.remove(item.id.toString());
-          break;
-        case FieldKey.customer:
-          break;
-        case FieldKey.site:
-          break;
-      }
+      _removeTag(item, fieldKey);
     }
+  }
+
+  void _addTag(DropDownItem item, FieldKey fieldKey) {
+    final id = item.id.toString();
+
+    switch (fieldKey) {
+      case FieldKey.trade:
+        selectedTradeIDs.add(id);
+        selectedTradeTags.add(item);
+        break;
+      case FieldKey.jobType:
+        selectedJobTypeIDs.add(id);
+        selectedJobTypeTags.add(item);
+        break;
+      case FieldKey.asset:
+        selectedAssetClassIDs.add(id);
+        selectedAssetClassTags.add(item);
+        break;
+      case FieldKey.customer:
+      case FieldKey.site:
+        break;
+    }
+  }
+
+  void _removeTag(DropDownItem item, FieldKey fieldKey) {
+    final id = item.id.toString();
+
+    switch (fieldKey) {
+      case FieldKey.trade:
+        selectedTradeTags.removeWhere((tag) => tag.id == item.id);
+        selectedTradeIDs.remove(id);
+        break;
+      case FieldKey.jobType:
+        selectedJobTypeTags.removeWhere((tag) => tag.id == item.id);
+        selectedJobTypeIDs.remove(id);
+        break;
+      case FieldKey.asset:
+        selectedAssetClassTags.removeWhere((tag) => tag.id == item.id);
+        selectedAssetClassIDs.remove(id);
+        break;
+      case FieldKey.customer:
+      case FieldKey.site:
+        break;
+    }
+  }
+
+  void selectTag(DropDownItem item, FieldKey fieldKey) {
+    _removeTag(item, fieldKey);
   }
 
   void onSingleChoiceSelected(FieldKey fieldKey, DropDownItem dropDownItem) {
