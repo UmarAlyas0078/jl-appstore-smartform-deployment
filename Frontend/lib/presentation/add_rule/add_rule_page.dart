@@ -233,8 +233,8 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                       border: InputBorder.none,
                       hintStyle:
                           AppTextBuilder.buildTextStyle(AppColors.grey60),
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 10),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 14),
                       suffixIcon: textRx.value.isNotEmpty
                           ? IconButton(
                               icon: const Icon(Icons.clear),
