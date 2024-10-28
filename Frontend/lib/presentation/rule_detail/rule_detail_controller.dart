@@ -6,7 +6,6 @@ import '../../app/config/app_enum.dart';
 import '../../di/client_module.dart';
 import '../../domain/entity/asset_class_entity.dart';
 import '../../domain/entity/company_form_entity.dart';
-import '../../domain/entity/trade_entity.dart';
 import '../custom_widget/overlay_manager.dart';
 import '../custom_widget/radio_group_select.dart';
 import '../model/drop_down_item.dart';

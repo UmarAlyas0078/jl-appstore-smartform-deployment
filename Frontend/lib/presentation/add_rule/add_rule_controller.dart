@@ -294,7 +294,7 @@ class AddRuleController extends GetxController with ClientModule {
         _dropdownListCustomer.add(
           DropDownItem<CustomerEntity>(
             id: item.id.toString(),
-            title: item.name ?? "",
+            title: item.name,
             model: item,
           ),
         );

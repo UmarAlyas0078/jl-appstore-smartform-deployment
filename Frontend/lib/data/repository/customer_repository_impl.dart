@@ -20,9 +20,9 @@ class CustomerRepositoryImpl extends CustomerRepository {
         if (response != null) {
           return response
               .map((response) => CustomerEntity(
-                  id: response.id,
-                  name: response.name,
-                  uniqueId: response.uniqueId))
+                  id: response.id ?? 0,
+                  name: response.name ?? '',
+                  uniqueId: response.uniqueId ?? ''))
               .toList();
         } else {
           throw BaseErrorEntity.noData();

@@ -1,3 +1,6 @@
+import 'package:smart_form_deployment/data/repository/customers_repository_impl.dart';
+import 'package:smart_form_deployment/domain/repositories/customers_repository.dart';
+
 import 'package:smart_form_deployment/data/repository/asset_class_repository_impl.dart';
 import 'package:smart_form_deployment/data/repository/customer_repository_impl.dart';
 import 'package:smart_form_deployment/data/repository/job_types_repository_impl.dart';
@@ -48,5 +51,9 @@ mixin RepositoryModule on DatasourceModule {
 
   RuleRepository get ruleRepository {
     return RuleRepositoryImpl(datasource: ruleDataSource);
+  }
+
+  CustomersRepository get customersRepository {
+    return CustomersRepositoryImpl(customersDatasource: customersDatasource);
   }
 }

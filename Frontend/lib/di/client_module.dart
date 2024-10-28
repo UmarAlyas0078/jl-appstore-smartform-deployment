@@ -22,4 +22,11 @@ mixin ClientModule {
   IdentityService get identityService {
     return IdentityService.instance;
   }
+
+  /// Base API/REST Client
+  APIClientType get apiClientIgnoreToken {
+    return APIClient.apiClient(
+      ignoreToken: true,
+    );
+  }
 }

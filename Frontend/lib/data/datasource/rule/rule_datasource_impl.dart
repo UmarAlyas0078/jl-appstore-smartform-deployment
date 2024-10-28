@@ -4,7 +4,6 @@ import 'package:smart_form_deployment/data/api/response/rule_response.dart';
 import 'package:smart_form_deployment/data/api/response/search_asset_class_response.dart';
 import 'package:smart_form_deployment/data/api/response/search_customer_response.dart';
 import 'package:smart_form_deployment/data/api/response/search_job_types_response.dart';
-import 'package:smart_form_deployment/data/api/response/search_site_response.dart';
 import 'package:smart_form_deployment/data/api/response/search_trade_response.dart';
 
 import '../../api/api_client/api_client_type.dart';
@@ -49,7 +48,7 @@ class RuleDatasourceImpl implements RuleDatasource {
   }
 
   @override
-  Future<List<SearchSiteResponse>?> getSites(String searchFilter) async {
+  Future<List<SearchCustomerResponse>?> getSites(String searchFilter) async {
     try {
       final response = await apiClient.getSites(searchFilter);
       return response.data;
