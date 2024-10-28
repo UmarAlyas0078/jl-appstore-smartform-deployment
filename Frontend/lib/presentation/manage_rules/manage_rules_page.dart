@@ -7,7 +7,6 @@ import 'package:smart_form_deployment/domain/entity/form_rules_entity.dart';
 import '../../../app/services/app_get_view_stateful.dart';
 import '../../app/config/app_colors.dart';
 import '../../app/config/app_constant.dart';
-import '../../app/config/app_enum.dart';
 import '../../app/utils/sizes.dart';
 import '../../app/utils/util.dart';
 import '../../generated/locales.g.dart';
@@ -37,9 +36,6 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
   TextEditingController get _searchController => controller.searchController;
 
   ScrollController get _scrollController => controller.scrollController;
-
-  final GlobalKey wrapKey = GlobalKey();
-
 
   @override
   Widget build(BuildContext context) {

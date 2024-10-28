@@ -380,5 +380,4 @@ class RuleDetailController extends GetxController with ClientModule {
     editTradeController.dispose();
     super.onClose();
   }
-
 }
