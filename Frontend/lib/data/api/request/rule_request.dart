@@ -7,7 +7,7 @@ class RuleRequest {
   List<CompanyFormRequest>? forms;
   List<String>? tradeGuids;
   List<int>? jobTypeIds;
-  int? assetClassId;
+  List<int>? assetClassId;
 
   RuleRequest({
     this.name,
@@ -20,18 +20,20 @@ class RuleRequest {
   });
 
   Map<String, dynamic> toJson() => {
-        "Name": name,
-        "CustomerId": customerId,
-        "SiteId": siteId,
-        "Forms": forms == null
-            ? []
-            : List<dynamic>.from(forms!.map((x) => x.toJson())),
-        "TradeGuids": tradeGuids == null
-            ? []
-            : List<dynamic>.from(tradeGuids!.map((x) => x)),
-        "JobTypeIds": jobTypeIds == null
-            ? []
-            : List<dynamic>.from(jobTypeIds!.map((x) => x)),
-        "AssetClassId": assetClassId,
-      };
+    "Name": name,
+    "CustomerId": customerId,
+    "SiteId": siteId,
+    "Forms": forms == null
+        ? []
+        : List<dynamic>.from(forms!.map((x) => x.toJson())),
+    "TradeGuids": tradeGuids == null
+        ? []
+        : List<dynamic>.from(tradeGuids!.map((x) => x)),
+    "JobTypeIds": jobTypeIds == null
+        ? []
+        : List<dynamic>.from(jobTypeIds!.map((x) => x)),
+    "AssetClassId": assetClassId == null
+        ? []
+        : List<dynamic>.from(assetClassId!.map((x) => x)),
+  };
 }

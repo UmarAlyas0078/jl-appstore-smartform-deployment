@@ -3,12 +3,13 @@ class ConstantsDateTime {
 }
 
 class ConstantsAllSaleColumnKey {
-  static const invoiceNumber = 'InvoiceNumber';
-  static const customerName = 'CustomerName';
-  static const siteName = 'SiteName';
-  static const invoiceTo = 'InvoiceTo';
-  static const dateRaised = 'DateRaised';
-  static const vatAmount = 'VatAmount';
+  static const ruleName = 'RuleName';
+  static const forms = 'Forms';
+  static const customer = 'Customer';
+  static const site = 'Site';
+  static const jobType = 'JobType';
+  static const trade = 'Trade';
+  static const assets = 'Assets';
 }
 
 class PageConstants {

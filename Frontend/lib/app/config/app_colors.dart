@@ -131,5 +131,6 @@ class AppColors {
   static const Color toastFailedBg = Color(0xffFFE9E9);
   static const Color toastFailedBorder = Color(0xffFF9A99);
   static const Color disableColor = Color(0xffBABABA);
+  static const Color green948 = Color(0xff073948);
 
 }

@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../config/app_colors.dart';
+
 ThemeData primaryTheme = ThemeData(
-    primarySwatch: MaterialColor(0xFFFFFFFF, color), useMaterial3: false);
+  primarySwatch: MaterialColor(0xFFFFFFFF, color),
+  useMaterial3: false,
+  textSelectionTheme: const TextSelectionThemeData(
+    cursorColor: AppColors.primary, // Change cursor color globally
+  ),
+);
 
 RouteObserver<ModalRoute<void>> navigationObserver =
     RouteObserver<ModalRoute<void>>();

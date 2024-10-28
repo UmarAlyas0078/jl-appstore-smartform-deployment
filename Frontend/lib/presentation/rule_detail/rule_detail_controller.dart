@@ -6,7 +6,6 @@ import '../../app/config/app_enum.dart';
 import '../../di/client_module.dart';
 import '../../domain/entity/asset_class_entity.dart';
 import '../../domain/entity/company_form_entity.dart';
-import '../../domain/entity/trade_entity.dart';
 import '../custom_widget/overlay_manager.dart';
 import '../custom_widget/radio_group_select.dart';
 import '../model/drop_down_item.dart';
@@ -119,7 +118,7 @@ class RuleDetailController extends GetxController with ClientModule {
     super.onInit();
     await _getRuleDetail();
     await _setupRuleData();
-    print('init: ${selectedTradeTags.length}');
+
     editTradeController.text = '';
     editRuleNameController.addListener(() {
       editRuleName.value = editRuleNameController.text;
@@ -195,19 +194,31 @@ class RuleDetailController extends GetxController with ClientModule {
   Future<void> _setupRuleData() async {
     /// Rule name
     editRuleNameController.text = ruleDetail.value?.name ?? '';
+    if (_mockingDropDownForTrade.isEmpty) {
+      _mockingDropDownForTrade.addAll(ruleDetail.value!.trades!
+          .map((e) => DropDownItem<JobTypeEntity>(
+              id: e.uniqueId ?? "", title: e.name ?? '', model: e))
+          .toList());
 
-    /// Set selected trades
+      /// Set selected trades
       getSelectedTagsByKey(FieldKey.trade).addAll(ruleDetail.value!.trades!
           .map(
               (e) => DropDownItem<JobTypeEntity>(title: e.name ?? '', model: e))
           .toList());
+    }
 
-    /// Set selected job type
+    if (_mockingDropDownForJobTypes.isEmpty) {
+      _mockingDropDownForJobTypes.addAll(ruleDetail.value!.jobTypes!
+          .map((e) => DropDownItem<JobTypeEntity>(
+              id: e.uniqueId ?? "", title: e.name ?? '', model: e))
+          .toList());
 
-    getSelectedTagsByKey(FieldKey.jobType).addAll(ruleDetail.value!.jobTypes!
-        .map(
-            (e) => DropDownItem<JobTypeEntity>(title: e.name ?? '', model: e))
-        .toList());
+      /// Set selected job type
+      getSelectedTagsByKey(FieldKey.jobType).addAll(ruleDetail.value!.jobTypes!
+          .map(
+              (e) => DropDownItem<JobTypeEntity>(title: e.name ?? '', model: e))
+          .toList());
+    }
 
     /// Set selected assets class
 
@@ -217,8 +228,10 @@ class RuleDetailController extends GetxController with ClientModule {
       var user2 = AssetClassEntity(id: 2, name: "Asset 2", uniqueId: "");
 
       _mockingDropDownForAssetClass.addAll([
-        DropDownItem<AssetClassEntity>(title: "Asset 1", model: user1),
-        DropDownItem<AssetClassEntity>(title: "Asset 2", model: user2),
+        DropDownItem<AssetClassEntity>(
+            id: user1.uniqueId.toString(), title: "Asset 1", model: user1),
+        DropDownItem<AssetClassEntity>(
+            id: user1.uniqueId.toString(), title: "Asset 2", model: user2),
       ]);
     }
 

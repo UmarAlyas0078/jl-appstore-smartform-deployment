@@ -6,11 +6,14 @@ class ButtonSmartForm extends StatefulWidget {
   final String label;
   final VoidCallback onPressed;
   final bool isEnable;
+  final ButtonType buttonType;
 
   const ButtonSmartForm({
     super.key,
     required this.label,
-    required this.onPressed, required this.isEnable,
+    required this.onPressed,
+    required this.isEnable,
+    required this.buttonType,
   });
 
   @override
@@ -18,32 +21,48 @@ class ButtonSmartForm extends StatefulWidget {
 }
 
 class _ButtonSmartFormState extends State<ButtonSmartForm> {
-
-  void _toggleButton() {
-    setState(() {
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: 80,
       height: 32,
       child: TextButton(
-        onPressed: _toggleButton,
+        onPressed: widget.isEnable ? widget.onPressed : null,
         style: TextButton.styleFrom(
-          backgroundColor: AppColors.grey95,
+          backgroundColor: getBgColorByType(widget.buttonType, widget.isEnable),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(4), // Optional border radius
+            borderRadius: BorderRadius.circular(4),
           ),
         ),
         child: AppText.primary(
           widget.label,
           fontSize: 14,
           fontWeight: FontWeightType.regular,
-          color: widget.isEnable ? AppColors.black333 : AppColors.grey70,
+          color: getBgColorTextByType(widget.buttonType, widget.isEnable),
         ),
       ),
     );
   }
+
+  Color getBgColorByType(ButtonType type, bool isEnable) {
+    if (type == ButtonType.add) {
+      return widget.isEnable
+          ? AppColors.cyanShade30
+          : AppColors.grey95; // Change color if disabled
+    } else {
+      return AppColors.grey95;
+    }
+  }
+
+  Color getBgColorTextByType(ButtonType type, bool isEnable) {
+    if (type == ButtonType.add) {
+      return widget.isEnable
+          ? AppColors.white
+          : AppColors.grey70; // Change color if disabled
+    } else {
+      return AppColors.black333;
+    }
+  }
 }
+
+enum ButtonType { cancel, add }

@@ -138,6 +138,11 @@ class OverlayDropDownWidget {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
+                                            softWrap: false,
+                                            // Prevent text wrapping
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            // Truncate with ellipsis if too long
                                             item.title,
                                             style: const TextStyle(
                                               fontSize: 13,
@@ -148,6 +153,11 @@ class OverlayDropDownWidget {
                                           if (item.subtitle != null)
                                             const SizedBox(height: 4),
                                           Text(
+                                            softWrap: false,
+                                            // Prevent text wrapping
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            // Truncate with ellipsis if too long
                                             item.subtitle!,
                                             style: const TextStyle(
                                               fontSize: 11,
@@ -158,6 +168,10 @@ class OverlayDropDownWidget {
                                         ],
                                       )
                                     : Text(
+                                        softWrap:
+                                            false, // Prevent text wrapping
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         item.title,
                                         style: const TextStyle(
                                           fontSize: 13,
