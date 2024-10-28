@@ -104,10 +104,10 @@ class AddRuleController extends GetxController with ClientModule {
 
   void loadItems() {
     getTradesList("");
-    getJobTypesList();
-    getCustomerList();
-    getSites();
-    getAssetClasList();
+    getJobTypesList("");
+    getCustomerList("");
+    getSites("");
+    getAssetClasList("");
   }
 
   RxList<DropDownItem> selectedTradeTags = <DropDownItem>[].obs;
@@ -169,6 +169,8 @@ class AddRuleController extends GetxController with ClientModule {
     // Use ever to observe changes in selectedTrade and selectedJobType
     ever(selectedTradeTags, (_) => _updateAddButtonState());
     ever(selectedJobTypeTags, (_) => _updateAddButtonState());
+    ever(selectedAssetClassTags, (_) => _updateAddButtonState());
+    ever(isAssetVisible, (_) => _updateAddButtonState());
   }
 
   TextEditingController getSearchController(FieldKey fieldKey) {
@@ -280,10 +282,10 @@ class AddRuleController extends GetxController with ClientModule {
     }
   }
 
-  Future<void> getJobTypesList() async {
+  Future<void> getJobTypesList(String search) async {
     try {
       final List<JobTypeEntity> response =
-          await searchJobTypesUseCase.execute("");
+          await searchJobTypesUseCase.execute(search);
       _dropDownJobTypesList.clear();
       for (var item in response) {
         _dropDownJobTypesList.add(
@@ -299,10 +301,10 @@ class AddRuleController extends GetxController with ClientModule {
     }
   }
 
-  Future<void> getCustomerList() async {
+  Future<void> getCustomerList(String search) async {
     try {
       final List<CustomerEntity> response =
-          await searchCustomerUseCase.execute("");
+          await searchCustomerUseCase.execute(search);
       _dropdownListCustomer.clear();
       for (var item in response) {
         _dropdownListCustomer.add(
@@ -318,9 +320,9 @@ class AddRuleController extends GetxController with ClientModule {
     }
   }
 
-  Future<void> getSites() async {
+  Future<void> getSites(String search) async {
     try {
-      final List<SiteEntity> response = await searchSiteUseCase.execute("");
+      final List<SiteEntity> response = await searchSiteUseCase.execute(search);
       _dropDownListForSite.clear();
       for (var item in response) {
         _dropDownListForSite.add(
@@ -336,10 +338,10 @@ class AddRuleController extends GetxController with ClientModule {
     }
   }
 
-  Future<void> getAssetClasList() async {
+  Future<void> getAssetClasList(String search) async {
     try {
       final List<AssetClassEntity> response =
-          await searchAssetClassUseCase.execute("");
+          await searchAssetClassUseCase.execute(search);
       _dropDownListAssetClass.clear();
       for (var item in response) {
         _dropDownListAssetClass.add(
@@ -366,7 +368,9 @@ class AddRuleController extends GetxController with ClientModule {
   void _updateAddButtonState() {
     isEnableAddButton.value = !isRuleNameError.value &&
         editRuleName.value.isNotEmpty &&
-        (selectedTradeTags.isNotEmpty || selectedJobTypeTags.isNotEmpty);
+        (isAssetVisible.value
+            ? selectedAssetClassTags.isNotEmpty
+            : (selectedTradeTags.isNotEmpty || selectedJobTypeTags.isNotEmpty));
   }
 
   void updateSelection(RadioOption radioSelect) {
@@ -461,7 +465,8 @@ class AddRuleController extends GetxController with ClientModule {
     }
   }
 
-  void onMultipleSelectField(DropDownItem item, bool isChecked, FieldKey fieldKey) {
+  void onMultipleSelectField(
+      DropDownItem item, bool isChecked, FieldKey fieldKey) {
     if (isChecked) {
       _addTag(item, fieldKey);
     } else {

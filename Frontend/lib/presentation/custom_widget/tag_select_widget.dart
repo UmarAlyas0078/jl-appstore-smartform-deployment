@@ -162,8 +162,14 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
             if (_debounce?.isActive ?? false) _debounce!.cancel();
             _debounce = Timer(debounceDuration, () {
               setState(() {
-                controller
-                    .getTradesList(value); // Trigger your method after debounce
+                if (key == FieldKey.trade) {
+                  controller.getTradesList(value);
+                } else if (key == FieldKey.jobType) {
+                  controller.getJobTypesList(value);
+                } else {
+                  controller.getAssetClasList(value);
+                }
+                // Trigger your method after debounce
               });
             });
           },

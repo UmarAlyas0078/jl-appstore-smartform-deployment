@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_form_deployment/app/config/app_colors.dart';
@@ -199,7 +201,8 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
     FieldKey key,
   ) {
     final GlobalKey dropdownKey = GlobalKey();
-    RxBool isLoading = false.obs; // Add loading state
+    RxBool isLoading = false.obs; // Observable loading state
+    Timer? debounceTimer; // Timer for debounce
 
     return GestureDetector(
       onTap: () {
@@ -216,10 +219,8 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
           color: Colors.white,
         ),
         child: IntrinsicHeight(
-          // Ensure that the container takes up the full height of its children
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            // Stretch items to match height
             children: [
               Expanded(
                 child: Obx(() {
@@ -241,11 +242,10 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                                 textRx.value = ''; // Clear the text
                               },
                             )
-                          : null, // Only show the clear icon when there's text
+                          : null,
                     ),
                     style: AppTextBuilder.buildTextStyle(AppColors.black),
                     cursorColor: AppColors.black,
-                    readOnly: false,
                     onTap: () {
                       _handleDropdownTap(
                         dropdownKey,
@@ -256,6 +256,23 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                     },
                     onChanged: (value) {
                       textRx.value = value; // Update observable on text change
+
+                      // Debounce logic with loading indicator
+                      debounceTimer?.cancel(); // Cancel any existing timer
+                      debounceTimer =
+                          Timer(const Duration(milliseconds: 300), () async {
+                        isLoading.value = true; // Show loading icon
+
+                        // Perform search based on field key
+                        if (key == FieldKey.customer) {
+                          await addRuleController.getCustomerList(value);
+                        } else {
+                          await addRuleController.getSites(value);
+                        }
+
+                        isLoading.value =
+                            false; // Hide loading icon after search completes
+                      });
                     },
                   );
                 }),
@@ -263,8 +280,8 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
 
               // Divider between TextField and Icon
               Container(
-                width: 1.5, // Set the width of the divider
-                color: Colors.grey[300], // Set the color of the divider
+                width: 1.5,
+                color: Colors.grey[300],
               ),
 
               // Icon Section
