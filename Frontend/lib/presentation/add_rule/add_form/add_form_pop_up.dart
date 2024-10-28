@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:smart_form_deployment/domain/entity/industry_entity.dart';
 import 'package:smart_form_deployment/presentation/add_rule/add_form/add_form_controller.dart';
 
 import '../../../app/config/app_colors.dart';
@@ -31,6 +32,8 @@ class _AddFormPopUpState extends State<AddFormPopUp> {
   final _controller = Get.find<AddFormController>();
 
   List<CompanyFormEntity> get _formList => _controller.formList.toList();
+
+  List<IndustryEntity> get _industryList => _controller.industryList.toList();
 
   List<CompanyFormEntity> get _selectedFormList =>
       _controller.formList.where((f) => f.isCheck).toList();
@@ -95,8 +98,19 @@ class _AddFormPopUpState extends State<AddFormPopUp> {
                         searchFilter: value,
                       );
                     },
-                    onSearchIndustry: (value) async{
-                      _controller.requestGetIndustries(searchFilter: value);
+                    industries: _industryList,
+                    onSearchByIndustries: (values) async {
+                      await _controller.requestGetForms(
+                        page: 1,
+                        pSize: 10,
+                        searchFilter: '',
+                        industries: values,
+                      );
+                    },
+                    onSearchIndustry: (value) async {
+                      await _controller.requestGetIndustries(
+                          searchFilter: value);
+                      setState(() {});
                     },
                   ),
                   gapH20,
