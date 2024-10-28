@@ -259,6 +259,8 @@ class AddRuleController extends GetxController with ClientModule {
       FieldKey.trade: isDropdownTradeOpen,
       FieldKey.jobType: isDropdownJobTypeOpen,
       FieldKey.asset: isAssetDropDownOpen,
+      FieldKey.customer: isDropdownCustomerOpen,
+      FieldKey.site: isDropDownSiteOpen,
     };
   }
 
@@ -384,6 +386,18 @@ class AddRuleController extends GetxController with ClientModule {
   void onPress() {
     editRuleNameController.clear();
     validateRuleName();
+  }
+
+  void onClearSingleOption(FieldKey key) {
+    if (key == FieldKey.customer) {
+      // Clear Customer
+      selectedCustomerId = '';
+      selectedCustomerName.value = '';
+    } else {
+      // Clear Site
+      selectedSiteId = '';
+      selectedSiteName.value = '';
+    }
   }
 
   Future<void> addRule(OnAddRuleSuccess callback) async {
