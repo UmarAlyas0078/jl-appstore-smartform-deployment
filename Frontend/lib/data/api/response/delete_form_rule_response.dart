@@ -25,4 +25,6 @@ class DeleteFormRuleFlag {
 
   factory DeleteFormRuleFlag.fromJson(Map<String, dynamic> json) =>
       _$DeleteFormRuleFlagFromJson(json);
+
+  Map<String, dynamic> toJson() => _$DeleteFormRuleFlagToJson(this);
 }

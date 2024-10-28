@@ -4,9 +4,15 @@
 /Frontend/.dart_tool/package_config_subset
 /Frontend/.dart_tool/version
 /Frontend/.dart_tool/dartpad/web_plugin_registrant.dart
+/Frontend/.dart_tool/
+/Frontend/.packages
+/Frontend/.pub-cache/
+/Frontend/.pub/
+/Frontend/build/
+/Frontend/ios/Podfile.lock
+/Frontend/pubspec.lock
 
-
-
+=====================================================================
 # For backend files and folder
 # User-specific files
 *.suo
