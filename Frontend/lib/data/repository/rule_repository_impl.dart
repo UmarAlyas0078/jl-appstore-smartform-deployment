@@ -1,5 +1,6 @@
 import 'package:smart_form_deployment/data/api/request/rule_request.dart';
 import 'package:smart_form_deployment/data/datasource/rule/rule_datasource.dart';
+import 'package:smart_form_deployment/data/mapper/rule_mapper.dart';
 import 'package:smart_form_deployment/domain/entity/rule_entity.dart';
 import 'package:smart_form_deployment/domain/repositories/rule_repository.dart';
 
@@ -21,7 +22,7 @@ class RuleRepositoryImpl implements RuleRepository {
         if (response == null) {
           throw BaseErrorEntity.noData();
         } else {
-          return const RuleEntity();
+          return RuleMapper.toRuleEntity(response);
         }
       } on BaseErrorResponse catch (error) {
         throw ExceptionMapper.toBaseErrorEntity(error);

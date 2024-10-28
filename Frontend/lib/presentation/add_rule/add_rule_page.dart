@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_form_deployment/app/config/app_colors.dart';
 import 'package:smart_form_deployment/app/config/app_icon.dart';
 import 'package:smart_form_deployment/app/services/app_get_view_stateful.dart';
+import 'package:smart_form_deployment/domain/entity/rule_entity.dart';
 import 'package:smart_form_deployment/presentation/add_rule/add_form/add_form_controller.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/add_form_button.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/app_text_builder.dart';
@@ -24,10 +27,14 @@ import '../custom_widget/table_common_widget.dart';
 import 'add_rule_controller.dart';
 
 class AddRulePage extends GetStatefulWidget<AddRuleController> {
-  const AddRulePage({super.key});
+  const AddRulePage({
+    super.key,
+    this.onRuleCreated,
+  });
 
   @override
   State<AddRulePage> createState() => _AddRulePageState();
+  final Function(RuleEntity?)? onRuleCreated;
 }
 
 class _AddRulePageState extends State<AddRulePage> with ClientModule {
@@ -78,12 +85,13 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
       bottomNavigationBar: BottomNavBar(
         cancelLabel: 'Cancel',
         onCancelPressed: () {
-          // Handle cancel action here
+          addRuleController.resetAllFields(false);
         },
         addLabel: 'Add',
-        onAddPressed: () {
-          print("ADD BUTTON");
-          addRuleController.addRule();
+        onAddPressed: () async {
+          await addRuleController.addRule((RuleEntity entity) {
+            widget.onRuleCreated?.call(entity);
+          });
           // Handle add action here
         },
       ),
@@ -151,14 +159,14 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
       children: [
         _buildActionColumn(
           'Customer',
-          addRuleController.selectedCustomer,
+          addRuleController.selectedCustomerName,
           addRuleController.isDropdownCustomerOpen,
           FieldKey.customer,
         ),
         const SizedBox(width: 25),
         _buildActionColumn(
           'Site',
-          addRuleController.selectedSite,
+          addRuleController.selectedSiteName,
           addRuleController.isDropDownSiteOpen,
           FieldKey.site,
         ),
@@ -193,7 +201,8 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
     FieldKey key,
   ) {
     final GlobalKey dropdownKey = GlobalKey();
-    RxBool isLoading = false.obs; // Add loading state
+    RxBool isLoading = false.obs; // Observable loading state
+    Timer? debounceTimer; // Timer for debounce
 
     return GestureDetector(
       onTap: () {
@@ -210,10 +219,8 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
           color: Colors.white,
         ),
         child: IntrinsicHeight(
-          // Ensure that the container takes up the full height of its children
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            // Stretch items to match height
             children: [
               Expanded(
                 child: Obx(() {
@@ -235,22 +242,37 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                                 textRx.value = ''; // Clear the text
                               },
                             )
-                          : null, // Only show the clear icon when there's text
+                          : null,
                     ),
                     style: AppTextBuilder.buildTextStyle(AppColors.black),
                     cursorColor: AppColors.black,
-                    readOnly: false,
                     onTap: () {
                       _handleDropdownTap(
                         dropdownKey,
                         context,
-                        textRx,
                         dropDownIcon,
                         key,
                       );
                     },
                     onChanged: (value) {
                       textRx.value = value; // Update observable on text change
+
+                      // Debounce logic with loading indicator
+                      debounceTimer?.cancel(); // Cancel any existing timer
+                      debounceTimer =
+                          Timer(const Duration(milliseconds: 300), () async {
+                        isLoading.value = true; // Show loading icon
+
+                        // Perform search based on field key
+                        if (key == FieldKey.customer) {
+                          await addRuleController.getCustomerList(value);
+                        } else {
+                          await addRuleController.getSites(value);
+                        }
+
+                        isLoading.value =
+                            false; // Hide loading icon after search completes
+                      });
                     },
                   );
                 }),
@@ -258,8 +280,8 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
 
               // Divider between TextField and Icon
               Container(
-                width: 1.5, // Set the width of the divider
-                color: Colors.grey[300], // Set the color of the divider
+                width: 1.5,
+                color: Colors.grey[300],
               ),
 
               // Icon Section
@@ -274,7 +296,6 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                       _handleDropdownTap(
                         dropdownKey,
                         context,
-                        textRx,
                         dropDownIcon,
                         key,
                       );
@@ -306,7 +327,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
   }
 
   void _handleDropdownTap(GlobalKey dropdownKey, BuildContext context,
-      RxString value, RxBool dropdownIcon, FieldKey key) {
+      RxBool dropdownIcon, FieldKey key) {
     addRuleController.setOffAnotherDropDown(key);
     OverlayManager().overlayDropDownWidget.showOverlay(
           fieldKey: key,
@@ -315,8 +336,8 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
           buttonKey: dropdownKey,
           items: addRuleController.getDropdownList(key),
           onItemSelect: (selectedItem, isCheck) {
-            value.value = selectedItem.id;
             dropdownIcon.value = false;
+            addRuleController.onSingleChoiceSelected(key, selectedItem);
           },
         );
   }
@@ -655,26 +676,6 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
         ],
       ),
     );
-  }
-
-  Widget _showErrorTextRuleName() {
-    return Obx(() => Visibility(
-          visible: addRuleController.isRuleNameError.value,
-          // Show if there is an error
-          child: Column(
-            children: [
-              const SizedBox(
-                height: 5,
-              ),
-              AppText.primary(
-                addRuleController.errorMessage.value,
-                fontWeight: FontWeightType.regular,
-                fontSize: 11,
-                color: AppColors.red,
-              ),
-            ],
-          ),
-        ));
   }
 
   Color _getErrorStateOfAsset(FieldKey key) {

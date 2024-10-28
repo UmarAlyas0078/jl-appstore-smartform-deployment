@@ -68,7 +68,7 @@ abstract class APIClientType {
   );
 
   @retrofit.POST('/api/rule')
-  Future<BaseResponse<RuleResponse>> addRule(
+  Future<RuleResponse> addRule(
       @retrofit.Body() RuleRequest request);
 
   @retrofit.GET('/api/User')

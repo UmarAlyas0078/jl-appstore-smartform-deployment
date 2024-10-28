@@ -384,6 +384,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
     );
   }
 
+
   Widget _customerWidget() {
     return _buildTagSelectionWidget(
       title: 'Customer',

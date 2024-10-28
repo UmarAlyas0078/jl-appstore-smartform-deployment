@@ -7,7 +7,10 @@ part of 'rule_response.dart';
 // **************************************************************************
 
 RuleResponse _$RuleResponseFromJson(Map<String, dynamic> json) => RuleResponse(
+      id: (json['Id'] as num?)?.toInt(),
+      uniqueId: json['UniqueId'] as String?,
       name: json['Name'] as String?,
+      tenantId: json['TenantId'] as String?,
       customerId: (json['CustomerId'] as num?)?.toInt(),
       siteId: (json['SiteId'] as num?)?.toInt(),
       listForms: (json['Forms'] as List<dynamic>?)
@@ -22,10 +25,17 @@ RuleResponse _$RuleResponseFromJson(Map<String, dynamic> json) => RuleResponse(
       tradeIds: (json['TradeGuids'] as List<dynamic>?)
           ?.map((e) => e as String)
           .toList(),
+      isDeleted: json['IsDeleted'] as bool?,
+      createdAt: json['CreatedAt'] as String?,
+      updatedAt: json['UpdatedAt'] as String?,
+      rowVersion: json['RowVersion'] as String?,
     );
 
 Map<String, dynamic> _$RuleResponseToJson(RuleResponse instance) =>
     <String, dynamic>{
+      'Id': instance.id,
+      'UniqueId': instance.uniqueId,
+      'TenantId': instance.tenantId,
       'Name': instance.name,
       'CustomerId': instance.customerId,
       'SiteId': instance.siteId,
@@ -33,4 +43,8 @@ Map<String, dynamic> _$RuleResponseToJson(RuleResponse instance) =>
       'AssetClassIds': instance.listAssetClass,
       'JobTypeIds': instance.jobTypeIds,
       'TradeGuids': instance.tradeIds,
+      'IsDeleted': instance.isDeleted,
+      'UpdatedAt': instance.updatedAt,
+      'CreatedAt': instance.createdAt,
+      'RowVersion': instance.rowVersion,
     };

@@ -58,64 +58,13 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
             buttonKey: dropdownKey,
             items: controller.getDropdownList(fieldKey),
             onItemSelect: (selectedItem, isCheck) {
-              onItemSelect(selectedItem, isCheck!, fieldKey);
+              controller.onMultipleSelectField(
+                  selectedItem, isCheck!, fieldKey);
               controller.getDropDownState(fieldKey).value = false;
             },
           );
     } else {
       OverlayManager().overlayDropDownWidget.removeOverlay();
-    }
-  }
-
-  void selectTag(DropDownItem item) {
-    if (controller.getSelectedTagsByKey(widget.fieldKey).contains(item)) {
-      controller.getSelectedTagsByKey(widget.fieldKey).remove(item);
-    } else {
-      controller.getSelectedTagsByKey(widget.fieldKey).add(item);
-    }
-  }
-
-  void onItemSelect(DropDownItem item, bool isChecked, FieldKey fieldKey) {
-    if (isChecked) {
-      switch (fieldKey) {
-        case FieldKey.trade:
-          controller.selectedTradeTags.add(item);
-          controller.selectedTradeIDs.add(item.id.toString());
-          break;
-        case FieldKey.jobType:
-          controller.selectedJobTypeTags.add(item);
-          controller.selectedJobTypeIDs.add(item.id.toString());
-          break;
-        case FieldKey.asset:
-          controller.selectedAssetClassTags.add(item);
-          controller.selectedAssetClassIDs.add(item.id.toString());
-          break;
-        case FieldKey.customer:
-          break;
-        case FieldKey.site:
-          break;
-      }
-    } else {
-      switch (fieldKey) {
-        case FieldKey.trade:
-          controller.selectedTradeTags.removeWhere((tag) => tag.id == item.id);
-          controller.selectedTradeIDs.remove(item.id.toString());
-          break;
-        case FieldKey.jobType:
-          controller.selectedJobTypeTags
-              .removeWhere((tag) => tag.id == item.id);
-          controller.selectedJobTypeIDs.remove(item.id.toString());
-          break;
-        case FieldKey.asset:
-          controller.selectedAssetClassTags
-              .removeWhere((tag) => tag.id == item.id);
-          controller.selectedAssetClassIDs.remove(item.id.toString());
-          break;
-        case FieldKey.customer:
-          break;
-        case FieldKey.site:
-          break;
-      }
     }
   }
 
@@ -175,7 +124,7 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
                   borderRadius: BorderRadius.circular(6),
                 ),
                 deleteIcon: const Icon(Icons.clear, color: Colors.white),
-                onDeleted: () => selectTag(tag),
+                onDeleted: () => controller.selectTag(tag, key),
               );
             }).toList(),
           ),
@@ -213,8 +162,14 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
             if (_debounce?.isActive ?? false) _debounce!.cancel();
             _debounce = Timer(debounceDuration, () {
               setState(() {
-                controller
-                    .getTradesList(value); // Trigger your method after debounce
+                if (key == FieldKey.trade) {
+                  controller.getTradesList(value);
+                } else if (key == FieldKey.jobType) {
+                  controller.getJobTypesList(value);
+                } else {
+                  controller.getAssetClasList(value);
+                }
+                // Trigger your method after debounce
               });
             });
           },

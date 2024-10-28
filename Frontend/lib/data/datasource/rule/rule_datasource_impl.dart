@@ -19,7 +19,7 @@ class RuleDatasourceImpl implements RuleDatasource {
   Future<RuleResponse?> addRule(RuleRequest request) async {
     try {
       final response = await apiClient.addRule(request);
-      return response.data;
+      return response;
     } on DioException catch (error) {
       throw BaseErrorResponse.handleErrorResponse(error);
     }
