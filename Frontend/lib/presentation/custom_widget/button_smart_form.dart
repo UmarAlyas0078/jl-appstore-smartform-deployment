@@ -46,9 +46,7 @@ class _ButtonSmartFormState extends State<ButtonSmartForm> {
 
   Color getBgColorByType(ButtonType type, bool isEnable) {
     if (type == ButtonType.add) {
-      return widget.isEnable
-          ? AppColors.cyanShade30
-          : AppColors.grey95; // Change color if disabled
+      return widget.isEnable ? AppColors.cyanShade30 : AppColors.grey95;
     } else {
       return AppColors.grey95;
     }
@@ -56,9 +54,7 @@ class _ButtonSmartFormState extends State<ButtonSmartForm> {
 
   Color getBgColorTextByType(ButtonType type, bool isEnable) {
     if (type == ButtonType.add) {
-      return widget.isEnable
-          ? AppColors.white
-          : AppColors.grey70; // Change color if disabled
+      return widget.isEnable ? AppColors.white : AppColors.grey70;
     } else {
       return AppColors.black333;
     }

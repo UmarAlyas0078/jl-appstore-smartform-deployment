@@ -5,15 +5,15 @@ import '../entity/error_entity.dart';
 import 'base_usecase.dart';
 
 class SearchAssetClassUseCase
-    extends ParamUseCase<List<AssetClassEntity>, void> {
+    extends ParamUseCase<List<AssetClassEntity>, String> {
   final AssetClassRepository assetClassRepository;
 
   SearchAssetClassUseCase({required this.assetClassRepository});
 
   @override
-  Future<List<AssetClassEntity>> execute(void params) async {
+  Future<List<AssetClassEntity>> execute(String params) async {
     try {
-      final result = await assetClassRepository.getAssetClass("");
+      final result = await assetClassRepository.getAssetClass(params);
       return result;
     } on BaseErrorEntity catch (error) {
       throw error.message ?? '';

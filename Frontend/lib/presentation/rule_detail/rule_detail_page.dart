@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:smart_form_deployment/app/config/app_colors.dart';
 import 'package:smart_form_deployment/app/config/app_icon.dart';
 import 'package:smart_form_deployment/app/services/app_get_view_stateful.dart';
+import 'package:smart_form_deployment/domain/entity/rule_entity.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/add_form_button.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/app_text_builder.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/custom_drop_down.dart';
@@ -24,10 +25,12 @@ import '../custom_widget/overlay_manager.dart';
 import '../custom_widget/table_common_widget.dart';
 
 class RuleDetailPage extends GetStatefulWidget<RuleDetailController> {
-  const RuleDetailPage({super.key});
+  const RuleDetailPage({this.ruleEntity, super.key});
 
   @override
   State<RuleDetailPage> createState() => _RuleDetailPageState();
+
+  final RuleEntity? ruleEntity;
 }
 
 class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {

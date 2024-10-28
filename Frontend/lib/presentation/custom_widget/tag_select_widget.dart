@@ -58,7 +58,7 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
             buttonKey: dropdownKey,
             items: controller.getDropdownList(fieldKey),
             onItemSelect: (selectedItem, isCheck) {
-              onItemSelect(selectedItem, isCheck!, fieldKey);
+              controller.onMultipleSelectField(selectedItem, isCheck!, fieldKey);
               controller.getDropDownState(fieldKey).value = false;
             },
           );
@@ -72,50 +72,6 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
       controller.getSelectedTagsByKey(widget.fieldKey).remove(item);
     } else {
       controller.getSelectedTagsByKey(widget.fieldKey).add(item);
-    }
-  }
-
-  void onItemSelect(DropDownItem item, bool isChecked, FieldKey fieldKey) {
-    if (isChecked) {
-      switch (fieldKey) {
-        case FieldKey.trade:
-          controller.selectedTradeTags.add(item);
-          controller.selectedTradeIDs.add(item.id.toString());
-          break;
-        case FieldKey.jobType:
-          controller.selectedJobTypeTags.add(item);
-          controller.selectedJobTypeIDs.add(item.id.toString());
-          break;
-        case FieldKey.asset:
-          controller.selectedAssetClassTags.add(item);
-          controller.selectedAssetClassIDs.add(item.id.toString());
-          break;
-        case FieldKey.customer:
-          break;
-        case FieldKey.site:
-          break;
-      }
-    } else {
-      switch (fieldKey) {
-        case FieldKey.trade:
-          controller.selectedTradeTags.removeWhere((tag) => tag.id == item.id);
-          controller.selectedTradeIDs.remove(item.id.toString());
-          break;
-        case FieldKey.jobType:
-          controller.selectedJobTypeTags
-              .removeWhere((tag) => tag.id == item.id);
-          controller.selectedJobTypeIDs.remove(item.id.toString());
-          break;
-        case FieldKey.asset:
-          controller.selectedAssetClassTags
-              .removeWhere((tag) => tag.id == item.id);
-          controller.selectedAssetClassIDs.remove(item.id.toString());
-          break;
-        case FieldKey.customer:
-          break;
-        case FieldKey.site:
-          break;
-      }
     }
   }
 

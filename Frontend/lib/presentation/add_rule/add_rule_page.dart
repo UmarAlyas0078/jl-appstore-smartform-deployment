@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:smart_form_deployment/app/config/app_colors.dart';
 import 'package:smart_form_deployment/app/config/app_icon.dart';
 import 'package:smart_form_deployment/app/services/app_get_view_stateful.dart';
+import 'package:smart_form_deployment/domain/entity/rule_entity.dart';
 import 'package:smart_form_deployment/presentation/add_rule/add_form/add_form_controller.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/add_form_button.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/app_text_builder.dart';
@@ -24,10 +25,14 @@ import '../custom_widget/table_common_widget.dart';
 import 'add_rule_controller.dart';
 
 class AddRulePage extends GetStatefulWidget<AddRuleController> {
-  const AddRulePage({super.key});
+  const AddRulePage({
+    super.key,
+    this.onRuleCreated,
+  });
 
   @override
   State<AddRulePage> createState() => _AddRulePageState();
+  final Function(RuleEntity?)? onRuleCreated;
 }
 
 class _AddRulePageState extends State<AddRulePage> with ClientModule {
@@ -78,12 +83,13 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
       bottomNavigationBar: BottomNavBar(
         cancelLabel: 'Cancel',
         onCancelPressed: () {
-          // Handle cancel action here
+          addRuleController.resetAllFields(false);
         },
         addLabel: 'Add',
-        onAddPressed: () {
-          print("ADD BUTTON");
-          addRuleController.addRule();
+        onAddPressed: () async {
+          await addRuleController.addRule((RuleEntity entity) {
+            widget.onRuleCreated?.call(entity);
+          });
           // Handle add action here
         },
       ),
@@ -151,14 +157,14 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
       children: [
         _buildActionColumn(
           'Customer',
-          addRuleController.selectedCustomer,
+          addRuleController.selectedCustomerName,
           addRuleController.isDropdownCustomerOpen,
           FieldKey.customer,
         ),
         const SizedBox(width: 25),
         _buildActionColumn(
           'Site',
-          addRuleController.selectedSite,
+          addRuleController.selectedSiteName,
           addRuleController.isDropDownSiteOpen,
           FieldKey.site,
         ),
@@ -244,7 +250,6 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                       _handleDropdownTap(
                         dropdownKey,
                         context,
-                        textRx,
                         dropDownIcon,
                         key,
                       );
@@ -274,7 +279,6 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                       _handleDropdownTap(
                         dropdownKey,
                         context,
-                        textRx,
                         dropDownIcon,
                         key,
                       );
@@ -306,7 +310,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
   }
 
   void _handleDropdownTap(GlobalKey dropdownKey, BuildContext context,
-      RxString value, RxBool dropdownIcon, FieldKey key) {
+      RxBool dropdownIcon, FieldKey key) {
     addRuleController.setOffAnotherDropDown(key);
     OverlayManager().overlayDropDownWidget.showOverlay(
           fieldKey: key,
@@ -315,8 +319,8 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
           buttonKey: dropdownKey,
           items: addRuleController.getDropdownList(key),
           onItemSelect: (selectedItem, isCheck) {
-            value.value = selectedItem.id;
             dropdownIcon.value = false;
+            addRuleController.onSingleChoiceSelected(key, selectedItem);
           },
         );
   }
@@ -655,26 +659,6 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
         ],
       ),
     );
-  }
-
-  Widget _showErrorTextRuleName() {
-    return Obx(() => Visibility(
-          visible: addRuleController.isRuleNameError.value,
-          // Show if there is an error
-          child: Column(
-            children: [
-              const SizedBox(
-                height: 5,
-              ),
-              AppText.primary(
-                addRuleController.errorMessage.value,
-                fontWeight: FontWeightType.regular,
-                fontSize: 11,
-                color: AppColors.red,
-              ),
-            ],
-          ),
-        ));
   }
 
   Color _getErrorStateOfAsset(FieldKey key) {

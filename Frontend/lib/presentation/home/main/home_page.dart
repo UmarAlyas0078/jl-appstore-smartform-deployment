@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_form_deployment/app/config/app_colors.dart';
 import 'package:smart_form_deployment/di/client_module.dart';
+import 'package:smart_form_deployment/domain/entity/rule_entity.dart';
 import 'package:smart_form_deployment/generated/locales.g.dart';
 import 'package:smart_form_deployment/presentation/home/main/home_controller.dart';
 import 'package:smart_form_deployment/presentation/manage_rules/manage_rules_page.dart';
@@ -26,6 +27,7 @@ class _HomePageState extends State<HomePage> with ClientModule {
   HomeController get controller => widget.controller;
 
   int _selectedPage = 0;
+  RuleEntity? ruleEntity;
 
   late List<Widget> _pages;
 
@@ -33,10 +35,25 @@ class _HomePageState extends State<HomePage> with ClientModule {
   void initState() {
     super.initState();
     _pages = [
-      const AddRulePage(),
+      AddRulePage(
+        onRuleCreated: _setInvoiceDetailPage,
+      ),
       const ManageRulesPage(),
-      const RuleDetailPage(),
+      const Placeholder(),
     ];
+  }
+
+  void _setInvoiceDetailPage(RuleEntity? ruleEntity) {
+    if (ruleEntity == null) {
+      return;
+    }
+
+    setState(() {
+      _selectedPage = 2;
+      _pages[2] = RuleDetailPage(
+        ruleEntity: ruleEntity,
+      );
+    });
   }
 
   void _setSelectedPage(int page) {
@@ -98,13 +115,11 @@ class _HomePageState extends State<HomePage> with ClientModule {
                       },
                     ),
                     Visibility(
-                      visible: true,
+                      visible: ruleEntity != null,
                       child: InvoiceItemText(
-                        text: '',
-                        selected: false,
-                        onTap: () {
-                          _setSelectedPage(2);
-                        },
+                        text: ruleEntity?.name.toString() ?? '',
+                        selected: ruleEntity != null,
+                        onTap: () {},
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -122,9 +137,7 @@ class _HomePageState extends State<HomePage> with ClientModule {
                       text: LocaleKeys.txtHelp_txt_help,
                       icon: AppIcon.icHelp,
                       fontWeightType: FontWeightType.regular,
-                      onTap: () {
-
-                      },
+                      onTap: () {},
                     ),
                   ],
                 ),
@@ -182,13 +195,11 @@ class _HomePageState extends State<HomePage> with ClientModule {
                         },
                       ),
                       Visibility(
-                        visible: true,
+                        visible: ruleEntity != null,
                         child: InvoiceItemText(
-                          text: "Rule1",
-                          selected: false,
-                          onTap: () {
-                            _setSelectedPage(2);
-                          },
+                          text: ruleEntity?.name.toString() ?? '',
+                          selected: ruleEntity != null,
+                          onTap: () {},
                         ),
                       ),
                       const SizedBox(height: 24),
@@ -206,9 +217,7 @@ class _HomePageState extends State<HomePage> with ClientModule {
                         text: LocaleKeys.txtHelp_txt_help,
                         icon: AppIcon.icHelp,
                         fontWeightType: FontWeightType.regular,
-                        onTap: () {
-
-                        },
+                        onTap: () {},
                       ),
                     ],
                   ),

@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:smart_form_deployment/domain/entity/company_form_entity.dart';
 
+import 'job_type_entity.dart';
+
 class RuleEntity extends Equatable {
   final int? id;
   final String? name;
@@ -69,27 +71,4 @@ class RuleEntity extends Equatable {
         trades,
         forms,
       ];
-}
-
-class JobTypeEntity {
-  int? id;
-  String? name;
-  String? uniqueId;
-
-  JobTypeEntity({
-    this.id,
-    this.name,
-    this.uniqueId,
-  });
-
-  JobTypeEntity copyWith({
-    int? id,
-    String? name,
-    String? uniqueId,
-  }) =>
-      JobTypeEntity(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        uniqueId: uniqueId ?? this.uniqueId,
-      );
 }

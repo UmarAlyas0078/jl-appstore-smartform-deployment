@@ -5,6 +5,7 @@ import 'package:smart_form_deployment/data/api/request/rule_request.dart';
 import 'package:smart_form_deployment/domain/entity/asset_class_entity.dart';
 import 'package:smart_form_deployment/domain/entity/customer_entity.dart';
 import 'package:smart_form_deployment/domain/entity/job_type_entity.dart';
+import 'package:smart_form_deployment/domain/entity/rule_entity.dart';
 import 'package:smart_form_deployment/domain/entity/site_entity.dart';
 import 'package:smart_form_deployment/domain/entity/trade_entity.dart';
 import 'package:smart_form_deployment/domain/usecase/add_rule_use_case.dart';
@@ -20,6 +21,7 @@ import '../../app/config/app_enum.dart';
 import '../../di/client_module.dart';
 import '../../domain/entity/company_form_entity.dart';
 import '../custom_widget/overlay_manager.dart';
+import '../widgets/indicator/loading_indicator_widget.dart';
 
 class AddRuleController extends GetxController with ClientModule {
   AddRuleController({
@@ -29,6 +31,7 @@ class AddRuleController extends GetxController with ClientModule {
     required this.searchTradeUseCase,
     required this.searchJobTypesUseCase,
     required this.addRuleUseCase,
+    this.onRuleAdded,
   });
 
   final SearchAssetClassUseCase searchAssetClassUseCase;
@@ -37,6 +40,7 @@ class AddRuleController extends GetxController with ClientModule {
   final SearchTradeUseCase searchTradeUseCase;
   final SearchJobTypesUseCase searchJobTypesUseCase;
   final AddRuleUseCase addRuleUseCase;
+  final Function(RuleEntity)? onRuleAdded;
 
   final isAssetVisible = false.obs;
   final TextEditingController editRuleNameController = TextEditingController();
@@ -47,8 +51,12 @@ class AddRuleController extends GetxController with ClientModule {
 
   final isRuleNameError = false.obs;
   final errorMessage = ''.obs;
-  final selectedCustomer = ''.obs;
-  final selectedSite = ''.obs;
+
+  final selectedCustomerName = ''.obs;
+  var selectedCustomerId = '';
+
+  final selectedSiteName = ''.obs;
+  var selectedSiteId = '';
 
   RxBool isDropdownCustomerOpen = false.obs;
   RxBool isDropDownSiteOpen = false.obs;
@@ -275,7 +283,7 @@ class AddRuleController extends GetxController with ClientModule {
   Future<void> getJobTypesList() async {
     try {
       final List<JobTypeEntity> response =
-          await searchJobTypesUseCase.execute(null);
+          await searchJobTypesUseCase.execute("");
       _dropDownJobTypesList.clear();
       for (var item in response) {
         _dropDownJobTypesList.add(
@@ -294,7 +302,7 @@ class AddRuleController extends GetxController with ClientModule {
   Future<void> getCustomerList() async {
     try {
       final List<CustomerEntity> response =
-          await searchCustomerUseCase.execute(null);
+          await searchCustomerUseCase.execute("");
       _dropdownListCustomer.clear();
       for (var item in response) {
         _dropdownListCustomer.add(
@@ -312,7 +320,7 @@ class AddRuleController extends GetxController with ClientModule {
 
   Future<void> getSites() async {
     try {
-      final List<SiteEntity> response = await searchSiteUseCase.execute(null);
+      final List<SiteEntity> response = await searchSiteUseCase.execute("");
       _dropDownListForSite.clear();
       for (var item in response) {
         _dropDownListForSite.add(
@@ -331,7 +339,7 @@ class AddRuleController extends GetxController with ClientModule {
   Future<void> getAssetClasList() async {
     try {
       final List<AssetClassEntity> response =
-          await searchAssetClassUseCase.execute(null);
+          await searchAssetClassUseCase.execute("");
       _dropDownListAssetClass.clear();
       for (var item in response) {
         _dropDownListAssetClass.add(
@@ -358,8 +366,7 @@ class AddRuleController extends GetxController with ClientModule {
   void _updateAddButtonState() {
     isEnableAddButton.value = !isRuleNameError.value &&
         editRuleName.value.isNotEmpty &&
-        selectedTradeIDs.isNotEmpty &&
-        selectedJobTypeIDs.isNotEmpty;
+        (selectedTradeTags.isNotEmpty || selectedJobTypeTags.isNotEmpty);
   }
 
   void updateSelection(RadioOption radioSelect) {
@@ -376,8 +383,10 @@ class AddRuleController extends GetxController with ClientModule {
     validateRuleName();
   }
 
-  Future<void> addRule() async {
-    final response = await addRuleUseCase.execute(RuleRequest(
+  Future<void> addRule(Function(RuleEntity) callback) async {
+    _showLoadingIndicator();
+    try {
+      final response = await addRuleUseCase.execute(RuleRequest(
         name: editRuleNameController.text.toString(),
         jobTypeIds: selectedJobTypeTags
             .map((tag) => (tag.model as JobTypeEntity).id)
@@ -389,19 +398,134 @@ class AddRuleController extends GetxController with ClientModule {
             .toList(),
         tradeGuids: selectedTradeTags
             .map((tag) => (tag.model as TradeEntity).uniqueId)
-            .whereType<String>() // Filters out any null values, ensuring a List<String>
+            .whereType<String>()
             .toList(),
-        customerId: int.parse(selectedCustomer.value),
-        siteId: int.parse(selectedSite.value),
+        customerId: selectedCustomerId.isNotEmpty ? int.parse(selectedCustomerId) : null,
+        siteId: selectedSiteId.isNotEmpty ? int.parse(selectedSiteId) : null,
         forms: formList
             .map((form) => CompanyFormRequest(
-                id: form.formId,
-                isRequiredOnAsset: form.isAsset,
-                isRequiredOnVisit: form.isVisit,
-                showOns: form.showOnEntities
-                    ?.map((showOn) => showOn.id.toString())
-                    .toList()))
-            .toList()));
+                  formId: form.formId,
+                  isRequiredOnAsset: form.isAsset,
+                  isRequiredOnVisit: form.isVisit,
+                  showOns: form.showOnEntities
+                      ?.map((showOn) => showOn.id.toString())
+                      .toList(),
+                ))
+            .toList(),
+      ));
+
+      callback(response);
+      resetAllFields(true);
+      _hideLoadingIndicator();
+    } catch (e) {
+      _hideLoadingIndicator();
+      e.printError();
+    }
+  }
+
+  void resetAllFields(bool isAddSuccess) {
+    // Clear Rule Name
+    editRuleNameController.clear();
+
+    // Clear JobTypes
+    selectedJobTypeTags.clear();
+    selectedJobTypeIDs.clear();
+
+    // Clear AssetClass
+    selectedAssetClassTags.clear();
+    selectedAssetClassIDs.clear();
+
+    // Clear Trades
+    selectedTradeTags.clear();
+    selectedTradeIDs.clear();
+
+    // Clear Customer
+    selectedCustomerId = '';
+    selectedCustomerName.value = '';
+
+    // Clear Site
+    selectedSiteId = '';
+    selectedSiteName.value = '';
+
+    // Clear list form
+    formList.value = List.empty();
+
+    // Clear error msg
+    errorMessage.value = '';
+
+    if (isAddSuccess) {
+      isAssetVisible.value = false;
+    }
+  }
+
+  void onMultipleSelectField(
+      DropDownItem item, bool isChecked, FieldKey fieldKey) {
+    if (isChecked) {
+      switch (fieldKey) {
+        case FieldKey.trade:
+          selectedTradeIDs.add(item.id.toString());
+          selectedTradeTags.add(item);
+          break;
+        case FieldKey.jobType:
+          selectedJobTypeIDs.add(item.id.toString());
+          selectedJobTypeTags.add(item);
+          break;
+        case FieldKey.asset:
+          selectedAssetClassIDs.add(item.id.toString());
+          selectedAssetClassTags.add(item);
+          break;
+        case FieldKey.customer:
+          break;
+        case FieldKey.site:
+          break;
+      }
+    } else {
+      switch (fieldKey) {
+        case FieldKey.trade:
+          selectedTradeTags.removeWhere((tag) => tag.id == item.id);
+          selectedTradeIDs.remove(item.id.toString());
+          break;
+        case FieldKey.jobType:
+          selectedJobTypeTags.removeWhere((tag) => tag.id == item.id);
+          selectedJobTypeIDs.remove(item.id.toString());
+          break;
+        case FieldKey.asset:
+          selectedAssetClassTags.removeWhere((tag) => tag.id == item.id);
+          selectedAssetClassIDs.remove(item.id.toString());
+          break;
+        case FieldKey.customer:
+          break;
+        case FieldKey.site:
+          break;
+      }
+    }
+  }
+
+  void onSingleChoiceSelected(FieldKey fieldKey, DropDownItem dropDownItem) {
+    if (fieldKey == FieldKey.customer) {
+      selectedCustomerId = dropDownItem.id.toString();
+      selectedCustomerName.value = dropDownItem.title.toString();
+    } else {
+      selectedSiteId = dropDownItem.id.toString();
+      selectedSiteName.value = dropDownItem.title.toString();
+    }
+  }
+
+  /// Show loading indicator
+  void _showLoadingIndicator() {
+    Future.delayed(const Duration(milliseconds: 100), () async {
+      Get.generalDialog(
+        pageBuilder: (_, __, ___) {
+          return const LoadingIndicatorWidget();
+        },
+        transitionDuration: const Duration(),
+      );
+    });
+  }
+
+  /// Hide loading indicator
+  void _hideLoadingIndicator() {
+    Get.back();
   }
 
   @override
