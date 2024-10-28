@@ -166,7 +166,6 @@ class AddRuleController extends GetxController with ClientModule {
       _updateAddButtonState();
     });
 
-    // Use ever to observe changes in selectedTrade and selectedJobType
     ever(selectedTradeTags, (_) => _updateAddButtonState());
     ever(selectedJobTypeTags, (_) => _updateAddButtonState());
     ever(selectedAssetClassTags, (_) => _updateAddButtonState());
@@ -387,7 +386,7 @@ class AddRuleController extends GetxController with ClientModule {
     validateRuleName();
   }
 
-  Future<void> addRule(Function(RuleEntity) callback) async {
+  Future<void> addRule(OnAddRuleSuccess callback) async {
     _showLoadingIndicator();
     try {
       final response = await addRuleUseCase.execute(RuleRequest(
@@ -559,3 +558,5 @@ class AddRuleController extends GetxController with ClientModule {
     super.onClose();
   }
 }
+
+typedef OnAddRuleSuccess = Function(RuleEntity);
