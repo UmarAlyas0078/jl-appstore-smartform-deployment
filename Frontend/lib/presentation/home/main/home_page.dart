@@ -27,7 +27,7 @@ class _HomePageState extends State<HomePage> with ClientModule {
   HomeController get controller => widget.controller;
 
   int _selectedPage = 0;
-  RuleEntity? ruleEntity;
+  RuleEntity? selectedRule;
 
   late List<Widget> _pages;
 
@@ -49,6 +49,7 @@ class _HomePageState extends State<HomePage> with ClientModule {
     }
 
     setState(() {
+      selectedRule = ruleEntity;
       _selectedPage = 2;
       _pages[2] = RuleDetailPage(
         ruleEntity: ruleEntity,
@@ -115,10 +116,10 @@ class _HomePageState extends State<HomePage> with ClientModule {
                       },
                     ),
                     Visibility(
-                      visible: ruleEntity != null,
+                      visible: selectedRule != null,
                       child: InvoiceItemText(
-                        text: ruleEntity?.name.toString() ?? '',
-                        selected: ruleEntity != null,
+                        text: selectedRule?.name.toString() ?? '',
+                        selected: selectedRule != null,
                         onTap: () {},
                       ),
                     ),
@@ -195,10 +196,10 @@ class _HomePageState extends State<HomePage> with ClientModule {
                         },
                       ),
                       Visibility(
-                        visible: ruleEntity != null,
+                        visible: selectedRule != null,
                         child: InvoiceItemText(
-                          text: ruleEntity?.name.toString() ?? '',
-                          selected: ruleEntity != null,
+                          text: selectedRule?.name.toString() ?? '',
+                          selected: selectedRule != null,
                           onTap: () {},
                         ),
                       ),

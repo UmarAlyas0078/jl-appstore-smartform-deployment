@@ -400,7 +400,9 @@ class AddRuleController extends GetxController with ClientModule {
             .map((tag) => (tag.model as TradeEntity).uniqueId)
             .whereType<String>()
             .toList(),
-        customerId: selectedCustomerId.isNotEmpty ? int.parse(selectedCustomerId) : null,
+        customerId: selectedCustomerId.isNotEmpty
+            ? int.parse(selectedCustomerId)
+            : null,
         siteId: selectedSiteId.isNotEmpty ? int.parse(selectedSiteId) : null,
         forms: formList
             .map((form) => CompanyFormRequest(
@@ -416,6 +418,7 @@ class AddRuleController extends GetxController with ClientModule {
 
       callback(response);
       resetAllFields(true);
+      _closeAllDropdowns();
       _hideLoadingIndicator();
     } catch (e) {
       _hideLoadingIndicator();
