@@ -5,6 +5,7 @@ import 'package:smart_form_deployment/di/datasource_module.dart';
 import 'package:smart_form_deployment/di/repository_module.dart';
 import 'package:smart_form_deployment/domain/usecase/add_rule_use_case.dart';
 import 'package:smart_form_deployment/domain/usecase/get_company_form_use_case.dart';
+import 'package:smart_form_deployment/domain/usecase/get_industry_use_case.dart';
 import 'package:smart_form_deployment/presentation/home/main/home_controller.dart';
 
 import '../../../domain/usecase/search_asset_class_use_case.dart';
@@ -43,6 +44,9 @@ class HomeBinding extends Bindings
     Get.lazyPut(
       () => AddFormController(
         getCompanyFormUseCase: GetCompanyFormUseCase(
+          repository: companyFormRepository,
+        ),
+        getIndustryUseCase: GetIndustryUseCase(
           repository: companyFormRepository,
         ),
       ),

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:smart_form_deployment/data/api/request/rule_request.dart';
 import 'package:smart_form_deployment/data/api/response/base_response.dart';
+import 'package:smart_form_deployment/data/api/response/industry_response.dart';
 import 'package:smart_form_deployment/data/api/response/rule_response.dart';
 import 'package:smart_form_deployment/data/api/response/search_asset_class_response.dart';
 import 'package:smart_form_deployment/data/api/response/search_job_types_response.dart';
@@ -45,6 +46,10 @@ abstract class APIClientType {
 
   @retrofit.GET('/api/Form/GetCompanyForms')
   Future<BasePagingResponse<GetCompanyFormResponse>> getCompanyForms(
+      @retrofit.Queries() Map<String, dynamic> queries);
+
+  @retrofit.GET('/api/Form/Industries')
+  Future<BasePagingResponse<IndustryResponse>> getIndustries(
       @retrofit.Queries() Map<String, dynamic> queries);
 
   @retrofit.PUT('/api/form')

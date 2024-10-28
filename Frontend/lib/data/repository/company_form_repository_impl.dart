@@ -4,6 +4,7 @@ import 'package:smart_form_deployment/data/api/request/get_company_form_request.
 import 'package:smart_form_deployment/data/datasource/form/company_form_datasource.dart';
 import 'package:smart_form_deployment/data/mapper/form_mapper.dart';
 import 'package:smart_form_deployment/domain/entity/company_form_entity.dart';
+import 'package:smart_form_deployment/domain/entity/industry_entity.dart';
 import 'package:smart_form_deployment/domain/repositories/company_form_repository.dart';
 
 import '../../app/utils/app_connectivity.dart';
@@ -18,7 +19,7 @@ class CompanyFormRepositoryImpl implements CompanyFormRepository {
 
   @override
   Future<CompanyFormPagingEntity> getCompanyForms(
-      GetCompanyFormRequest request) async {
+      BasePagingRequest request) async {
     if (await AppConnectivity.instance.isInternetAvailable()) {
       try {
         final response = await dataSource.getCompanyForms(request);
@@ -26,6 +27,26 @@ class CompanyFormRepositoryImpl implements CompanyFormRepository {
           throw BaseErrorEntity.noData();
         } else {
           return CompanyFormMapper.toCompanyFormPagingEntity(response);
+        }
+      } on BaseErrorResponse catch (error) {
+        throw ExceptionMapper.toBaseErrorEntity(error);
+      }
+    } else {
+      throw BaseErrorEntity.noNetworkError();
+    }
+  }
+
+  @override
+  Future<List<IndustryEntity>> getIndustries(BasePagingRequest request) async {
+    if (await AppConnectivity.instance.isInternetAvailable()) {
+      try {
+        final response = await dataSource.getIndustries(request);
+        if (response == null) {
+          throw BaseErrorEntity.noData();
+        } else {
+          return response
+              .map((e) => CompanyFormMapper.toIndustryEntity(e))
+              .toList();
         }
       } on BaseErrorResponse catch (error) {
         throw ExceptionMapper.toBaseErrorEntity(error);

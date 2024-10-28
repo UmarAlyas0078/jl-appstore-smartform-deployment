@@ -95,6 +95,9 @@ class _AddFormPopUpState extends State<AddFormPopUp> {
                         searchFilter: value,
                       );
                     },
+                    onSearchIndustry: (value) async{
+                      _controller.requestGetIndustries(searchFilter: value);
+                    },
                   ),
                   gapH20,
                   Container(
