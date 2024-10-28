@@ -6,8 +6,18 @@ import '../../../app/utils/sizes.dart';
 import '../../widgets/textfield/search_select_textfield.dart';
 import '../../widgets/textfield/search_textfield.dart';
 
+typedef OnSearchFilter = Function(String);
+typedef OnSearchIndustry = Function(String);
+
 class FilterSection extends StatefulWidget {
-  const FilterSection({super.key});
+  const FilterSection({
+    super.key,
+    required this.onSearchFilter,
+    required this.onSearchIndustry,
+  });
+
+  final OnSearchFilter onSearchFilter;
+  final OnSearchIndustry onSearchIndustry;
 
   @override
   State<FilterSection> createState() => _FilterSectionState();
@@ -41,22 +51,24 @@ class _FilterSectionState extends State<FilterSection> {
                   const SizedBox(height: 4),
                   SearchTextField(
                     controller: _searchController,
-                    onFieldSubmitted: (value) {},
+                    onFieldSubmitted: widget.onSearchFilter,
                     height: 32,
-                    fontSize: 13,
                     hintText: 'Form Name / Ref No.',
                     prefixIcon:
-                    const Icon(Icons.search, color: AppColors.grey777),
+                        const Icon(Icons.search, color: AppColors.grey777),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? InkWell(
-                      onTap: () {},
-                      child: const Icon(
-                        Icons.clear,
-                        color: AppColors.grey777,
-                      ),
-                    )
+                            onTap: () {
+                              _searchController.clear();
+                              widget.onSearchFilter('');
+                            },
+                            child: const Icon(
+                              Icons.clear,
+                              color: AppColors.grey777,
+                            ),
+                          )
                         : null,
-                    textAlign: TextAlign.start,
+                    textAlign: TextAlign.left,
                     backgroundColor: AppColors.white,
                   ),
                 ],
@@ -71,10 +83,15 @@ class _FilterSectionState extends State<FilterSection> {
               titleFontSize: 13.0,
               optionTextFontSize: 13.0,
               hintText: 'Select an option'.tr,
+              onChanged: (value) {
+                widget.onSearchIndustry(value);
+              },
               height: 32.0,
               contentPadding:
-              const EdgeInsets.only(left: 12, top: 6, right: 36, bottom: 6),
-              onPressed: () async {},
+                  const EdgeInsets.only(left: 12, top: 6, right: 36, bottom: 6),
+              onPressed: () {
+                widget.onSearchIndustry('');
+              },
             ),
           ),
         ],

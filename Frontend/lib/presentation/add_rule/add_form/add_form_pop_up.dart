@@ -87,7 +87,18 @@ class _AddFormPopUpState extends State<AddFormPopUp> {
                     height: 1,
                   ),
                   gapH20,
-                  const FilterSection(),
+                  FilterSection(
+                    onSearchFilter: (value) async {
+                      await _controller.requestGetForms(
+                        page: 1,
+                        pSize: 10,
+                        searchFilter: value,
+                      );
+                    },
+                    onSearchIndustry: (value) async{
+                      _controller.requestGetIndustries(searchFilter: value);
+                    },
+                  ),
                   gapH20,
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -115,7 +126,8 @@ class _AddFormPopUpState extends State<AddFormPopUp> {
                   PaginationIndicatorWidget(
                     totalItem: _totalItems,
                     onSelectPage: (page, pageSize) {
-                      _controller.requestGetForms(page: page, pSize: pageSize);
+                      _controller.requestGetForms(
+                          page: page, pSize: pageSize, searchFilter: '');
                     },
                   ),
 

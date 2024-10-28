@@ -7,6 +7,7 @@ import 'package:smart_form_deployment/domain/usecase/get_customers_use_case.dart
 import 'package:smart_form_deployment/domain/usecase/get_sites_use_case.dart';
 import 'package:smart_form_deployment/domain/usecase/add_rule_use_case.dart';
 import 'package:smart_form_deployment/domain/usecase/get_company_form_use_case.dart';
+import 'package:smart_form_deployment/domain/usecase/get_industry_use_case.dart';
 import 'package:smart_form_deployment/presentation/home/main/home_controller.dart';
 import 'package:smart_form_deployment/presentation/manage_rules/manage_rules_controller.dart';
 
@@ -51,6 +52,9 @@ class HomeBinding extends Bindings
     Get.lazyPut(
       () => AddFormController(
         getCompanyFormUseCase: GetCompanyFormUseCase(
+          repository: companyFormRepository,
+        ),
+        getIndustryUseCase: GetIndustryUseCase(
           repository: companyFormRepository,
         ),
       ),

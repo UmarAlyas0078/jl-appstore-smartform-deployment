@@ -252,6 +252,45 @@ class _APIClientType implements APIClientType {
   }
 
   @override
+  Future<BasePagingResponse<IndustryResponse>> getIndustries(
+      Map<String, dynamic> queries) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    queryParameters.addAll(queries);
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options =
+        _setStreamType<BasePagingResponse<IndustryResponse>>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+            .compose(
+              _dio.options,
+              '/api/Form/Industries',
+              queryParameters: queryParameters,
+              data: _data,
+            )
+            .copyWith(
+                baseUrl: _combineBaseUrls(
+              _dio.options.baseUrl,
+              baseUrl,
+            )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late BasePagingResponse<IndustryResponse> _value;
+    try {
+      _value = BasePagingResponse<IndustryResponse>.fromJson(
+        _result.data!,
+        (json) => IndustryResponse.fromJson(json as Map<String, dynamic>),
+      );
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<BaseResponse<CompanyFormResponse>> updateCompanyForm(
       CompanyFormRequest request) async {
     final _extra = <String, dynamic>{};

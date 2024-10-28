@@ -87,7 +87,7 @@ class RuleDetailController extends GetxController with ClientModule {
   }
 
   void onAddForm(List<CompanyFormEntity> forms) {
-    formList.assignAll(forms);
+    formList.addAll(forms);
   }
 
   void setSelectedAssets({required selected, required CompanyFormEntity form}) {
@@ -199,6 +199,12 @@ class RuleDetailController extends GetxController with ClientModule {
           .map((e) => DropDownItem<JobTypeEntity>(
               id: e.uniqueId ?? "", title: e.name ?? '', model: e))
           .toList());
+
+      /// Set selected trades
+      // getSelectedTagsByKey(FieldKey.trade).addAll(ruleDetail.value!.trades!
+      //     .map(
+      //         (e) => DropDownItem<JobTypeEntity>(id: '', title: e.name ?? '', model: e))
+      //     .toList());
     }
 
     if (_mockingDropDownForJobTypes.isEmpty) {
@@ -206,8 +212,17 @@ class RuleDetailController extends GetxController with ClientModule {
           .map((e) => DropDownItem<JobTypeEntity>(
               id: e.uniqueId ?? "", title: e.name ?? '', model: e))
           .toList());
+
+      // /// Set selected job type
+      // getSelectedTagsByKey(FieldKey.jobType).addAll(ruleDetail.value!.jobTypes!
+      //     .map(
+      //         (e) => DropDownItem<JobTypeEntity>(id: '',title: e.name ?? '', model: e))
+      //     .toList());
     }
 
+    /// Set selected assets class
+
+    ///
     if (_mockingDropDownForAssetClass.isEmpty) {
       var user1 = AssetClassEntity(id: 1, name: "Asset 1", uniqueId: "");
       var user2 = AssetClassEntity(id: 2, name: "Asset 2", uniqueId: "");

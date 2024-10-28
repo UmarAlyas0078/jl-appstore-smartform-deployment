@@ -4,6 +4,7 @@ import 'package:smart_form_deployment/data/api/request/delete_company_form_reque
 import 'package:smart_form_deployment/data/api/response/company_form_response.dart';
 import 'package:smart_form_deployment/data/api/response/delete_company_form_response.dart';
 import 'package:smart_form_deployment/data/api/response/get_company_form_response.dart';
+import 'package:smart_form_deployment/data/api/response/industry_response.dart';
 
 import '../../api/api_client/api_client_type.dart';
 import '../../api/request/get_company_form_request.dart';
@@ -17,12 +18,26 @@ class CompanyFormDatasourceImpl implements CompanyFormDatasource {
 
   @override
   Future<CompanyFormPagingResponse?> getCompanyForms(
-      GetCompanyFormRequest request) async {
+      BasePagingRequest request) async {
     try {
       final response = await apiClient.getCompanyForms(
         request.toQueryParameters(),
       );
-      return CompanyFormPagingResponse(companyForms: response.data, totalForms: response.total);
+      return CompanyFormPagingResponse(
+          companyForms: response.data, totalForms: response.total);
+    } on DioException catch (error) {
+      throw BaseErrorResponse.handleErrorResponse(error);
+    }
+  }
+
+  @override
+  Future<List<IndustryResponse>?> getIndustries(
+      BasePagingRequest request) async {
+    try {
+      final response = await apiClient.getIndustries(
+        request.toQueryParameters(),
+      );
+      return response.data;
     } on DioException catch (error) {
       throw BaseErrorResponse.handleErrorResponse(error);
     }
@@ -51,9 +66,11 @@ class CompanyFormDatasourceImpl implements CompanyFormDatasource {
   }
 
   @override
-  Future<DeleteCompanyFormResponse?> deleteCompanyForm(DeleteCompanyFormRequest request) async{
+  Future<DeleteCompanyFormResponse?> deleteCompanyForm(
+      DeleteCompanyFormRequest request) async {
     try {
-      final response = await apiClient.deleteCompanyForm(request.ruleId, request.id);
+      final response =
+          await apiClient.deleteCompanyForm(request.ruleId, request.id);
       return response.data;
     } on DioException catch (error) {
       throw BaseErrorResponse.handleErrorResponse(error);

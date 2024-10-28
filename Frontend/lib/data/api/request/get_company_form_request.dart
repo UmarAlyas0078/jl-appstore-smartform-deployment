@@ -1,9 +1,9 @@
-class GetCompanyFormRequest {
+class BasePagingRequest {
   final String? searchFilter;
   final int pageIndex;
   final int pageSize;
 
-  GetCompanyFormRequest({
+  BasePagingRequest({
     this.searchFilter,
     required this.pageIndex,
     required this.pageSize,
