@@ -171,7 +171,7 @@ class _FilterSectionState extends State<FilterSection> {
           _industries = List<IndustryEntity>.from(widget.industries);
         });
         Future.delayed(1.seconds, () async {
-          await showTradeDialog();
+          await showDialog();
         });
       },
       checkWrapHeight: checkWrapHeight,
@@ -312,7 +312,7 @@ class _FilterSectionState extends State<FilterSection> {
     );
   }
 
-  Future<void> showTradeDialog() async {
+  Future<void> showDialog() async {
     RenderBox renderBox = _key.currentContext!.findRenderObject() as RenderBox;
     Offset position = renderBox.localToGlobal(Offset.zero);
     Size size = renderBox.size;

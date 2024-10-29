@@ -1,3 +1,4 @@
+import 'package:smart_form_deployment/data/api/response/form_rules_response.dart';
 import 'package:smart_form_deployment/data/api/response/get_company_form_response.dart';
 import 'package:smart_form_deployment/data/api/response/industry_response.dart';
 import 'package:smart_form_deployment/domain/entity/company_form_entity.dart';
@@ -24,7 +25,13 @@ class CompanyFormMapper {
       reviewUrl: response.reviewUrl,
       isAsset: response.isVisit,
       isVisit: response.isVisit,
-      showOnEntities: showOnEntities,
+    );
+  }
+
+  static ShowOnEntity toShowOnEntity(ShowOn response) {
+    return ShowOnEntity(
+      id: response.id,
+      name: response.name,
     );
   }
 
