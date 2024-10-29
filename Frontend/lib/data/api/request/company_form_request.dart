@@ -4,7 +4,7 @@ class CompanyFormRequest {
   int? formId;
   bool? isRequiredOnAsset;
   bool? isRequiredOnVisit;
-  List<String>? showOns;
+  List<int>? showOns;
 
   CompanyFormRequest({
     this.id,
@@ -25,7 +25,7 @@ class CompanyFormRequest {
         isRequiredOnVisit: json["IsRequiredOnVisit"],
         showOns: json["ShowOns"] == null
             ? []
-            : List<String>.from(json["ShowOns"].map((x) => x)),
+            : List<int>.from(json["ShowOns"].map((x) => x)),
       );
 
   // Method to convert an instance to JSON

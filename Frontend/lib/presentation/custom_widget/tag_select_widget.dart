@@ -94,10 +94,8 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               // Ensure children stretch to the same height
               children: [
-                Expanded(
-                  child: _buildTextField(
-                      key), // TextField will take available width
-                ),
+                _buildTextField(
+                    key),
                 getAnimationBuilder(key), // Icon with animation
               ],
             ),

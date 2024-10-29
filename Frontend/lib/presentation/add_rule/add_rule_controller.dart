@@ -18,6 +18,7 @@ import 'package:smart_form_deployment/presentation/custom_widget/radio_group_sel
 import 'package:smart_form_deployment/presentation/model/drop_down_item.dart';
 
 import '../../app/config/app_enum.dart';
+import '../../data/mapper/form_mapper.dart';
 import '../../di/client_module.dart';
 import '../../domain/entity/company_form_entity.dart';
 import '../custom_widget/overlay_manager.dart';
@@ -124,12 +125,6 @@ class AddRuleController extends GetxController with ClientModule {
 
   void onAddForm(List<CompanyFormEntity> forms) {
     formList.assignAll(forms);
-  }
-
-  void onRemoveShowOn(CompanyFormEntity form, ShowOnEntity showOn) {
-    final formIndex = formList.indexOf(form);
-    formList[formIndex].showOnEntities?.remove(showOn);
-    formList.refresh();
   }
 
   void setSelectedAssets({required selected, required CompanyFormEntity form}) {
@@ -400,6 +395,21 @@ class AddRuleController extends GetxController with ClientModule {
     }
   }
 
+  /// Add / Remove show on
+  void updateShowOn(
+      CompanyFormEntity form, ShowOnEntity showOn, bool isDelete) {
+    final formIndex = formList.indexOf(form);
+    if (formList[formIndex].showOnEntities == null) {
+      formList[formIndex].showOnEntities = [];
+    }
+    if (isDelete) {
+      formList[formIndex].showOnEntities?.remove(showOn);
+    } else {
+      formList[formIndex].showOnEntities?.add(showOn);
+    }
+    formList.refresh();
+  }
+
   Future<void> addRule(OnAddRuleSuccess callback) async {
     _showLoadingIndicator();
     try {
@@ -427,7 +437,7 @@ class AddRuleController extends GetxController with ClientModule {
                   isRequiredOnAsset: form.isAsset,
                   isRequiredOnVisit: form.isVisit,
                   showOns: form.showOnEntities
-                      ?.map((showOn) => showOn.id.toString())
+                      ?.map((showOn) => showOn.id)
                       .toList(),
                 ))
             .toList(),
