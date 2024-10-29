@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:smart_form_deployment/app/config/app_colors.dart';
 import 'package:smart_form_deployment/app/config/app_icon.dart';
 import 'package:smart_form_deployment/app/services/app_get_view_stateful.dart';
+import 'package:smart_form_deployment/app/utils/country_code_picker/strings/tr.dart';
 import 'package:smart_form_deployment/domain/entity/rule_entity.dart';
 import 'package:smart_form_deployment/presentation/add_rule/add_form/add_form_controller.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/add_form_button.dart';
@@ -220,26 +221,26 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
         ),
         child: IntrinsicHeight(
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
                 child: Obx(() {
                   return TextField(
                     controller: TextEditingController(text: textRx.value),
                     decoration: InputDecoration(
+                      isDense: true,
                       hintText: hintText,
                       border: InputBorder.none,
                       hintStyle:
                           AppTextBuilder.buildTextStyle(AppColors.grey60),
                       contentPadding: const EdgeInsets.symmetric(
-                        vertical: 12,
-                        horizontal: 12,
-                      ),
+                          horizontal: 8, vertical: 14),
                       suffixIcon: textRx.value.isNotEmpty
                           ? IconButton(
                               icon: const Icon(Icons.clear),
                               onPressed: () {
                                 textRx.value = ''; // Clear the text
+                                addRuleController.onClearSingleOption(key);
                               },
                             )
                           : null,

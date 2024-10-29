@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/custom_drop_down.dart';
-import 'package:smart_form_deployment/presentation/model/drop_down_item.dart';
 
 import '../../app/config/app_colors.dart';
 import '../../app/config/app_enum.dart';
@@ -90,10 +89,18 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
 
             return _buildChipsView(key);
           }),
-          Row(
-            children: [
-              _buildTextField(key),
-            ],
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              // Ensure children stretch to the same height
+              children: [
+                Expanded(
+                  child: _buildTextField(
+                      key), // TextField will take available width
+                ),
+                getAnimationBuilder(key), // Icon with animation
+              ],
+            ),
           ),
         ],
       ),
@@ -140,15 +147,17 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
   Widget _buildTextField(FieldKey key) {
     return Expanded(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        // You may want to set specific padding values
         child: TextField(
           style: AppTextBuilder.buildTextStyle(AppColors.black),
           cursorColor: Colors.black,
           controller: controller.getSearchController(key),
-          decoration: InputDecoration(
-            border: InputBorder.none,
-            hintText: 'Select options',
-            suffixIcon: getAnimationBuilder(key),
+          decoration: const InputDecoration(
+            isDense: true, // Reduces the vertical space used by the TextField
+            border: InputBorder.none, // No border
+            hintText: 'Select options', // Placeholder text
+            // Remove the suffixIcon line
           ),
           onTap: () {
             _handleDropdownTap(
@@ -169,7 +178,6 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
                 } else {
                   controller.getAssetClasList(value);
                 }
-                // Trigger your method after debounce
               });
             });
           },
@@ -193,9 +201,12 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
                 key,
               );
             },
-            child: const Icon(
-              Icons.arrow_drop_down,
-              color: AppColors.black,
+            child: const SizedBox(
+              width: 40, // Set a width for the icon
+              child: Icon(
+                Icons.arrow_drop_down,
+                color: AppColors.black,
+              ),
             ),
           ),
         );
