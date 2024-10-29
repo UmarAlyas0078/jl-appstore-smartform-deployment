@@ -91,100 +91,84 @@ class _ShowOnWidgetState extends State<ShowOnWidget> {
     required Future<void> Function() onTapDialog,
     required double Function(bool) checkWrapHeight,
   }) {
-    return Container(
-      key: key,
-      decoration: BoxDecoration(
-        border: Border.all(color: const Color(0xffE0E0E0)),
-        borderRadius: const BorderRadius.all(Radius.circular(4)),
-      ),
-      margin: const EdgeInsets.symmetric(vertical: 12.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Wrap(
-              key: wrapKey,
-              spacing: 1.0,
-              runSpacing: 1.0,
-              children: [
-                for (var tag in selectedTags.where((tag) => tag.selected))
+    return InkWell(
+      onTap: onTapDialog,
+      child: Container(
+        key: key,
+        decoration: BoxDecoration(
+          border: Border.all(color: const Color(0xffE0E0E0)),
+          borderRadius: const BorderRadius.all(Radius.circular(4)),
+        ),
+        margin: const EdgeInsets.symmetric(vertical: 12.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Wrap(
+                key: wrapKey,
+                spacing: 1.0,
+                runSpacing: 1.0,
+                children: [
+                  if (selectedTags.isEmpty)
+                    Container(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: AppText.primary(
+                        LocaleKeys.common_select_an_option.tr,
+                        fontSize: 12,
+                        color: AppColors.black333,
+                      ),
+                    ),
+                  for (var tag in selectedTags.where((tag) => tag.selected))
+                    Container(
+                      margin:
+                          const EdgeInsets.only(left: 3.0, top: 2.0, bottom: 1.0),
+                      child: Chip(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4.0),
+                        ),
+                        backgroundColor: AppColors.green8DB,
+                        onDeleted: () => onTagRemoved(tag),
+                        deleteIcon: const Icon(
+                          Icons.close,
+                          color: AppColors.grey5F5,
+                          size: 14.0,
+                        ),
+                        label: AppText.primary(
+                          tag.name ?? '',
+                          fontWeight: FontWeightType.regular,
+                          color: AppColors.grey5F5,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            SizedBox(
+              width: 40.0,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Container(
-                    margin:
-                        const EdgeInsets.only(left: 3.0, top: 2.0, bottom: 1.0),
-                    child: Chip(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4.0),
-                      ),
-                      backgroundColor: AppColors.green8DB,
-                      onDeleted: () => onTagRemoved(tag),
-                      deleteIcon: const Icon(
-                        Icons.close,
-                        color: AppColors.grey5F5,
-                        size: 14.0,
-                      ),
-                      label: AppText.primary(
-                        tag.name ?? '',
-                        fontWeight: FontWeightType.regular,
-                        color: AppColors.grey5F5,
-                      ),
+                    width: 1.0,
+                    height: tagList.any((tag) => tag.selected)
+                        ? checkWrapHeight(true)
+                        : 32.0,
+                    color: AppColors.greyFEF,
+                  ),
+                  Container(
+                    alignment: Alignment.center,
+                    child: const Padding(
+                      padding: EdgeInsets.only(top: 4.0),
+                      child: Icon(Icons.arrow_drop_down_outlined),
                     ),
                   ),
-                TextFormField(
-                  controller: textController,
-                  textAlign: TextAlign.start,
-                  focusNode: focusNode,
-                  onFieldSubmitted: (value) {},
-                  onChanged: (value) => onSearchChanged(value),
-                  autofocus: false,
-                  onTap: onTapDialog,
-                  cursorColor: AppColors.black333,
-                  style: const TextStyle(
-                      color: AppColors.black333, fontSize: 12.0),
-                  decoration: InputDecoration(
-                    filled: false,
-                    isDense: true,
-                    hintText: tagList.any((tag) => tag.selected)
-                        ? null
-                        : LocaleKeys.common_select_an_option.tr,
-                    contentPadding: const EdgeInsets.only(
-                        left: 10, top: 13.0, bottom: 13.0),
-                    border: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    hintStyle: const TextStyle(
-                      color: Colors.grey,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          SizedBox(
-            width: 40.0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 1.0,
-                  height: tagList.any((tag) => tag.selected)
-                      ? checkWrapHeight(true)
-                      : 32.0,
-                  color: AppColors.greyFEF,
-                ),
-                Container(
-                  alignment: Alignment.center,
-                  child: const Padding(
-                    padding: EdgeInsets.only(top: 4.0),
-                    child: Icon(Icons.arrow_drop_down_outlined),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
