@@ -91,15 +91,14 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
           }),
           IntrinsicHeight(
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              // Ensure children stretch to the same height
               children: [
-                _buildTextField(key),
-                // Divider between TextField and Icon
-                Container(
-                  width: 1.5,
-                  color: Colors.grey[300],
+                Expanded(
+                  child: _buildTextField(
+                      key), // TextField will take available width
                 ),
-                getAnimationBuilder(key)
+                getAnimationBuilder(key), // Icon with animation
               ],
             ),
           ),
