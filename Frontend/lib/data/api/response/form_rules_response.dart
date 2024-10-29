@@ -5,34 +5,34 @@ part 'form_rules_response.g.dart';
 @JsonSerializable(explicitToJson: true)
 class FormRulesResponse {
   @JsonKey(name: 'Id')
-  final int id;
+  final int? id;
 
   @JsonKey(name: 'Name')
-  final String name;
+  final String? name;
 
   @JsonKey(name: 'CustomerId')
-  final int customerId;
+  final int? customerId;
 
   @JsonKey(name: 'CustomerName')
-  final String customerName;
+  final String? customerName;
 
   @JsonKey(name: 'SiteName')
-  final String siteName;
+  final String? siteName;
 
   @JsonKey(name: 'SiteId')
-  final int siteId;
+  final int? siteId;
 
   @JsonKey(name: 'AssetClasses')
-  final List<AssetClass> assetClasses;
+  final List<AssetClass>? assetClasses;
 
   @JsonKey(name: 'JobTypes')
-  final List<JobType> jobTypes;
+  final List<JobType>? jobTypes;
 
   @JsonKey(name: 'Trades')
-  final List<Trade> trades; // Empty list, so keeping it as dynamic
+  final List<Trade>? trades; // Empty list, so keeping it as dynamic
 
   @JsonKey(name: 'Forms')
-  final List<Form> forms;
+  final List<Form>? forms;
 
   FormRulesResponse({
     required this.id,
@@ -54,13 +54,13 @@ class FormRulesResponse {
 @JsonSerializable()
 class JobType {
   @JsonKey(name: 'Id')
-  final int id;
+  final int? id;
 
   @JsonKey(name: 'Name')
-  final String name;
+  final String? name;
 
   @JsonKey(name: 'UniqueId')
-  final String uniqueId;
+  final String? uniqueId;
 
   JobType({
     required this.id,
@@ -77,13 +77,13 @@ class JobType {
 @JsonSerializable()
 class Trade {
   @JsonKey(name: 'Id')
-  final int id;
+  final int? id;
 
   @JsonKey(name: 'Name')
-  final String name;
+  final String? name;
 
   @JsonKey(name: 'UniqueId')
-  final String uniqueId;
+  final String? uniqueId;
 
   Trade({
     required this.id,
@@ -99,13 +99,13 @@ class Trade {
 @JsonSerializable()
 class AssetClass {
   @JsonKey(name: 'Id')
-  final int id;
+  final int? id;
 
   @JsonKey(name: 'Name')
-  final String name;
+  final String? name;
 
   @JsonKey(name: 'UniqueId')
-  final String uniqueId;
+  final String? uniqueId;
 
   AssetClass({
     required this.id,
@@ -121,28 +121,28 @@ class AssetClass {
 @JsonSerializable(explicitToJson: true)
 class Form {
   @JsonKey(name: 'Id')
-  final int id;
+  final int? id;
 
   @JsonKey(name: 'FormId')
-  final int formId;
+  final int? formId;
 
   @JsonKey(name: 'Name')
-  final String name;
+  final String? name;
 
   @JsonKey(name: 'IsRequiredOnVisit')
-  final bool isRequiredOnVisit;
+  final bool? isRequiredOnVisit;
 
   @JsonKey(name: 'IsRequiredOnAsset')
-  final bool isRequiredOnAsset;
+  final bool? isRequiredOnAsset;
 
   @JsonKey(name: 'IsAsset')
-  final bool isAsset;
+  final bool? isAsset;
 
   @JsonKey(name: 'IsVisit')
-  final bool isVisit;
+  final bool? isVisit;
 
   @JsonKey(name: 'ShowOns')
-  final List<ShowOn> showOns;
+  final List<ShowOn>? showOns;
 
   Form({
     required this.id,
@@ -163,10 +163,10 @@ class Form {
 @JsonSerializable()
 class ShowOn {
   @JsonKey(name: 'Id')
-  final int id;
+  final int? id;
 
   @JsonKey(name: 'Name')
-  final String name;
+  final String? name;
 
   ShowOn({
     required this.id,

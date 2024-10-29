@@ -1,14 +1,14 @@
 class FormRulesEntity {
-  final int id;
-  final String name;
-  final int customerId;
-  final String customerName;
-  final String siteName;
-  final int siteId;
-  final List<AssetClassName> assetClasses;
-  final List<TradeEntity> trades;
-  final List<JobTypeEntity> jobTypes;
-  final List<FormEntity> forms;
+  final int? id;
+  final String? name;
+  final int? customerId;
+  final String? customerName;
+  final String? siteName;
+  final int? siteId;
+  final List<AssetClassName>? assetClasses;
+  final List<TradeEntity>? trades;
+  final List<JobTypeEntity>? jobTypes;
+  final List<FormEntity>? forms;
 
   FormRulesEntity({
     required this.id,
@@ -28,16 +28,16 @@ class FormRulesEntity {
     'Forms': customerName,
     'Customer': customerName,
     'Site': siteName,
-    'JobType': jobTypes.isEmpty ? '-' : jobTypes[0].name,
-    'Trade': trades.isEmpty ? '-' : trades[0].name,
-    'Assets': assetClasses.isEmpty ? '-' : assetClasses[0].name,
+    'JobType': jobTypes == null || jobTypes!.isEmpty ? '-' : jobTypes![0].name,
+    'Trade': trades == null || trades!.isEmpty ? '-' : trades![0].name,
+    'Assets': assetClasses == null || assetClasses!.isEmpty ? '-' : assetClasses![0].name,
   };
 }
 
 class JobTypeEntity {
-  final int id;
-  final String name;
-  final String uniqueId;
+  final int? id;
+  final String? name;
+  final String? uniqueId;
 
   JobTypeEntity({
     required this.id,
@@ -47,9 +47,9 @@ class JobTypeEntity {
 }
 
 class TradeEntity {
-  final int id;
-  final String name;
-  final String uniqueId;
+  final int? id;
+  final String? name;
+  final String? uniqueId;
 
   TradeEntity({
     required this.id,
@@ -59,9 +59,9 @@ class TradeEntity {
 }
 
 class AssetClassName {
-  final int id;
-  final String name;
-  final String uniqueId;
+  final int? id;
+  final String? name;
+  final String? uniqueId;
 
   AssetClassName({
     required this.id,
@@ -71,14 +71,14 @@ class AssetClassName {
 }
 
 class FormEntity {
-  final int id;
-  final int formId;
-  final String name;
-  final bool isRequiredOnVisit;
-  final bool isRequiredOnAsset;
-  final bool isAsset;
-  final bool isVisit;
-  final List<ShowOnEntity> showOns;
+  final int? id;
+  final int? formId;
+  final String? name;
+  final bool? isRequiredOnVisit;
+  final bool? isRequiredOnAsset;
+  final bool? isAsset;
+  final bool? isVisit;
+  final List<ShowOnEntity>? showOns;
 
   FormEntity({
     required this.id,
@@ -93,8 +93,8 @@ class FormEntity {
 }
 
 class ShowOnEntity {
-  final int id;
-  final String name;
+  final int? id;
+  final String? name;
 
   ShowOnEntity({
     required this.id,
@@ -104,8 +104,8 @@ class ShowOnEntity {
 
 
 class AllFormRulesEntityPagingEntity {
-  final List<FormRulesEntity> formRulesEntity;
-  final int totalItems;
+  final List<FormRulesEntity>? formRulesEntity;
+  final int? totalItems;
 
   AllFormRulesEntityPagingEntity({
     required this.formRulesEntity,

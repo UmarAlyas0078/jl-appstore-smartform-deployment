@@ -12,22 +12,22 @@ class FormRulesMapper {
       customerName: response.customerName,
       siteName: response.siteName,
       siteId: response.siteId,
-      assetClasses: response.assetClasses.map((jobType) => AssetClassName(
+      assetClasses: response.assetClasses?.map((jobType) => AssetClassName(
         id: jobType.id,
         name: jobType.name,
         uniqueId: jobType.uniqueId,
       )).toList(),
-      trades: response.trades.map((jobType) => TradeEntity(
+      trades: response.trades?.map((jobType) => TradeEntity(
         id: jobType.id,
         name: jobType.name,
         uniqueId: jobType.uniqueId,
       )).toList(),
-      jobTypes: response.jobTypes.map((jobType) => JobTypeEntity(
+      jobTypes: response.jobTypes?.map((jobType) => JobTypeEntity(
         id: jobType.id,
         name: jobType.name,
         uniqueId: jobType.uniqueId,
       )).toList(),
-      forms: response.forms.map((form) => FormEntity(
+      forms: response.forms?.map((form) => FormEntity(
         id: form.id,
         formId: form.formId,
         name: form.name,
@@ -35,7 +35,7 @@ class FormRulesMapper {
         isRequiredOnAsset: form.isRequiredOnAsset,
         isAsset: form.isAsset,
         isVisit: form.isVisit,
-        showOns: form.showOns.map((showOn) => ShowOnEntity(
+        showOns: form.showOns?.map((showOn) => ShowOnEntity(
           id: showOn.id,
           name: showOn.name,
         )).toList(),

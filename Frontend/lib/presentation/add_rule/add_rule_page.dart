@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 import 'package:smart_form_deployment/app/config/app_colors.dart';
 import 'package:smart_form_deployment/app/config/app_icon.dart';
 import 'package:smart_form_deployment/app/services/app_get_view_stateful.dart';
-import 'package:smart_form_deployment/app/utils/country_code_picker/strings/tr.dart';
 import 'package:smart_form_deployment/domain/entity/rule_entity.dart';
 import 'package:smart_form_deployment/presentation/add_rule/add_form/add_form_controller.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/add_form_button.dart';
@@ -481,6 +480,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
   final ScrollController _scrollVertical = ScrollController();
 
   /// form table
+  /// form table
   Widget _buildFormTable() {
     return Obx(() => Container(
           decoration: BoxDecoration(
@@ -539,113 +539,132 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                         fontWeight: FontWeightType.semiBold,
                       ),
                     ],
-                    rows: _formList
-                        .map((e) => DataRow(
-                              cells: [
-                                dataCell(
-                                  value: e.name ?? '',
-                                  width: 328,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                dataCell(
-                                  value: e.type ?? '',
-                                  width: 96,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                DataCell(
-                                  SizedBox(
-                                    width: 40,
-                                    child: e.isAsset != null
-                                        ? cellCheckBox(
-                                            value: e.isAsset,
-                                            onChanged: (v) {
-                                              addRuleController
-                                                  .setSelectedAssets(
-                                                      selected: v, form: e);
-                                            })
-                                        : const SizedBox.shrink(),
+                    rows: _formList.isEmpty
+                        ? [
+                            const DataRow(cells: [
+                              DataCell(
+                                Center(
+                                  child: Text(
+                                    'No forms added yet.',
+                                    style: TextStyle(color: Colors.grey),
                                   ),
                                 ),
-                                DataCell(
-                                  SizedBox(
-                                    width: 40,
-                                    child: e.isVisit != null
-                                        ? cellCheckBox(
-                                            value: e.isVisit,
-                                            onChanged: (v) {
-                                              addRuleController
-                                                  .setSelectedVisit(
-                                                selected: v,
-                                                form: e,
-                                              );
-                                            })
-                                        : const SizedBox.shrink(),
-                                  ),
-                                ),
-                                DataCell(
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: e.showOnEntities != null
-                                            ? Wrap(
-                                                crossAxisAlignment:
-                                                    WrapCrossAlignment.center,
-                                                runSpacing: 1,
-                                                spacing: 1,
-                                                children: [
-                                                  // Display the chips in the row
-                                                  ...e.showOnEntities!
-                                                      .map((s) => Chip(
-                                                            backgroundColor:
-                                                                AppColors
-                                                                    .green8DB,
-                                                            label:
-                                                                AppText.primary(
-                                                              s.name ?? '',
-                                                              fontSize: 13.0,
-                                                              color: AppColors
-                                                                  .whiteF5,
-                                                            ),
-                                                            shape:
-                                                                RoundedRectangleBorder(
-                                                              borderRadius:
-                                                                  BorderRadius
-                                                                      .circular(
-                                                                          4), // Set the border radius here
-                                                            ),
-                                                            deleteIconColor:
-                                                                AppColors
-                                                                    .whiteF5,
-                                                            deleteIcon:
-                                                                const Icon(
-                                                              Icons.close,
-                                                              size: 14,
-                                                            ),
-                                                            onDeleted: () {
-                                                              addRuleController
-                                                                  .onRemoveShowOn(
-                                                                      e, s);
-                                                            },
-                                                          )),
-                                                ],
-                                              )
+                              ),
+                              DataCell(Text('')),
+                              DataCell(Text('')),
+                              DataCell(Text('')),
+                              DataCell(Text('')),
+                            ])
+                          ]
+                        : _formList
+                            .map((e) => DataRow(
+                                  cells: [
+                                    dataCell(
+                                      value: e.name ?? '',
+                                      width: 328,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    dataCell(
+                                      value: e.type ?? '',
+                                      width: 96,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    DataCell(
+                                      SizedBox(
+                                        width: 40,
+                                        child: e.isAsset != null
+                                            ? cellCheckBox(
+                                                value: e.isAsset,
+                                                onChanged: (v) {
+                                                  addRuleController
+                                                      .setSelectedAssets(
+                                                          selected: v, form: e);
+                                                })
                                             : const SizedBox.shrink(),
                                       ),
-                                      IconButton(
-                                        onPressed: () {
-                                          addRuleController.onRemoveForm(e);
-                                        },
-                                        icon: const Icon(
-                                          Icons.delete,
-                                          size: 18,
-                                        ),
-                                      )
-                                    ],
-                                  ),
-                                )
-                              ],
-                            ))
-                        .toList(),
+                                    ),
+                                    DataCell(
+                                      SizedBox(
+                                        width: 40,
+                                        child: e.isVisit != null
+                                            ? cellCheckBox(
+                                                value: e.isVisit,
+                                                onChanged: (v) {
+                                                  addRuleController
+                                                      .setSelectedVisit(
+                                                    selected: v,
+                                                    form: e,
+                                                  );
+                                                })
+                                            : const SizedBox.shrink(),
+                                      ),
+                                    ),
+                                    DataCell(
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: e.showOnEntities != null
+                                                ? Wrap(
+                                                    crossAxisAlignment:
+                                                        WrapCrossAlignment
+                                                            .center,
+                                                    runSpacing: 1,
+                                                    spacing: 1,
+                                                    children: [
+                                                      // Display the chips in the row
+                                                      ...e.showOnEntities!
+                                                          .map((s) => Chip(
+                                                                backgroundColor:
+                                                                    AppColors
+                                                                        .green8DB,
+                                                                label: AppText
+                                                                    .primary(
+                                                                  s.name ?? '',
+                                                                  fontSize:
+                                                                      13.0,
+                                                                  color: AppColors
+                                                                      .whiteF5,
+                                                                ),
+                                                                shape:
+                                                                    RoundedRectangleBorder(
+                                                                  borderRadius:
+                                                                      BorderRadius
+                                                                          .circular(
+                                                                              4), // Set the border radius here
+                                                                ),
+                                                                deleteIconColor:
+                                                                    AppColors
+                                                                        .whiteF5,
+                                                                deleteIcon:
+                                                                    const Icon(
+                                                                  Icons.close,
+                                                                  size: 14,
+                                                                ),
+                                                                onDeleted: () {
+                                                                  addRuleController
+                                                                      .onRemoveShowOn(
+                                                                          e, s);
+                                                                },
+                                                              )),
+                                                    ],
+                                                  )
+                                                : const SizedBox.shrink(),
+                                          ),
+                                          IconButton(
+                                            onPressed: () {
+                                              addRuleController.onRemoveForm(e);
+                                            },
+                                            icon: const Icon(
+                                              Icons.delete,
+                                              size: 18,
+                                            ),
+                                          )
+                                        ],
+                                      ),
+                                    )
+                                  ],
+                                ))
+                            .toList(),
                   ),
                 ),
               ),
@@ -655,7 +674,11 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
   }
 
   Widget _buildActionColumn(
-      String title, RxString value, RxBool isDropDownOpen, FieldKey key) {
+    String title,
+    RxString value,
+    RxBool isDropDownOpen,
+    FieldKey key,
+  ) {
     return _buildColumn(
       title,
       child: _textViewWithAnOption(value, isDropDownOpen, key),

@@ -86,19 +86,18 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
             if (selectedTags.isEmpty) {
               return const SizedBox.shrink();
             }
-
             return _buildChipsView(key);
           }),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              // Ensure children stretch to the same height
               children: [
-                Expanded(
-                  child: _buildTextField(
-                      key), // TextField will take available width
+                _buildTextField(key),
+                Container(
+                  width: 1.5,
+                  color: Colors.grey[300],
                 ),
-                getAnimationBuilder(key), // Icon with animation
+                getAnimationBuilder(key),
               ],
             ),
           ),
