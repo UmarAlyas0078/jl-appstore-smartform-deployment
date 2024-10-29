@@ -41,27 +41,27 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
   }
 
   void _handleDropdownTap(
-    GlobalKey dropdownKey,
-    BuildContext context,
-    RxBool dropdownIcon,
-    FieldKey fieldKey,
-  ) {
+      GlobalKey dropdownKey,
+      BuildContext context,
+      RxBool dropdownIcon,
+      FieldKey fieldKey,
+      ) {
     dropdownIcon.value = !dropdownIcon.value;
 
     if (dropdownIcon.value) {
       controller.setOffAnotherDropDown(fieldKey);
       OverlayManager().overlayDropDownWidget.showOverlay(
-            fieldKey: fieldKey,
-            menu: MenuDropDown.multi,
-            context: context,
-            buttonKey: dropdownKey,
-            items: controller.getDropdownList(fieldKey),
-            onItemSelect: (selectedItem, isCheck) {
-              controller.onMultipleSelectField(
-                  selectedItem, isCheck!, fieldKey);
-              controller.getDropDownState(fieldKey).value = false;
-            },
-          );
+        fieldKey: fieldKey,
+        menu: MenuDropDown.multi,
+        context: context,
+        buttonKey: dropdownKey,
+        items: controller.getDropdownList(fieldKey),
+        onItemSelect: (selectedItem, isCheck) {
+          controller.onMultipleSelectField(
+              selectedItem, isCheck!, fieldKey);
+          controller.getDropDownState(fieldKey).value = false;
+        },
+      );
     } else {
       OverlayManager().overlayDropDownWidget.removeOverlay();
     }
@@ -86,18 +86,17 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
             if (selectedTags.isEmpty) {
               return const SizedBox.shrink();
             }
+
             return _buildChipsView(key);
           }),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
+              // Ensure children stretch to the same height
               children: [
-                _buildTextField(key),
-                Container(
-                  width: 1.5,
-                  color: Colors.grey[300],
-                ),
-                getAnimationBuilder(key),
+                _buildTextField(
+                    key),
+                getAnimationBuilder(key), // Icon with animation
               ],
             ),
           ),
@@ -141,7 +140,7 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
 
   Timer? _debounce;
   final Duration debounceDuration =
-      const Duration(milliseconds: 300); // Set your debounce duration
+  const Duration(milliseconds: 300); // Set your debounce duration
 
   Widget _buildTextField(FieldKey key) {
     return Expanded(
@@ -222,9 +221,9 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
 
     animationTrade =
         Tween<double>(begin: 0.0, end: 0.5).animate(CurvedAnimation(
-      parent: controllerTrade,
-      curve: Curves.easeInOut,
-    ));
+          parent: controllerTrade,
+          curve: Curves.easeInOut,
+        ));
 
     controllerJobType = AnimationController(
       duration: const Duration(milliseconds: 200),
@@ -233,9 +232,9 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
 
     animationJobType =
         Tween<double>(begin: 0.0, end: 0.5).animate(CurvedAnimation(
-      parent: controllerJobType,
-      curve: Curves.easeInOut,
-    ));
+          parent: controllerJobType,
+          curve: Curves.easeInOut,
+        ));
 
     controllerAssetClass = AnimationController(
       duration: const Duration(milliseconds: 200),
@@ -244,9 +243,9 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
 
     animationAssetClass =
         Tween<double>(begin: 0.0, end: 0.5).animate(CurvedAnimation(
-      parent: controllerAssetClass,
-      curve: Curves.easeInOut,
-    ));
+          parent: controllerAssetClass,
+          curve: Curves.easeInOut,
+        ));
 
     controller.isDropdownTradeOpen.listen((isOpen) {
       if (isOpen) {

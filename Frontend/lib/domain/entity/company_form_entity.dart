@@ -64,20 +64,24 @@ class CompanyFormEntity {
 }
 
 class ShowOnEntity {
-  int? id;
+  int id;
   String? name;
+  bool selected;
 
   ShowOnEntity({
-    this.id,
+    required this.id,
     this.name,
+    this.selected = false,
   });
 
   ShowOnEntity copyWith({
     int? id,
     String? name,
+    bool? selected,
   }) =>
       ShowOnEntity(
         id: id ?? this.id,
         name: name ?? this.name,
+        selected: selected ?? this.selected,
       );
 }
