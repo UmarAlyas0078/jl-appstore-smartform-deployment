@@ -10,7 +10,7 @@ abstract class RuleDatasource {
 
   Future<List<SearchCustomerResponse>?> getCustomers(String searchFilter);
 
-  Future<List<SearchCustomerResponse>?> getSites(String searchFilter);
+  Future<List<SearchCustomerResponse>?> getSites(String searchFilter, String customerId);
 
   Future<List<SearchAssetClassResponse>?> getAssetClasses(String searchFilter);
 

@@ -123,7 +123,9 @@ class AddRuleController extends GetxController with ClientModule {
   RxBool isAssetDropDownOpen = false.obs;
 
   void onAddForm(List<CompanyFormEntity> forms) {
-    formList.addAllIf(!formList.any((element) => element.uniqueId == forms[0].uniqueId), forms);
+    formList.addAllIf(
+        !formList.any((element) => element.uniqueId == forms[0].uniqueId),
+        forms);
   }
 
   void setSelectedAssets({required selected, required CompanyFormEntity form}) {
@@ -317,7 +319,11 @@ class AddRuleController extends GetxController with ClientModule {
 
   Future<void> getSites(String search) async {
     try {
-      final List<SiteEntity> response = await searchSiteUseCase.execute(search);
+      GetSitesUseCaseParams params = GetSitesUseCaseParams(
+        searchFilter: search,
+        customerId: selectedCustomerId,
+      );
+      final List<SiteEntity> response = await searchSiteUseCase.execute(params);
       _dropDownListForSite.clear();
       for (var item in response) {
         _dropDownListForSite.add(
@@ -387,6 +393,7 @@ class AddRuleController extends GetxController with ClientModule {
       // Clear Customer
       selectedCustomerId = '';
       selectedCustomerName.value = '';
+      getSites('');
     } else {
       // Clear Site
       selectedSiteId = '';
@@ -435,9 +442,8 @@ class AddRuleController extends GetxController with ClientModule {
                   formId: form.formId,
                   isRequiredOnAsset: form.isAsset,
                   isRequiredOnVisit: form.isVisit,
-                  showOns: form.showOnEntities
-                      ?.map((showOn) => showOn.id)
-                      .toList(),
+                  showOns:
+                      form.showOnEntities?.map((showOn) => showOn.id).toList(),
                 ))
             .toList(),
       ));

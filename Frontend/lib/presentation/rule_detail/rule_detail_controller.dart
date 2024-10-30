@@ -317,7 +317,11 @@ class RuleDetailController extends GetxController with ClientModule {
 
   Future<void> getSites(String search) async {
     try {
-      final List<SiteEntity> response = await searchSiteUseCase.execute(search);
+      GetSitesUseCaseParams params = GetSitesUseCaseParams(
+        searchFilter: search,
+        customerId: '',
+      );
+      final List<SiteEntity> response = await searchSiteUseCase.execute(params);
       _dropDownListForSite.clear();
       for (var item in response) {
         _dropDownListForSite.add(

@@ -43,7 +43,9 @@ abstract class APIClientType {
 
   @retrofit.GET('/api/Site')
   Future<BaseListResponse<SearchCustomerResponse>> getSites(
-      @retrofit.Query('searchFilter') String customerId);
+    @retrofit.Query('searchFilter') String searchFilter,
+      @retrofit.Query('CustomerId') String customerId,
+  );
 
   @retrofit.GET('/api/Form/GetCompanyForms')
   Future<BasePagingResponse<GetCompanyFormResponse>> getCompanyForms(
@@ -69,8 +71,7 @@ abstract class APIClientType {
   );
 
   @retrofit.POST('/api/rule')
-  Future<RuleResponse> addRule(
-      @retrofit.Body() RuleRequest request);
+  Future<RuleResponse> addRule(@retrofit.Body() RuleRequest request);
 
   @retrofit.GET('/api/User')
   Future<BaseListResponse<UserDetailResponse>> getUserDetail(

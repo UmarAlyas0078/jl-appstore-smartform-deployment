@@ -13,10 +13,10 @@ class SiteRepositoryImpl extends SiteRepository {
   SiteRepositoryImpl({required this.ruleDatasource});
 
   @override
-  Future<List<SiteEntity>> getSiteList(String searchFilter) async {
+  Future<List<SiteEntity>> getSiteList(String searchFilter, String customerId) async {
     if (await AppConnectivity.instance.isInternetAvailable()) {
       try {
-        final response = await ruleDatasource.getSites(searchFilter);
+        final response = await ruleDatasource.getSites(searchFilter, customerId);
         if (response != null) {
           return response
               .map((response) => SiteEntity(
