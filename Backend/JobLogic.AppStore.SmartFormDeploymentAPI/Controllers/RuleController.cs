@@ -24,7 +24,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
         }
 
         [HttpGet("SearchRule")]
-        public async Task<ActionResult<SearchResponse<List<RuleResponse>>>> SearchRule(string? searchFilter, int? pageIndex, int? pageSize, string? customerId, string? assetClassId, string? tradeId, string? jobTypeId, string? siteId)
+        public async Task<ActionResult<SearchResponse<List<RuleResponse>>>> SearchRule(string? searchFilter = null, int? pageIndex = null, int? pageSize = null, string? customerId = null, string? assetClassId = null, string? tradeId = null, string? jobTypeId = null, string? siteId = null)
         {
             var rules = await _ruleService.SearchRule(searchFilter, pageIndex, pageSize, customerId, assetClassId, tradeId, jobTypeId, siteId);
             return Ok(rules);
