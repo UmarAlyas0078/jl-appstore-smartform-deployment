@@ -4,20 +4,22 @@ import '../../app/config/app_enum.dart';
 import '../model/drop_down_item.dart';
 import 'drop_down_menu.dart';
 import 'drop_down_menu_with_combo_box.dart';
+import 'drop_down_menu_with_combo_box_detail.dart';
 
 class OverlayDropDownWidget {
   OverlayEntry? _overlayEntry;
 
-  void showOverlay(
-      {required BuildContext context,
-      required GlobalKey buttonKey,
-      required List<DropDownItem> items,
-      required ItemSelectionCallback
-          onItemSelect, // Updated to new callback type
-      bool showSubtitle = true,
-      bool? isShowingError,
-      required MenuDropDown menu,
-      required FieldKey fieldKey}) {
+  void showOverlay({
+    required BuildContext context,
+    required GlobalKey buttonKey,
+    required List<DropDownItem> items,
+    required ItemSelectionCallback onItemSelect, // Updated to new callback type
+    bool showSubtitle = true,
+    bool? isShowingError,
+    required MenuDropDown menu,
+    required FieldKey fieldKey,
+    required bool isAddRuleScreen,
+  }) {
     removeOverlay();
 
     _overlayEntry = OverlayEntry(
@@ -56,7 +58,6 @@ class OverlayDropDownWidget {
                   color: Colors.transparent,
                   child: Container(
                     width: dropdownWidth,
-                    // Match dropdown width to button width
                     decoration: BoxDecoration(
                       color: (isShowingError ?? false)
                           ? Colors.red[100]
@@ -118,70 +119,133 @@ class OverlayDropDownWidget {
                               );
                             },
                           )
-                        : DropDownMenuWithCheckboxWidget(
-                            fieldKey: fieldKey,
-                            width: dropdownWidth,
-                            onItemSelect: (selectedItem, isCheck) {
-                              onItemSelect(
-                                selectedItem,
-                                isCheck,
-                              ); // Pass item to parent callback
-                            },
-                            items: items,
-                            itemBuilder: (item) {
-                              return Container(
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: 8, horizontal: 12),
-                                child: showSubtitle && item.subtitle != null
-                                    ? Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            softWrap: false,
-                                            // Prevent text wrapping
+                        : (isAddRuleScreen
+                            ? DropDownMenuWithCheckboxWidget(
+                                isAddRuleScreen: isAddRuleScreen,
+                                fieldKey: fieldKey,
+                                width: dropdownWidth,
+                                onItemSelect: (selectedItem, isCheck) {
+                                  onItemSelect(selectedItem,
+                                      isCheck); // Pass item to parent callback
+                                },
+                                items: items,
+                                itemBuilder: (item) {
+                                  return Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 8, horizontal: 12),
+                                    child: showSubtitle && item.subtitle != null
+                                        ? Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                item.title,
+                                                softWrap: false,
+                                                // Prevent text wrapping
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                // Truncate with ellipsis if too long
+                                                style: const TextStyle(
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: Colors.black,
+                                                ),
+                                              ),
+                                              if (item.subtitle != null)
+                                                const SizedBox(height: 4),
+                                              Text(
+                                                item.subtitle!,
+                                                softWrap: false,
+                                                // Prevent text wrapping
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                // Truncate with ellipsis if too long
+                                                style: const TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w400,
+                                                  color: Colors.grey,
+                                                ),
+                                              ),
+                                            ],
+                                          )
+                                        : Text(
+                                            item.title,
+                                            softWrap:
+                                                false, // Prevent text wrapping
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            // Truncate with ellipsis if too long
-                                            item.title,
                                             style: const TextStyle(
                                               fontSize: 13,
                                               fontWeight: FontWeight.w600,
                                               color: Colors.black,
                                             ),
                                           ),
-                                          if (item.subtitle != null)
-                                            const SizedBox(height: 4),
-                                          Text(
-                                            softWrap: false,
-                                            // Prevent text wrapping
+                                  );
+                                },
+                              )
+                            : DropDownMenuWithCheckboxDetailWidget(
+                                isAddRuleScreen: false,
+                                fieldKey: fieldKey,
+                                width: dropdownWidth,
+                                onItemSelect: (selectedItem, isCheck) {
+                                  onItemSelect(selectedItem,
+                                      isCheck); // Pass item to parent callback
+                                },
+                                items: items,
+                                itemBuilder: (item) {
+                                  return Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 8, horizontal: 12),
+                                    child: showSubtitle && item.subtitle != null
+                                        ? Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                item.title,
+                                                softWrap: false,
+                                                // Prevent text wrapping
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                // Truncate with ellipsis if too long
+                                                style: const TextStyle(
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: Colors.black,
+                                                ),
+                                              ),
+                                              if (item.subtitle != null)
+                                                const SizedBox(height: 4),
+                                              Text(
+                                                item.subtitle!,
+                                                softWrap: false,
+                                                // Prevent text wrapping
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                // Truncate with ellipsis if too long
+                                                style: const TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w400,
+                                                  color: Colors.grey,
+                                                ),
+                                              ),
+                                            ],
+                                          )
+                                        : Text(
+                                            item.title,
+                                            softWrap:
+                                                false, // Prevent text wrapping
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            // Truncate with ellipsis if too long
-                                            item.subtitle!,
                                             style: const TextStyle(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w400,
-                                              color: Colors.grey,
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.black,
                                             ),
                                           ),
-                                        ],
-                                      )
-                                    : Text(
-                                        softWrap:
-                                            false, // Prevent text wrapping
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        item.title,
-                                        style: const TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.black,
-                                        ),
-                                      ),
-                              );
-                            },
-                          ),
+                                  );
+                                },
+                              )),
                   ),
                 ),
               ),

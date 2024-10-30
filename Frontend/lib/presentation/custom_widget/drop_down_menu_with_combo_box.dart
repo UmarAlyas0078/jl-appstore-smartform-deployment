@@ -14,6 +14,7 @@ class DropDownMenuWithCheckboxWidget extends StatefulWidget {
     required this.items,
     required this.itemBuilder,
     required this.fieldKey,
+    required this.isAddRuleScreen,
   });
 
   final double? width;
@@ -21,6 +22,7 @@ class DropDownMenuWithCheckboxWidget extends StatefulWidget {
   final List<DropDownItem> items; // List of items
   final Widget Function(DropDownItem) itemBuilder; // Function to build item UI
   final FieldKey fieldKey;
+  final bool isAddRuleScreen;
 
   @override
   _DropDownMenuWithCheckboxWidgetState createState() =>
@@ -29,10 +31,8 @@ class DropDownMenuWithCheckboxWidget extends StatefulWidget {
 
 class _DropDownMenuWithCheckboxWidgetState
     extends State<DropDownMenuWithCheckboxWidget> {
-  // To track the index of the currently hovered item
-
-  AddRuleController controller = Get.find();
   int? _hoveredIndex;
+  final AddRuleController addRuleController = Get.find<AddRuleController>();
 
   @override
   void initState() {
@@ -98,7 +98,7 @@ class _DropDownMenuWithCheckboxWidgetState
                         child: Row(
                           children: [
                             Obx(() {
-                              bool isChecked = controller.isSelected(
+                              bool isChecked = addRuleController.isSelected(
                                   currentItem, widget.fieldKey);
                               return Checkbox(
                                 activeColor: AppColors.cyanShade30,

@@ -9,6 +9,7 @@ import '../../app/config/app_colors.dart';
 import '../../app/config/app_constant.dart';
 import '../../app/utils/sizes.dart';
 import '../../app/utils/util.dart';
+import '../../domain/entity/rule_entity.dart';
 import '../../generated/locales.g.dart';
 import '../custom_widget/setting_view.dart';
 import '../widgets/app_text.dart';
@@ -18,11 +19,19 @@ import '../widgets/textfield/search_textfield.dart';
 import 'manage_rules_controller.dart';
 
 class ManageRulesPage extends GetStatefulWidget<ManageRulesController> {
-  const ManageRulesPage({this.onNavigate, this.onAddRule, super.key});
+  const ManageRulesPage({
+    this.onNavigate,
+    this.onAddRule,
+    super.key,
+    this.onRuleCreated,
+  });
 
   // onNavigate is a function reference
   final void Function(String, String)? onNavigate;
   final void Function()? onAddRule;
+  final Function(FormRulesEntity?)? onRuleCreated;
+
+  final RuleEntity? ruleEntity = null;
 
   @override
   State<ManageRulesPage> createState() => _ManageRulesPageState();
@@ -893,23 +902,23 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
     final enableColumns = controller.columnsVisibility
         .where((name) => name.isChecked.value == true);
     for (var column in enableColumns) {
-      String invoiceData;
+      String ruleData;
 
       if (column.key == ConstantsAllSaleColumnKey.forms) {
-        invoiceData = '${item.forms}';
+        ruleData = '${item.forms}';
       }
       if (column.key == ConstantsAllSaleColumnKey.jobType) {
-        invoiceData = '${item.jobTypes}';
+        ruleData = '${item.jobTypes}';
       }
       if (column.key == ConstantsAllSaleColumnKey.trade) {
-        invoiceData = '${item.trades}';
+        ruleData = '${item.trades}';
       } else {
-        invoiceData = item.toJson()[column.key].toString();
+        ruleData = item.toJson()[column.key].toString();
       }
 
       cells.add(
         _formRuleDataCell(
-          invoiceData,
+          ruleData,
           item.id.toString(),
           column.key,
           item,
@@ -1147,13 +1156,18 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
       return DataCell(
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 470.0),
-          child: AppText.primary(
-            columnKey = invoiceNumber.tr,
-            color: AppColors.green8DB,
-            fontSize: 13.0,
-            fontWeight: FontWeightType.regular,
-            overflow: TextOverflow.ellipsis,
-            maxLines: 1,
+          child: GestureDetector(
+            onTap: () {
+              widget.onRuleCreated?.call(entity);
+            },
+            child: AppText.primary(
+              columnKey = invoiceNumber.tr,
+              color: AppColors.green8DB,
+              fontSize: 13.0,
+              fontWeight: FontWeightType.regular,
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
           ),
         ),
       );

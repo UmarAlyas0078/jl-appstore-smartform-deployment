@@ -1,3 +1,7 @@
+import 'package:smart_form_deployment/domain/entity/asset_class_entity.dart';
+import 'package:smart_form_deployment/domain/entity/job_type_entity.dart';
+import 'package:smart_form_deployment/domain/entity/trade_entity.dart';
+
 class FormRulesEntity {
   final int? id;
   final String? name;
@@ -5,7 +9,7 @@ class FormRulesEntity {
   final String? customerName;
   final String? siteName;
   final int? siteId;
-  final List<AssetClassName>? assetClasses;
+  final List<AssetClassEntity>? assetClasses;
   final List<TradeEntity>? trades;
   final List<JobTypeEntity>? jobTypes;
   final List<FormEntity>? forms;
@@ -32,42 +36,6 @@ class FormRulesEntity {
     'Trade': trades == null || trades!.isEmpty ? '-' : trades![0].name,
     'Assets': assetClasses == null || assetClasses!.isEmpty ? '-' : assetClasses![0].name,
   };
-}
-
-class JobTypeEntity {
-  final int? id;
-  final String? name;
-  final String? uniqueId;
-
-  JobTypeEntity({
-    required this.id,
-    required this.name,
-    required this.uniqueId,
-  });
-}
-
-class TradeEntity {
-  final int? id;
-  final String? name;
-  final String? uniqueId;
-
-  TradeEntity({
-    required this.id,
-    required this.name,
-    required this.uniqueId,
-  });
-}
-
-class AssetClassName {
-  final int? id;
-  final String? name;
-  final String? uniqueId;
-
-  AssetClassName({
-    required this.id,
-    required this.name,
-    required this.uniqueId,
-  });
 }
 
 class FormEntity {

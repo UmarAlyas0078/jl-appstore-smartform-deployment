@@ -5,6 +5,8 @@ import 'package:get/get.dart';
 import 'package:smart_form_deployment/app/config/app_colors.dart';
 import 'package:smart_form_deployment/app/config/app_icon.dart';
 import 'package:smart_form_deployment/app/services/app_get_view_stateful.dart';
+import 'package:smart_form_deployment/domain/entity/asset_class_entity.dart';
+import 'package:smart_form_deployment/domain/entity/form_rules_entity.dart';
 import 'package:smart_form_deployment/domain/entity/rule_entity.dart';
 import 'package:smart_form_deployment/presentation/add_rule/add_form/add_form_controller.dart';
 import 'package:smart_form_deployment/presentation/add_rule/show_on/show_on_widget.dart';
@@ -21,6 +23,7 @@ import '../../app/config/app_enum.dart';
 import '../../app/services/responsive.dart';
 import '../../di/client_module.dart';
 import '../../domain/entity/company_form_entity.dart';
+import '../../domain/entity/trade_entity.dart';
 import '../add_rule/add_form/add_form_pop_up.dart';
 import '../custom_widget/bottom_nav_bar.dart';
 import '../custom_widget/overlay_manager.dart';
@@ -35,7 +38,7 @@ class AddRulePage extends GetStatefulWidget<AddRuleController> {
 
   @override
   State<AddRulePage> createState() => _AddRulePageState();
-  final Function(RuleEntity?)? onRuleCreated;
+  final Function(FormRulesEntity?)? onRuleCreated;
 }
 
 class _AddRulePageState extends State<AddRulePage> with ClientModule {
@@ -91,12 +94,48 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
         addLabel: 'Add',
         onAddPressed: () async {
           await addRuleController.addRule((RuleEntity entity) {
-            widget.onRuleCreated?.call(entity);
+            widget.onRuleCreated?.call(FormRulesEntity(
+                id: entity.id,
+                customerId: entity.customerId,
+                customerName: entity.customerName,
+                siteId: entity.siteId,
+                siteName: entity.siteName,
+                name: entity.name,
+                assetClasses: getListAssetClass(),
+                trades: List.empty(),
+                jobTypes: List.empty(),
+                forms: List.empty()));
           });
           // Handle add action here
         },
       ),
     );
+  }
+
+  List<AssetClassEntity> getListAssetClass() {
+    if (addRuleController.selectedAssetClassTags.isNotEmpty) {
+      return List.empty();
+    }
+
+    return addRuleController.selectedAssetClassTags
+        .map((item) => AssetClassEntity(
+            id: (item.model as AssetClassEntity).id,
+            name: (item.model as AssetClassEntity).name,
+            uniqueId: (item.model as AssetClassEntity).uniqueId))
+        .toList();
+  }
+
+  List<TradeEntity> getTradeIds() {
+    if (addRuleController.selectedTradeTags.isNotEmpty) {
+      return List.empty();
+    }
+
+    return addRuleController.selectedAssetClassTags
+        .map((item) => TradeEntity(
+            id: (item.model as TradeEntity).id,
+            name: (item.model as AssetClassEntity).name,
+            uniqueId: (item.model as AssetClassEntity).uniqueId))
+        .toList();
   }
 
   Widget _buildMainScreen() {
@@ -140,12 +179,14 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
       children: [
         _buildColumn('Trade',
             child: const TagSelectorWidget(
+              isAddRuleScreen: true,
               fieldKey: FieldKey.trade,
             )),
         const SizedBox(width: 25),
         _buildColumn(
           'Job Types',
           child: const TagSelectorWidget(
+            isAddRuleScreen: true,
             fieldKey: FieldKey.jobType,
           ),
         ),
@@ -190,6 +231,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
     return _buildColumn(
       'Assets Class',
       child: const TagSelectorWidget(
+        isAddRuleScreen: true,
         fieldKey: FieldKey.asset,
       ),
     );
@@ -331,6 +373,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
       RxBool dropdownIcon, FieldKey key) {
     addRuleController.setOffAnotherDropDown(key);
     OverlayManager().overlayDropDownWidget.showOverlay(
+          isAddRuleScreen: true,
           fieldKey: key,
           menu: MenuDropDown.single,
           context: context,
