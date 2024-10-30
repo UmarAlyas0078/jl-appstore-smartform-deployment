@@ -124,7 +124,7 @@ class AddRuleController extends GetxController with ClientModule {
   RxBool isAssetDropDownOpen = false.obs;
 
   void onAddForm(List<CompanyFormEntity> forms) {
-    formList.assignAll(forms);
+    formList.addAllIf(!formList.any((element) => element.uniqueId == forms[0].uniqueId), forms);
   }
 
   void setSelectedAssets({required selected, required CompanyFormEntity form}) {
@@ -146,7 +146,7 @@ class AddRuleController extends GetxController with ClientModule {
   }
 
   void onRemoveForm(CompanyFormEntity form) {
-    formList.remove(form);
+    formList.removeWhere((element) => element.uniqueId == form.uniqueId);
     formList.refresh();
   }
 
@@ -403,7 +403,7 @@ class AddRuleController extends GetxController with ClientModule {
       formList[formIndex].showOnEntities = [];
     }
     if (isDelete) {
-      formList[formIndex].showOnEntities?.remove(showOn);
+      formList[formIndex].showOnEntities?.removeWhere((e) => e.id == showOn.id);
     } else {
       formList[formIndex].showOnEntities?.add(showOn);
     }
