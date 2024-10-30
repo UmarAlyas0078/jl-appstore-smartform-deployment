@@ -32,18 +32,24 @@ class _ShowOnWidgetState extends State<ShowOnWidget> {
   final GlobalKey _key = GlobalKey();
   final GlobalKey _wrapKey = GlobalKey();
 
-  void _setSelectedIndustries(ShowOnEntity item) {
-    widget.onSelectShowOn(item, false);
-    setState(() {
-      _selectedShowOns.add(item);
-    });
+  void _setSelectedShowOns(ShowOnEntity item) {
+    if (item.selected == true) {
+      setState(() {
+        setState(() {
+          _selectedShowOns.add(item);
+        });
+      });
+      widget.onSelectShowOn(item, false);
+    } else {
+      _removeSelectedShowOns(item);
+    }
   }
 
-  void _removeSelectedIndustries(ShowOnEntity item) {
-    widget.onSelectShowOn(item, true);
+  void _removeSelectedShowOns(ShowOnEntity item) {
     setState(() {
-      _selectedShowOns.remove(item);
+      _selectedShowOns.removeWhere((it) => it.id == item.id);
     });
+    widget.onSelectShowOn(item, true);
   }
 
   double checkWrapHeight(bool isAdding) {
@@ -69,7 +75,7 @@ class _ShowOnWidgetState extends State<ShowOnWidget> {
       textController: _showOnController,
       focusNode: FocusNode(),
       tagList: _showOnList,
-      onTagRemoved: _removeSelectedIndustries,
+      onTagRemoved: _removeSelectedShowOns,
       onSearchChanged: (v) async {},
       onTapDialog: () async {
         await showDialogShowOnDialog();
@@ -121,8 +127,8 @@ class _ShowOnWidgetState extends State<ShowOnWidget> {
                     ),
                   for (var tag in selectedTags.where((tag) => tag.selected))
                     Container(
-                      margin:
-                          const EdgeInsets.only(left: 3.0, top: 2.0, bottom: 1.0),
+                      margin: const EdgeInsets.only(
+                          left: 3.0, top: 2.0, bottom: 1.0),
                       child: Chip(
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(4.0),
@@ -208,7 +214,7 @@ class _ShowOnWidgetState extends State<ShowOnWidget> {
                         ..._showOnList.map<Widget>(
                           (v) => CheckBoxItem(
                             value: v,
-                            onCheckboxItemChanged: _setSelectedIndustries,
+                            onCheckboxItemChanged: _setSelectedShowOns,
                           ),
                         ),
                       ],

@@ -456,6 +456,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
             const SizedBox(width: 10),
             AddFormsButton(
               onPressed: () async {
+                addRuleController.handleTouchOutside();
                 final controller = Get.find<AddFormController>();
                 await controller.requestGetForms(
                     page: 1, pSize: 10, searchFilter: '');
@@ -593,6 +594,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                                           },
                                         ),
                                       ),
+                                      const SizedBox(width: 8),
                                       IconButton(
                                         onPressed: () {
                                           addRuleController.onRemoveForm(e);

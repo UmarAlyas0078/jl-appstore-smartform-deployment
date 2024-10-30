@@ -360,6 +360,7 @@ class _CheckBoxItemState extends State<CheckBoxItem> {
       child: InkWell(
         onTap: () async {
           await HapticFeedback.lightImpact();
+          _setSelected(!_selected, widget.value);
         },
         child: Column(
           children: <Widget>[
