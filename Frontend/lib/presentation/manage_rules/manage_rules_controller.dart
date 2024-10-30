@@ -191,8 +191,8 @@ class ManageRulesController extends GetxController with ConfigModule {
           ),
         ),
       );
-      totalInvoices.value = result.totalItems;
-      formRulesEntities.value = result.formRulesEntity;
+      totalInvoices.value = result.totalItems ?? 0;
+      formRulesEntities.value = result.formRulesEntity ?? List.empty();
       hideLoadingIndicator();
     } on String catch (error) {
       hideLoadingIndicator();
@@ -505,7 +505,7 @@ class ManageRulesController extends GetxController with ConfigModule {
       showLoadingIndicator();
       final result = await deleteFormRuleUseCase.execute(
         DeleteFormRuleUseCaseParams(
-          id: item.id,
+          id: item.id ?? 0,
         ),
       );
       if (result.isDeleted) {

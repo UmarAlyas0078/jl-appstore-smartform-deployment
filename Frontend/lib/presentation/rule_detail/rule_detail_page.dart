@@ -1,15 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_form_deployment/app/config/app_colors.dart';
 import 'package:smart_form_deployment/app/config/app_icon.dart';
 import 'package:smart_form_deployment/app/services/app_get_view_stateful.dart';
+import 'package:smart_form_deployment/domain/entity/asset_class_entity.dart';
+import 'package:smart_form_deployment/domain/entity/job_type_entity.dart';
 import 'package:smart_form_deployment/domain/entity/rule_entity.dart';
+import 'package:smart_form_deployment/domain/entity/trade_entity.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/add_form_button.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/app_text_builder.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/custom_drop_down.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/error_notification.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/radio_group_select.dart';
+import 'package:smart_form_deployment/presentation/custom_widget/tag_select_widget_detail.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/text_field_no_drop_down.dart';
+import 'package:smart_form_deployment/presentation/model/drop_down_item.dart';
 import 'package:smart_form_deployment/presentation/rule_detail/rule_detail_controller.dart';
 import 'package:smart_form_deployment/presentation/widgets/app_text.dart';
 
@@ -17,12 +24,14 @@ import '../../app/config/app_enum.dart';
 import '../../app/services/responsive.dart';
 import '../../di/client_module.dart';
 import '../../domain/entity/company_form_entity.dart';
+import '../../domain/entity/form_rules_entity.dart';
 import '../add_rule/add_form/add_form_controller.dart';
 import '../add_rule/add_form/add_form_pop_up.dart';
+import '../add_rule/show_on/show_on_widget.dart';
 import '../custom_widget/bottom_nav_bar.dart';
-import '../custom_widget/custom_tag_selector.dart';
 import '../custom_widget/overlay_manager.dart';
 import '../custom_widget/table_common_widget.dart';
+import '../custom_widget/tag_select_widget.dart';
 
 class RuleDetailPage extends GetStatefulWidget<RuleDetailController> {
   const RuleDetailPage({this.ruleEntity, super.key});
@@ -30,7 +39,7 @@ class RuleDetailPage extends GetStatefulWidget<RuleDetailController> {
   @override
   State<RuleDetailPage> createState() => _RuleDetailPageState();
 
-  final RuleEntity? ruleEntity;
+  final FormRulesEntity? ruleEntity;
 }
 
 class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
@@ -45,10 +54,84 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
   @override
   void initState() {
     super.initState();
+    addInformation();
     _scrollController = ScrollController();
     _scrollController.addListener(() {
       OverlayManager().overlayDropDownWidget.removeOverlay();
     });
+  }
+
+  void addInformation() {
+    final ruleEntity = widget.ruleEntity;
+
+    if (ruleEntity != null) {
+      // Fill rule Name
+      ruleDetailController.editRuleNameController.text =
+          ruleEntity.name.toString();
+
+      // Fill trades
+      final trades = ruleEntity.trades;
+      if (trades != null) {
+        ruleDetailController.selectedTradeTags.value = trades
+            .map((item) => DropDownItem<TradeEntity>(
+                id: item.uniqueId ?? "", title: item.name ?? "", model: item))
+            .toList();
+
+        ruleDetailController.selectedTradeIDs =
+            trades.map((item) => item.uniqueId).whereType<String>().toSet().obs;
+      }
+
+      // Fill jobTypes
+      final jobTypes = ruleEntity.jobTypes;
+      if (jobTypes != null) {
+        ruleDetailController.selectedJobTypeTags.value = jobTypes
+            .map((item) => DropDownItem<JobTypeEntity>(
+                id: item.id.toString(), title: item.name ?? "", model: item))
+            .toList();
+
+        ruleDetailController.selectedJobTypeIDs = jobTypes
+            .map((item) => item.uniqueId)
+            .whereType<String>()
+            .toSet()
+            .obs;
+      }
+
+      // Fill asset class
+      final assetClasses = ruleEntity.assetClasses;
+      if (assetClasses != null) {
+        ruleDetailController.selectedAssetClassTags.value = assetClasses
+            .map((item) => DropDownItem<AssetClassEntity>(
+                id: item.uniqueId ?? "", title: item.name ?? "", model: item))
+            .toList();
+
+        ruleDetailController.selectedAssetClassIDs = assetClasses
+            .map((item) => item.uniqueId)
+            .whereType<String>()
+            .toSet()
+            .obs;
+      }
+
+      ruleDetailController.selectedCustomerId =
+          ruleEntity.customerId.toString();
+      ruleDetailController.selectedCustomerName.value =
+          ruleEntity.customerName.toString();
+
+      ruleDetailController.selectedSiteId = ruleEntity.siteId.toString();
+      ruleDetailController.selectedSiteName.value =
+          ruleEntity.siteName.toString();
+
+      final formEntities = ruleEntity.forms;
+      if (formEntities != null) {
+        ruleDetailController.formList.value = formEntities
+            .map((item) => CompanyFormEntity(
+                  formId: item.formId,
+                  name: item.name,
+                  isAsset: item.isAsset,
+                  isVisit: item.isVisit,
+                ))
+            .toList();
+      }
+    }
   }
 
   @override
@@ -63,7 +146,9 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
               children: [
                 Expanded(
                   child: GestureDetector(
-                    onTap: () {},
+                    onTap: () {
+                      ruleDetailController.handleTouchOutside();
+                    },
                     child: Responsive(
                       mobile: _buildMainScreen(),
                       tablet: _buildMainScreen(),
@@ -80,10 +165,11 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
       bottomNavigationBar: BottomNavBar(
         cancelLabel: 'Cancel',
         onCancelPressed: () {
-          // Handle cancel action here
+          ruleDetailController.resetAllFields(false);
         },
-        addLabel: 'Save',
-        onAddPressed: () {
+        addLabel: 'Add',
+        onAddPressed: () async {
+          await ruleDetailController.addRule((RuleEntity entity) {});
           // Handle add action here
         },
       ),
@@ -96,9 +182,18 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          AppText.primary('All Rules / Plumbing & Heating - Repair'),
+          Row(
+            children: [
+              AppText.primary('All Rules'),
+              AppText.primary(
+                fontWeight: FontWeightType.regular,
+                ' / ${widget.ruleEntity?.name.toString()}' ?? '',
+                color: AppColors.cyanShade30,
+              ),
+            ],
+          ),
           // Add Rule
-          AppTextBuilder.boldTitle('Plumbing & Heating - Repair'),
+          AppTextBuilder.boldTitle(widget.ruleEntity?.name.toString() ?? ''),
           const SizedBox(height: 20),
           // Rule Name
           AppTextBuilder.semiBoldWithMandatory('Rule Name'),
@@ -131,13 +226,15 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildColumn('Trade',
-            child: const CustomTagSelector(
+            child: const TagSelectorWidgetDetail(
+              isAddRuleScreen: false,
               fieldKey: FieldKey.trade,
             )),
         const SizedBox(width: 25),
         _buildColumn(
           'Job Types',
-          child: const CustomTagSelector(
+          child: const TagSelectorWidgetDetail(
+            isAddRuleScreen: false,
             fieldKey: FieldKey.jobType,
           ),
         ),
@@ -150,12 +247,16 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildActionColumn('Customer', ruleDetailController.selectedCustomer,
-            ruleDetailController.isDropdownCustomerOpen, FieldKey.customer),
+        _buildActionColumn(
+          'Customer',
+          ruleDetailController.selectedCustomerName,
+          ruleDetailController.isDropdownCustomerOpen,
+          FieldKey.customer,
+        ),
         const SizedBox(width: 25),
         _buildActionColumn(
           'Site',
-          ruleDetailController.selectedSite,
+          ruleDetailController.selectedSiteName,
           ruleDetailController.isDropDownSiteOpen,
           FieldKey.site,
         ),
@@ -177,7 +278,8 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
   Widget _buildAssetField(String title) {
     return _buildColumn(
       'Assets Class',
-      child: const CustomTagSelector(
+      child: const TagSelectorWidgetDetail(
+        isAddRuleScreen: false,
         fieldKey: FieldKey.asset,
       ),
     );
@@ -190,7 +292,8 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
     FieldKey key,
   ) {
     final GlobalKey dropdownKey = GlobalKey();
-    RxBool isLoading = false.obs; // Add loading state
+    RxBool isLoading = false.obs; // Observable loading state
+    Timer? debounceTimer; // Timer for debounce
 
     return GestureDetector(
       onTap: () {
@@ -206,101 +309,127 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
           borderRadius: BorderRadius.circular(6),
           color: Colors.white,
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center, // Center vertically
-          children: [
-            Expanded(
-              child: Obx(() {
-                return TextField(
-                  controller: TextEditingController(text: textRx.value),
-                  decoration: InputDecoration(
-                    hintText: hintText,
-                    border: InputBorder.none,
-                    hintStyle: AppTextBuilder.buildTextStyle(AppColors.grey60),
-                    contentPadding: const EdgeInsets.symmetric(
-                      vertical: 12,
-                      horizontal: 12,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Obx(() {
+                  return TextField(
+                    controller: TextEditingController(text: textRx.value),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      hintText: hintText,
+                      border: InputBorder.none,
+                      hintStyle:
+                          AppTextBuilder.buildTextStyle(AppColors.grey60),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 14),
+                      suffixIcon: textRx.value.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear),
+                              onPressed: () {
+                                textRx.value = ''; // Clear the text
+                                ruleDetailController.onClearSingleOption(key);
+                              },
+                            )
+                          : null,
                     ),
-                    suffixIcon: textRx.value.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear),
-                            onPressed: () {
-                              textRx.value = ''; // Clear the text
-                            },
-                          )
-                        : null,
-                  ),
-                  style: AppTextBuilder.buildTextStyle(AppColors.black),
-                  cursorColor: AppColors.black,
-                  readOnly: false,
+                    style: AppTextBuilder.buildTextStyle(AppColors.black),
+                    cursorColor: AppColors.black,
+                    onTap: () {
+                      _handleDropdownTap(
+                        dropdownKey,
+                        context,
+                        dropDownIcon,
+                        key,
+                      );
+                    },
+                    onChanged: (value) {
+                      textRx.value = value; // Update observable on text change
+
+                      // Debounce logic with loading indicator
+                      debounceTimer?.cancel(); // Cancel any existing timer
+                      debounceTimer =
+                          Timer(const Duration(milliseconds: 300), () async {
+                        isLoading.value = true; // Show loading icon
+
+                        // Perform search based on field key
+                        if (key == FieldKey.customer) {
+                          await ruleDetailController.getCustomerList(value);
+                        } else {
+                          await ruleDetailController.getSites(value);
+                        }
+
+                        isLoading.value =
+                            false; // Hide loading icon after search completes
+                      });
+                    },
+                  );
+                }),
+              ),
+
+              // Divider between TextField and Icon
+              Container(
+                width: 1.5,
+                color: Colors.grey[300],
+              ),
+
+              // Icon Section
+              Obx(() {
+                return GestureDetector(
                   onTap: () {
-                    _handleDropdownTap(
-                      dropdownKey,
-                      context,
-                      textRx,
-                      dropDownIcon,
-                      key,
-                    );
+                    if (dropDownIcon.value) {
+                      dropDownIcon.value = false;
+                      OverlayManager().overlayDropDownWidget.removeOverlay();
+                    } else {
+                      dropDownIcon.value = true;
+                      _handleDropdownTap(
+                        dropdownKey,
+                        context,
+                        dropDownIcon,
+                        key,
+                      );
+                    }
                   },
-                  onChanged: (value) {
-                    textRx.value = value; // Update observable on text change
-                  },
+                  child: isLoading.value
+                      ? const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: CircularProgressIndicator(
+                            backgroundColor: AppColors.grey30,
+                            strokeWidth: 2.0,
+                          ),
+                        )
+                      : Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Icon(
+                            dropDownIcon.value
+                                ? Icons.arrow_drop_up
+                                : Icons.arrow_drop_down,
+                          ),
+                        ),
                 );
               }),
-            ),
-            Obx(() {
-              return GestureDetector(
-                onTap: () {
-                  if (dropDownIcon.value) {
-                    dropDownIcon.value = false;
-                    OverlayManager().overlayDropDownWidget.removeOverlay();
-                  } else {
-                    dropDownIcon.value = true;
-                    _handleDropdownTap(
-                      dropdownKey,
-                      context,
-                      textRx,
-                      dropDownIcon,
-                      key,
-                    );
-                  }
-                },
-                child: isLoading.value
-                    ? const Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: CircularProgressIndicator(
-                          backgroundColor: AppColors.grey30,
-                          strokeWidth: 2.0,
-                        ),
-                      )
-                    : Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Icon(
-                          dropDownIcon.value
-                              ? Icons.arrow_drop_up
-                              : Icons.arrow_drop_down,
-                        ),
-                      ),
-              );
-            }),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
   void _handleDropdownTap(GlobalKey dropdownKey, BuildContext context,
-      RxString value, RxBool dropdownIcon, FieldKey key) {
+      RxBool dropdownIcon, FieldKey key) {
     ruleDetailController.setOffAnotherDropDown(key);
     OverlayManager().overlayDropDownWidget.showOverlay(
+          isAddRuleScreen: false,
           fieldKey: key,
           menu: MenuDropDown.single,
           context: context,
           buttonKey: dropdownKey,
-          items: ruleDetailController.getMockingDropDownByFieldKey(key),
+          items: ruleDetailController.getDropdownList(key),
           onItemSelect: (selectedItem, isCheck) {
-            value.value = selectedItem.title;
             dropdownIcon.value = false;
+            ruleDetailController.onSingleChoiceSelected(key, selectedItem);
           },
         );
   }
@@ -471,8 +600,8 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
                     headingRowColor: WidgetStateColor.resolveWith(
                         (states) => AppColors.greyFEF),
                     horizontalMargin: 12,
-                    dataRowMinHeight: 48.0,
-                    dataRowMaxHeight: 48.0,
+                    dataRowMinHeight: 62.0,
+                    dataRowMaxHeight: 62.0,
                     columnSpacing: 8,
                     columns: [
                       dataColumn(
@@ -548,49 +677,12 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: e.showOnEntities != null
-                                            ? Wrap(
-                                                crossAxisAlignment:
-                                                    WrapCrossAlignment.center,
-                                                runSpacing: 2,
-                                                spacing: 2,
-                                                children: [
-                                                  // Display the chips in the row
-                                                  ...e.showOnEntities!
-                                                      .map((s) => Chip(
-                                                            backgroundColor:
-                                                                AppColors
-                                                                    .green8DB,
-                                                            padding:
-                                                                const EdgeInsets
-                                                                    .all(4),
-                                                            label:
-                                                                AppText.primary(
-                                                              s.name ?? '',
-                                                              fontSize: 13.0,
-                                                              color: AppColors
-                                                                  .whiteF5,
-                                                            ),
-                                                            shape:
-                                                                RoundedRectangleBorder(
-                                                              borderRadius:
-                                                                  BorderRadius
-                                                                      .circular(
-                                                                          4), // Set the border radius here
-                                                            ),
-                                                            deleteIconColor:
-                                                                AppColors
-                                                                    .whiteF5,
-                                                            deleteIcon:
-                                                                const Icon(
-                                                              Icons.close,
-                                                              size: 14,
-                                                            ),
-                                                            onDeleted: () {},
-                                                          )),
-                                                ],
-                                              )
-                                            : const SizedBox.shrink(),
+                                        child: ShowOnWidget(
+                                          onSelectShowOn: (s, isDelete) {
+                                            ruleDetailController.updateShowOn(
+                                                e, s, isDelete);
+                                          },
+                                        ),
                                       ),
                                       IconButton(
                                         onPressed: () {
@@ -616,7 +708,11 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
   }
 
   Widget _buildActionColumn(
-      String title, RxString value, RxBool isDropDownOpen, FieldKey key) {
+    String title,
+    RxString value,
+    RxBool isDropDownOpen,
+    FieldKey key,
+  ) {
     return _buildColumn(
       title,
       child: _textViewWithAnOption(value, isDropDownOpen, key),
@@ -638,26 +734,6 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
         ],
       ),
     );
-  }
-
-  Widget _showErrorTextRuleName() {
-    return Obx(() => Visibility(
-          visible: ruleDetailController.isRuleNameError.value,
-          // Show if there is an error
-          child: Column(
-            children: [
-              const SizedBox(
-                height: 5,
-              ),
-              AppText.primary(
-                ruleDetailController.errorMessage.value,
-                fontWeight: FontWeightType.regular,
-                fontSize: 11,
-                color: AppColors.red,
-              ),
-            ],
-          ),
-        ));
   }
 
   Color _getErrorStateOfAsset(FieldKey key) {

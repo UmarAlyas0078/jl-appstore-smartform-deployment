@@ -30,7 +30,7 @@ class CompanyFormMapper {
 
   static ShowOnEntity toShowOnEntity(ShowOn response) {
     return ShowOnEntity(
-      id: response.id,
+      id: response.id ?? 0,
       name: response.name,
     );
   }

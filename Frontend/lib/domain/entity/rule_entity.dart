@@ -10,7 +10,7 @@ class RuleEntity extends Equatable {
   final String? customerName;
   final String? siteName;
   final int? siteId;
-  final int? assetClassId;
+  final List<int>? assetClassId;
   final String? assetClassName;
   final List<JobTypeEntity>? jobTypes;
   final List<JobTypeEntity>? trades;
@@ -37,7 +37,7 @@ class RuleEntity extends Equatable {
     String? customerName,
     String? siteName,
     int? siteId,
-    int? assetClassId,
+    List<int>? assetClassId,
     String? assetClassName,
     List<JobTypeEntity>? jobTypes,
     List<JobTypeEntity>? trades,

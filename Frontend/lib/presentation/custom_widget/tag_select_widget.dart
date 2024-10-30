@@ -2,18 +2,20 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:smart_form_deployment/presentation/add_rule/add_rule_controller.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/custom_drop_down.dart';
 
 import '../../app/config/app_colors.dart';
 import '../../app/config/app_enum.dart';
-import '../add_rule/add_rule_controller.dart';
 import 'app_text_builder.dart';
 import 'overlay_manager.dart';
 
 class TagSelectorWidget extends StatefulWidget {
-  const TagSelectorWidget({super.key, required this.fieldKey});
+  const TagSelectorWidget(
+      {super.key, required this.fieldKey, required this.isAddRuleScreen});
 
   final FieldKey fieldKey;
+  final bool isAddRuleScreen;
 
   @override
   _TagSelectorWidgetState createState() => _TagSelectorWidgetState();
@@ -21,7 +23,7 @@ class TagSelectorWidget extends StatefulWidget {
 
 class _TagSelectorWidgetState extends State<TagSelectorWidget>
     with TickerProviderStateMixin {
-  final AddRuleController controller = Get.find();
+  final AddRuleController controller = Get.find<AddRuleController>();
 
   final GlobalKey globalKey = GlobalKey();
 
@@ -47,10 +49,10 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
     FieldKey fieldKey,
   ) {
     dropdownIcon.value = !dropdownIcon.value;
-
     if (dropdownIcon.value) {
       controller.setOffAnotherDropDown(fieldKey);
       OverlayManager().overlayDropDownWidget.showOverlay(
+            isAddRuleScreen: widget.isAddRuleScreen,
             fieldKey: fieldKey,
             menu: MenuDropDown.multi,
             context: context,
@@ -94,8 +96,7 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               // Ensure children stretch to the same height
               children: [
-                _buildTextField(
-                    key),
+                _buildTextField(key),
                 getAnimationBuilder(key), // Icon with animation
               ],
             ),

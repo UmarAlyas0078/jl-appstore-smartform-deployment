@@ -1,7 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/custom_drop_down.dart';
-import 'package:smart_form_deployment/presentation/model/drop_down_item.dart';
 import 'package:smart_form_deployment/presentation/rule_detail/rule_detail_controller.dart';
 
 import '../../app/config/app_colors.dart';
@@ -9,18 +10,21 @@ import '../../app/config/app_enum.dart';
 import 'app_text_builder.dart';
 import 'overlay_manager.dart';
 
-class CustomTagSelector extends StatefulWidget {
-  const CustomTagSelector({super.key, required this.fieldKey});
+class TagSelectorWidgetDetail extends StatefulWidget {
+  const TagSelectorWidgetDetail(
+      {super.key, required this.fieldKey, required this.isAddRuleScreen});
 
   final FieldKey fieldKey;
+  final bool isAddRuleScreen;
 
   @override
-  State<CustomTagSelector> createState() => _CustomTagSelectorState();
+  _TagSelectorWidgetDetailState createState() =>
+      _TagSelectorWidgetDetailState();
 }
 
-class _CustomTagSelectorState extends State<CustomTagSelector>
+class _TagSelectorWidgetDetailState extends State<TagSelectorWidgetDetail>
     with TickerProviderStateMixin {
-  final RuleDetailController controller = Get.find();
+  final RuleDetailController controller = Get.find<RuleDetailController>();
 
   final GlobalKey globalKey = GlobalKey();
 
@@ -29,6 +33,9 @@ class _CustomTagSelectorState extends State<CustomTagSelector>
 
   late AnimationController controllerJobType;
   late Animation<double> animationJobType;
+
+  late AnimationController controllerAssetClass;
+  late Animation<double> animationAssetClass;
 
   @override
   void initState() {
@@ -43,41 +50,24 @@ class _CustomTagSelectorState extends State<CustomTagSelector>
     FieldKey fieldKey,
   ) {
     dropdownIcon.value = !dropdownIcon.value;
-
     if (dropdownIcon.value) {
       controller.setOffAnotherDropDown(fieldKey);
       OverlayManager().overlayDropDownWidget.showOverlay(
+            isAddRuleScreen: widget.isAddRuleScreen,
             fieldKey: fieldKey,
             menu: MenuDropDown.multi,
             context: context,
             buttonKey: dropdownKey,
-            items: controller.getMockingDropDownByFieldKey(fieldKey),
+            items: controller.getDropdownList(fieldKey),
             onItemSelect: (selectedItem, isCheck) {
-              setState(() {
-                final selectedTags =
-                    controller.getSelectedTagsByKey(widget.fieldKey);
-                if (selectedTags.contains(selectedItem)) {
-                  selectedTags.remove(selectedItem);
-                } else {
-                  selectedTags.add(selectedItem);
-                }
-              });
-
-              controller.getDropDownState(widget.fieldKey).value = false;
+              controller.onMultipleSelectField(
+                  selectedItem, isCheck!, fieldKey);
+              controller.getDropDownState(fieldKey).value = false;
             },
           );
     } else {
       OverlayManager().overlayDropDownWidget.removeOverlay();
     }
-  }
-
-  void selectTag(DropDownItem item) {
-    if (controller.getSelectedTagsByKey(widget.fieldKey).contains(item)) {
-      controller.getSelectedTagsByKey(widget.fieldKey).remove(item);
-    } else {
-      controller.getSelectedTagsByKey(widget.fieldKey).add(item);
-    }
-    controller.getSelectedTagsByKey(widget.fieldKey).refresh();
   }
 
   @override
@@ -102,10 +92,15 @@ class _CustomTagSelectorState extends State<CustomTagSelector>
 
             return _buildChipsView(key);
           }),
-          Row(
-            children: [
-              _buildTextField(key),
-            ],
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              // Ensure children stretch to the same height
+              children: [
+                _buildTextField(key),
+                getAnimationBuilder(key), // Icon with animation
+              ],
+            ),
           ),
         ],
       ),
@@ -136,7 +131,7 @@ class _CustomTagSelectorState extends State<CustomTagSelector>
                   borderRadius: BorderRadius.circular(6),
                 ),
                 deleteIcon: const Icon(Icons.clear, color: Colors.white),
-                onDeleted: () => selectTag(tag),
+                onDeleted: () => controller.selectTag(tag, key),
               );
             }).toList(),
           ),
@@ -145,18 +140,24 @@ class _CustomTagSelectorState extends State<CustomTagSelector>
     );
   }
 
+  Timer? _debounce;
+  final Duration debounceDuration =
+      const Duration(milliseconds: 300); // Set your debounce duration
+
   Widget _buildTextField(FieldKey key) {
     return Expanded(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        // You may want to set specific padding values
         child: TextField(
           style: AppTextBuilder.buildTextStyle(AppColors.black),
           cursorColor: Colors.black,
           controller: controller.getSearchController(key),
-          decoration: InputDecoration(
-            border: InputBorder.none,
-            hintText: 'Select options',
-            suffixIcon: getAnimationBuilder(key),
+          decoration: const InputDecoration(
+            isDense: true, // Reduces the vertical space used by the TextField
+            border: InputBorder.none, // No border
+            hintText: 'Select options', // Placeholder text
+            // Remove the suffixIcon line
           ),
           onTap: () {
             _handleDropdownTap(
@@ -167,7 +168,18 @@ class _CustomTagSelectorState extends State<CustomTagSelector>
             );
           },
           onChanged: (value) {
-            setState(() {}); // Trigger rebuild if necessary
+            if (_debounce?.isActive ?? false) _debounce!.cancel();
+            _debounce = Timer(debounceDuration, () {
+              setState(() {
+                if (key == FieldKey.trade) {
+                  controller.getTradesList(value);
+                } else if (key == FieldKey.jobType) {
+                  controller.getJobTypesList(value);
+                } else {
+                  controller.getAssetClasList(value);
+                }
+              });
+            });
           },
         ),
       ),
@@ -189,9 +201,12 @@ class _CustomTagSelectorState extends State<CustomTagSelector>
                 key,
               );
             },
-            child: const Icon(
-              Icons.arrow_drop_down,
-              color: AppColors.black,
+            child: const SizedBox(
+              width: 40, // Set a width for the icon
+              child: Icon(
+                Icons.arrow_drop_down,
+                color: AppColors.black,
+              ),
             ),
           ),
         );
@@ -199,6 +214,7 @@ class _CustomTagSelectorState extends State<CustomTagSelector>
     );
   }
 
+  // This is for animation icon drop down
   void initAnimationState() {
     controllerTrade = AnimationController(
       duration: const Duration(milliseconds: 200),
@@ -222,6 +238,17 @@ class _CustomTagSelectorState extends State<CustomTagSelector>
       curve: Curves.easeInOut,
     ));
 
+    controllerAssetClass = AnimationController(
+      duration: const Duration(milliseconds: 200),
+      vsync: this,
+    );
+
+    animationAssetClass =
+        Tween<double>(begin: 0.0, end: 0.5).animate(CurvedAnimation(
+      parent: controllerAssetClass,
+      curve: Curves.easeInOut,
+    ));
+
     controller.isDropdownTradeOpen.listen((isOpen) {
       if (isOpen) {
         controllerTrade.forward();
@@ -237,13 +264,23 @@ class _CustomTagSelectorState extends State<CustomTagSelector>
         controllerJobType.reverse();
       }
     });
+
+    controller.isAssetDropDownOpen.listen((isOpen) {
+      if (isOpen) {
+        controllerAssetClass.forward();
+      } else {
+        controllerAssetClass.reverse();
+      }
+    });
   }
 
   Animation<double> getAnimation(FieldKey fieldKey) {
     if (fieldKey == FieldKey.trade) {
       return animationTrade;
-    } else {
+    } else if (fieldKey == FieldKey.jobType) {
       return animationJobType;
+    } else {
+      return animationAssetClass;
     }
   }
 }
