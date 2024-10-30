@@ -8,6 +8,7 @@ using Joblogic.AppStore.SmartFormDeploymentAPI.Shared.Extensions;
 using Joblogic.AppStore.SmartFormDeploymentAPI.Shared.Helpers;
 using Joblogic.AppStore.SmartFormDeploymentAPI.Shared.Utilities;
 using Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.HttpClients;
+using JobLogic.AppStore.SmartFormDeploymentAPI.Controllers;
 
 namespace Joblogic.AppStore.SmartFormDeploymentAPI.Middlewares
 {
@@ -34,15 +35,38 @@ namespace Joblogic.AppStore.SmartFormDeploymentAPI.Middlewares
             //    return;
             //}
 
-            //if (context.HasAttribute<IgnoreTenantVerificationAttribute>())
-            //{
-            //    await _next(context);
-            //    return;
-            //}
+            if (context.HasAttribute<IgnoreTenantVerificationAttribute>())
+            {
+                await _next(context);
+                return;
+            }
 
             var userId = context.Request.Headers["UserId"].FirstOrDefault();
+            if (string.IsNullOrWhiteSpace(userId)) userId = "0";
 
-            var tenantId = context.Request.Headers[AuthConstants.TenantIDHeaderKey].FirstOrDefault();
+            string? tenantId = null!;
+            if (context.Request.Path.Value.StartsWith("/api/Webhook/"))
+            {
+                if (context.Request.ContentType != null && context.Request.ContentType.Contains("application/json"))
+                {
+                    context.Request.EnableBuffering();
+
+                    using (var reader = new StreamReader(context.Request.Body, leaveOpen: true))
+                    {
+                        var body = await reader.ReadToEndAsync();
+                        if (!string.IsNullOrWhiteSpace(body))
+                        {
+                            var a = System.Text.Json.JsonSerializer.Deserialize<TenancyEvent>(body);
+                            tenantId = a?.TenantId.ToString();
+                        }
+                        context.Request.Body.Position = 0;
+                    }
+                }
+            }
+            else
+            {
+                tenantId = context.Request.Headers[AuthConstants.TenantIDHeaderKey].FirstOrDefault();
+            }
 
             if (string.IsNullOrWhiteSpace(tenantId) || !Guid.TryParse(tenantId, out Guid tenantGuid))
             {

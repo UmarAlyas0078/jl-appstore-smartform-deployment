@@ -1,7 +1,6 @@
 ﻿using Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.HttpClients;
 using Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.OpenAPI;
 using Joblogic.AppStore.SmartFormDeploymentAPI.Models;
-using JobLogic.AppStore.SmartFormDeploymentAPI.Controllers;
 using JobLogic.AppStore.SmartFormDeploymentAPI.Models;
 using JobLogic.AppStore.SmartFormDeploymentAPI.Models.Responses;
 using Microsoft.AspNetCore.Mvc;
@@ -22,9 +21,9 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI
         }
 
         [HttpGet]
-        public async Task<ActionResult<SearchResponse<List<IdNameResponse>>>> GetCustomersAsync(string? searchFilter)
+        public async Task<ActionResult<SearchResponse<List<IdNameResponse>>>> GetCustomersAsync(string? searchFilter, int pageIndex, int pageSize)
         {
-            var response = await _internalApiClient.Tenancy_SmartForm_GetCustomersAsync(searchFilter, null, 0, 0, _operationContext.Company.TenantId);
+            var response = await _internalApiClient.Tenancy_SmartForm_GetCustomersAsync(searchFilter, null, pageIndex, pageSize, _operationContext.Company.TenantId);
             if (response == null) return Ok(new SearchResponse<List<IdNameResponse>>());
 
             return Ok(new SearchResponse<List<IdNameResponse>>()

@@ -2,14 +2,12 @@
 
 namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
 {
-    public class WebhookPayload
+    public class TenancyEvent
     {
-        public Guid EventIdempotentId { get; set; }
-        public string WebhookPayloadString { get; set; } = null!;
-        public WebhookEvent WebhookEvent { get; set; }
+        public Guid TenantId { get; set; }
     }
 
-    public class JobUpdatedEvent
+    public class JobUpdatedEvent : TenancyEvent
     {
         public class ChangeRecorderModel
         {
@@ -50,19 +48,19 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
         public DateTime EventDateRaisedUTC { get; set; }
     }
 
-    public class JobCreatedEvent
+    public class JobCreatedEvent : TenancyEvent
     {
         public TypeOfJob TypeOfJob { get; set; }
         public Guid JobUniqueId { get; set; }
     }
 
-    public class JobAssetChangedEvent
+    public class JobAssetChangedEvent : TenancyEvent
     {
         public Guid JobUniqueId { get; set; }
     }
 
-    public class FormUndeployedEvent
+    public class FormUndeployedEvent : TenancyEvent
     {
-        public int FormId { get; set; }
+        public List<Guid> FormUniqueIds { get; set; } = [];
     }
 }

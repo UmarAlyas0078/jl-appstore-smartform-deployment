@@ -30,7 +30,7 @@ builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerDocumentation();
 
-builder.Services.AddCors(configuration, env);
+//builder.Services.AddCors(configuration, env);
 
 builder.Services.ConfigureProblemDetails();
 
@@ -48,6 +48,9 @@ builder.Services.AddAppLifetimeLogging();
 
 builder.Services.AddAppServices();
 
+builder.Logging.AddConsole();      // Logs to console
+builder.Logging.AddDebug();        // Logs to Debug window (useful for development)
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -61,7 +64,7 @@ app.UseSwaggerDocumentation();
 
 app.UseHttpsRedirection();
 
-app.UseCors(CorsConfig.CorsPolicy);
+//app.UseCors(CorsConfig.CorsPolicy);
 
 app.UseAppLifetimeLogging();
 

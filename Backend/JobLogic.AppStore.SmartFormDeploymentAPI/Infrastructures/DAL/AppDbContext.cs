@@ -68,6 +68,13 @@ namespace Joblogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL
                     intComparer);
 
             modelBuilder.Entity<Rule>()
+                .Property(rule => rule.AssetClassIds)
+                .HasConversion(
+                    v => JsonSerializer.Serialize(v, options),
+                    v => JsonSerializer.Deserialize<List<int>>(v, options) ?? new List<int>(),
+                    intComparer);
+
+            modelBuilder.Entity<Rule>()
                 .Property(rule => rule.TradeGuids)
                 .HasConversion(
                     v => JsonSerializer.Serialize(v, options),
