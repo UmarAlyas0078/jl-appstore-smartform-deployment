@@ -72,6 +72,11 @@ abstract class APIClientType {
   Future<RuleResponse> addRule(
       @retrofit.Body() RuleRequest request);
 
+  @retrofit.PUT('/api/rule/{ruleId}')
+  Future<RuleResponse> editRule(
+      @retrofit.Path('ruleId') int ruleId,
+      @retrofit.Body() RuleRequest request,);
+
   @retrofit.GET('/api/User')
   Future<BaseListResponse<UserDetailResponse>> getUserDetail(
       @retrofit.Query('email') String email);
