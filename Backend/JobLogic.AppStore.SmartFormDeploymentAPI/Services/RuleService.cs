@@ -13,7 +13,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
 {
     public interface IRuleService
     {
-        public Task<SearchResponse<List<RuleResponse>>> GetRuleById(int id);
+        public Task<RuleResponse> GetRuleById(int id);
         public Task<SearchResponse<List<RuleResponse>>> SearchRule(string? searchFilter, int? pageIndex, int? pageSize, string? customerId, string? assetClassId, string? tradeId, string? jobTypeId, string? siteId);
         public Task<Rule> AddRule(RuleRequest rule);
         public Task<string> DeleteRule(int id);
@@ -35,14 +35,14 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
             _context = context;
         }
 
-        public async Task<SearchResponse<List<RuleResponse>>> GetRuleById(int ruleId)
+        public async Task<RuleResponse> GetRuleById(int ruleId)
         {
             var tenantId = _operationContext.Company.TenantId;
             var ruleResponse = await _context.Rules.Include(rule => rule.Forms).Where(rule => rule.TenantId == tenantId && rule.Id == ruleId).ToListAsync();
 
             if (ruleResponse.Count == 0)
             {
-                return new SearchResponse<List<RuleResponse>>() { Data = [] };
+                return new RuleResponse();
             }
 
             var assetClassIds = ruleResponse.SelectMany(a => a.AssetClassIds).Distinct().ToList();
@@ -105,10 +105,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
                 }),
             })?.ToList() ?? [];
 
-            return new SearchResponse<List<RuleResponse>>()
-            {
-                Data = rules
-            };
+            return rules.FirstOrDefault();
         }
 
 
@@ -320,6 +317,38 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
             rule.AssetClassIds = ruleRequest.AssetClassIds;
 
             _context.Entry(rule).State = EntityState.Modified;
+
+            var fs = await _context.Forms.Where(f => f.TenantId == tenantId && f.RuleId == id && !f.IsDeleted).ToListAsync();
+
+            ruleRequest.Forms.ForEach(fr =>
+            {
+                var form = fs.Find(f => f.FormId == fr.FormId);
+                if (form != null)
+                {
+                    form.ShowOns = fr.ShowOns;
+                    form.IsRequiredOnVisit = fr.IsRequiredOnVisit;
+                    form.IsRequiredOnAsset = fr.IsRequiredOnAsset;
+                }
+                else {
+                    form = new Form()
+                    {
+                        FormId = fr.FormId,
+                        RuleId = ruleRequest.Id,
+                        ShowOns = fr.ShowOns,
+                        IsRequiredOnVisit = fr.IsRequiredOnVisit,
+                        IsRequiredOnAsset = fr.IsRequiredOnAsset,
+                        TenantId = tenantId
+                    };
+                    _context.Forms.Add(form);
+                }
+            });
+            var formIds = ruleRequest.Forms.Select(f => f.FormId).ToArray();
+
+            var deletingForms = await _context.Forms.Where(f => f.TenantId == tenantId && f.RuleId == id && !formIds.Contains(f.FormId)).ToListAsync();
+            deletingForms.ForEach(f =>
+            {
+                _context.Forms.Remove(f);
+            });
 
             await _context.SaveChangesAsync();
             return rule;

@@ -30,6 +30,21 @@
         public Guid UniqueId { get; set; }
     }
 
+    public class SiteResponse
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = null!;
+        public Guid UniqueId { get; set; }
+        public int CustomerId { get; set; }
+        public string CustomerStringId { get; set; } = null!;
+        public string CustomerName { get; set; } = null!;
+        public string JobTypeIds { get; set; } = null!;
+        public string JobCategoryIds { get; set; } = null!;
+        public string Contact { get; set; } = null!;
+        public string Postcode { get; set; } = null!;
+        public string Telephone { get; set; } = null!;
+    }
+
     public class FormResponse
     {
         public int Id { get; set; }
