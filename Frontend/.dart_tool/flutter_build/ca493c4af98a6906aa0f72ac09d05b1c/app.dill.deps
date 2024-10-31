@@ -190,11 +190,6 @@ file:///Users/uytai/.pub-cache/hosted/pub.dev/dio_web_adapter-2.0.0/lib/src/comp
 file:///Users/uytai/.pub-cache/hosted/pub.dev/dio_web_adapter-2.0.0/lib/src/dio_impl.dart
 file:///Users/uytai/.pub-cache/hosted/pub.dev/dio_web_adapter-2.0.0/lib/src/multipart_file.dart
 file:///Users/uytai/.pub-cache/hosted/pub.dev/dio_web_adapter-2.0.0/lib/src/progress_stream.dart
-file:///Users/uytai/.pub-cache/hosted/pub.dev/equatable-2.0.5/lib/equatable.dart
-file:///Users/uytai/.pub-cache/hosted/pub.dev/equatable-2.0.5/lib/src/equatable.dart
-file:///Users/uytai/.pub-cache/hosted/pub.dev/equatable-2.0.5/lib/src/equatable_config.dart
-file:///Users/uytai/.pub-cache/hosted/pub.dev/equatable-2.0.5/lib/src/equatable_mixin.dart
-file:///Users/uytai/.pub-cache/hosted/pub.dev/equatable-2.0.5/lib/src/equatable_utils.dart
 file:///Users/uytai/.pub-cache/hosted/pub.dev/flutter_keyboard_visibility_platform_interface-2.0.0/lib/flutter_keyboard_visibility_platform_interface.dart
 file:///Users/uytai/.pub-cache/hosted/pub.dev/flutter_keyboard_visibility_platform_interface-2.0.0/lib/src/method_channel_flutter_keyboard_visibility.dart
 file:///Users/uytai/.pub-cache/hosted/pub.dev/flutter_keyboard_visibility_web-2.0.0/lib/flutter_keyboard_visibility_web.dart
@@ -1652,8 +1647,6 @@ file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/api/response/form_rules_response.g.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/api/response/get_company_form_response.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/api/response/industry_response.dart
-file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/api/response/rule_response.dart
-file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/api/response/rule_response.g.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/api/response/search_asset_class_response.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/api/response/search_asset_class_response.g.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/api/response/search_customer_response.dart
@@ -1675,7 +1668,6 @@ file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/mapper/exception_mapper.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/mapper/form_mapper.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/mapper/form_rules_mapper.dart
-file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/mapper/rule_mapper.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/mapper/user_detail_mapper.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/repository/asset_class_repository_impl.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/data/repository/company_form_repository_impl.dart
@@ -1698,7 +1690,6 @@ file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/domain/entity/form_rules_entity.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/domain/entity/industry_entity.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/domain/entity/job_type_entity.dart
-file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/domain/entity/rule_entity.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/domain/entity/site_entity.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/domain/entity/trade_entity.dart
 file:///Users/uytai/Documents/projects/jl-appstore-smartform-deployment/Frontend/lib/domain/entity/user_detail_entity.dart

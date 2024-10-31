@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:smart_form_deployment/data/api/request/rule_request.dart';
 import 'package:smart_form_deployment/data/api/response/base_response.dart';
 import 'package:smart_form_deployment/data/api/response/industry_response.dart';
-import 'package:smart_form_deployment/data/api/response/rule_response.dart';
 import 'package:smart_form_deployment/data/api/response/search_asset_class_response.dart';
 import 'package:smart_form_deployment/data/api/response/search_job_types_response.dart';
 import 'package:smart_form_deployment/data/api/response/search_trade_response.dart';
@@ -69,11 +68,11 @@ abstract class APIClientType {
   );
 
   @retrofit.POST('/api/rule')
-  Future<RuleResponse> addRule(
+  Future<FormRulesResponse> addRule(
       @retrofit.Body() RuleRequest request);
 
   @retrofit.PUT('/api/rule/{ruleId}')
-  Future<RuleResponse> editRule(
+  Future<FormRulesResponse> editRule(
       @retrofit.Path('ruleId') int ruleId,
       @retrofit.Body() RuleRequest request,);
 
