@@ -7,7 +7,6 @@ import 'package:smart_form_deployment/app/config/app_icon.dart';
 import 'package:smart_form_deployment/app/services/app_get_view_stateful.dart';
 import 'package:smart_form_deployment/domain/entity/asset_class_entity.dart';
 import 'package:smart_form_deployment/domain/entity/job_type_entity.dart';
-import 'package:smart_form_deployment/domain/entity/rule_entity.dart';
 import 'package:smart_form_deployment/domain/entity/trade_entity.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/add_form_button.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/app_text_builder.dart';
@@ -173,7 +172,7 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
             addLabel: 'Save',
             isEnableAddButton: ruleDetailController.isEnableAddButton.value,
             onAddPressed: () async {
-              await ruleDetailController.editRule((RuleEntity entity) {});
+              await ruleDetailController.editRule((FormRulesEntity entity) {});
               // Handle add action here
             },
           )),

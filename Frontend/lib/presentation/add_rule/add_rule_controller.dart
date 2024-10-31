@@ -4,8 +4,8 @@ import 'package:smart_form_deployment/data/api/request/company_form_request.dart
 import 'package:smart_form_deployment/data/api/request/rule_request.dart';
 import 'package:smart_form_deployment/domain/entity/asset_class_entity.dart';
 import 'package:smart_form_deployment/domain/entity/customer_entity.dart';
+import 'package:smart_form_deployment/domain/entity/form_rules_entity.dart' as form_rules;
 import 'package:smart_form_deployment/domain/entity/job_type_entity.dart';
-import 'package:smart_form_deployment/domain/entity/rule_entity.dart';
 import 'package:smart_form_deployment/domain/entity/site_entity.dart';
 import 'package:smart_form_deployment/domain/entity/trade_entity.dart';
 import 'package:smart_form_deployment/domain/usecase/add_rule_use_case.dart';
@@ -40,7 +40,7 @@ class AddRuleController extends GetxController with ClientModule {
   final SearchTradeUseCase searchTradeUseCase;
   final SearchJobTypesUseCase searchJobTypesUseCase;
   final AddRuleUseCase addRuleUseCase;
-  final Function(RuleEntity)? onRuleAdded;
+  final Function(form_rules.FormRulesEntity)? onRuleAdded;
 
   final isAssetVisible = false.obs;
   final TextEditingController editRuleNameController = TextEditingController();
@@ -582,4 +582,4 @@ class AddRuleController extends GetxController with ClientModule {
   }
 }
 
-typedef OnAddRuleSuccess = Function(RuleEntity);
+typedef OnAddRuleSuccess = Function(form_rules.FormRulesEntity);
