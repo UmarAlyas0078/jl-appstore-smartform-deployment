@@ -10,26 +10,35 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
     public class RuleController : ControllerBase
     {
         private readonly IRuleService _ruleService;
+        private readonly ILogger<WebhookController> _logger;
 
-        public RuleController(IRuleService ruleService)
+        public RuleController(IRuleService ruleService, ILogger<WebhookController> logger)
         {
             _ruleService = ruleService;
+            _logger = logger;
         }
 
         [HttpGet("SearchRule")]
         public async Task<ActionResult<SearchResponse<List<RuleResponse>>>> SearchRule(
-            [FromQuery] int pageIndex,
-            [FromQuery] int pageSize,
-            [FromQuery] string? searchFilter = null,
-            [FromQuery] string? customerId = null,
-            [FromQuery] string? assetClassId = null,
-            [FromQuery] string? tradeId = null,
-            [FromQuery] string? jobTypeId = null,
-            [FromQuery] string? siteId = null)
+            int? pageIndex = null,
+            int? pageSize = null,
+            string? searchFilter = null,
+            string? customerId = null,
+            string? assetClassId = null,
+            string? tradeId = null,
+            string? jobTypeId = null,
+            string? siteId = null)
         {
-
-            var rules = await _ruleService.SearchRule(searchFilter, pageIndex, pageSize, customerId, assetClassId, tradeId, jobTypeId, siteId);            
-            return Ok(rules);
+            try
+            {
+                var rules = await _ruleService.SearchRule(searchFilter, pageIndex, pageSize, customerId, assetClassId, tradeId, jobTypeId, siteId);
+                return Ok(rules);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Cannot search rules");
+                return StatusCode(StatusCodes.Status500InternalServerError);
+            }
         }
 
         [HttpGet("{id}")]

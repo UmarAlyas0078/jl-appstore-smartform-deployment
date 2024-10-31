@@ -146,11 +146,11 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
                 };
             }
 
-            var assetClassIds = ruleResponse.SelectMany(a => a.AssetClassIds).ToList();
-            var customerIds = ruleResponse.ConvertAll(a => a.CustomerId.GetValueOrDefault());
-            var siteIds = ruleResponse.ConvertAll(a => a.SiteId.GetValueOrDefault());
-            var tradeGuids = ruleResponse.SelectMany(a => a.TradeGuids).ToList();
-            var jobTypeIds = ruleResponse.SelectMany(a => a.JobTypeIds).ToList();
+            var assetClassIds = ruleResponse.SelectMany(a => a.AssetClassIds).Distinct().ToList();
+            var customerIds = ruleResponse.Select(a => a.CustomerId.GetValueOrDefault()).Distinct().ToList();
+            var siteIds = ruleResponse.Select(a => a.SiteId.GetValueOrDefault()).Distinct().ToList();
+            var tradeGuids = ruleResponse.SelectMany(a => a.TradeGuids).Distinct().ToList();
+            var jobTypeIds = ruleResponse.SelectMany(a => a.JobTypeIds).Distinct().ToList();
 
             var assetClasses = await _internalApiClient.Tenancy_SmartForm_GetAssetClassesAsync(null, assetClassIds, null, null, tenantId);
             var trades = await _internalApiClient.Tenancy_SmartForm_GetTradesAsync(null, tradeGuids, null, null, tenantId);
@@ -205,7 +205,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
                         Name = trades?.Items?.FirstOrDefault(item => item.UniqueId == trade)?.Name ?? string.Empty,
                     };
                 }),
-            });
+            })?.ToList() ?? [];
             if (string.IsNullOrEmpty(searchFilter))
             {
                 return new SearchResponse<List<RuleResponse>>()
@@ -229,7 +229,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
                 hasTerm(rule.CustomerName) ||
                 rule.AssetClasses.Any(assetClass => hasTerm(assetClass.Name)) ||
                 rule.Forms.Any(form => hasTerm(form.Name))
-            );
+            ).ToList();
 
             return new SearchResponse<List<RuleResponse>>()
             {
