@@ -1,7 +1,7 @@
 import 'package:smart_form_deployment/data/api/request/rule_request.dart';
 import 'package:smart_form_deployment/data/datasource/rule/rule_datasource.dart';
-import 'package:smart_form_deployment/data/mapper/rule_mapper.dart';
-import 'package:smart_form_deployment/domain/entity/rule_entity.dart';
+import 'package:smart_form_deployment/data/mapper/form_rules_mapper.dart';
+import 'package:smart_form_deployment/domain/entity/form_rules_entity.dart';
 import 'package:smart_form_deployment/domain/repositories/rule_repository.dart';
 
 import '../../app/utils/app_connectivity.dart';
@@ -15,14 +15,14 @@ class RuleRepositoryImpl implements RuleRepository {
   final RuleDatasource datasource;
 
   @override
-  Future<RuleEntity> addRule(RuleRequest request) async {
+  Future<FormRulesEntity> addRule(RuleRequest request) async {
     if (await AppConnectivity.instance.isInternetAvailable()) {
       try {
         final response = await datasource.addRule(request);
         if (response == null) {
           throw BaseErrorEntity.noData();
         } else {
-          return RuleMapper.toRuleEntity(response);
+          return FormRulesMapper.fromResponseToEntity(response);
         }
       } on BaseErrorResponse catch (error) {
         throw ExceptionMapper.toBaseErrorEntity(error);

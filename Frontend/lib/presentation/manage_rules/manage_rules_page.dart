@@ -9,7 +9,6 @@ import '../../app/config/app_colors.dart';
 import '../../app/config/app_constant.dart';
 import '../../app/utils/sizes.dart';
 import '../../app/utils/util.dart';
-import '../../domain/entity/rule_entity.dart';
 import '../../generated/locales.g.dart';
 import '../custom_widget/setting_view.dart';
 import '../widgets/app_text.dart';
@@ -31,7 +30,7 @@ class ManageRulesPage extends GetStatefulWidget<ManageRulesController> {
   final void Function()? onAddRule;
   final Function(FormRulesEntity?)? onRuleCreated;
 
-  final RuleEntity? ruleEntity = null;
+  final FormRulesEntity? ruleEntity = null;
 
   @override
   State<ManageRulesPage> createState() => _ManageRulesPageState();
