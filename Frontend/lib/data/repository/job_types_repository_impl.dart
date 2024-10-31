@@ -16,7 +16,7 @@ class JobTypesRepositoryImpl extends JobTypesRepository {
   Future<List<JobTypeEntity>> getJobTypesList(String searchFilter) async {
     if (await AppConnectivity.instance.isInternetAvailable()) {
       try {
-        final response = await ruleDatasource.getAssetClasses(searchFilter);
+        final response = await ruleDatasource.getJobTypes(searchFilter);
         if (response != null) {
           return response
               .map((response) => JobTypeEntity(

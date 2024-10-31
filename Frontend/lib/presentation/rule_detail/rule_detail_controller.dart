@@ -45,6 +45,7 @@ class RuleDetailController extends GetxController with ClientModule {
   final isAssetVisible = false.obs;
   final TextEditingController editRuleNameController = TextEditingController();
   var editRuleName = ''.obs;
+  int? ruleId;
 
   final isAssetClassEmpty = false.obs;
   bool isTradeOpen = false;
@@ -409,41 +410,43 @@ class RuleDetailController extends GetxController with ClientModule {
     formList.refresh();
   }
 
-  Future<void> addRule(OnAddRuleSuccess callback) async {
+  Future<void> editRule(OnAddRuleSuccess callback) async {
     _showLoadingIndicator();
+    final request = RuleRequest(
+      id: ruleId,
+      name: editRuleNameController.text.toString(),
+      jobTypeIds: selectedJobTypeTags
+          .map((tag) => (tag.model as JobTypeEntity).id)
+          .whereType<int>()
+          .toList(),
+      assetClassId: selectedAssetClassTags
+          .map((tag) => (tag.model as AssetClassEntity).id)
+          .whereType<int>()
+          .toList(),
+      tradeGuids: selectedTradeTags
+          .map((tag) => (tag.model as TradeEntity).uniqueId)
+          .whereType<String>()
+          .toList(),
+      customerId:
+          selectedCustomerId.isNotEmpty ? int.parse(selectedCustomerId) : null,
+      siteId: selectedSiteId.isNotEmpty ? int.parse(selectedSiteId) : null,
+      forms: formList
+          .map((form) => CompanyFormRequest(
+                formId: form.formId,
+                isRequiredOnAsset: form.isAsset,
+                isRequiredOnVisit: form.isVisit,
+                showOns:
+                    form.showOnEntities?.map((showOn) => showOn.id).toList(),
+              ))
+          .toList(),
+      isEdit: true,
+    );
     try {
-      final response = await addRuleUseCase.execute(RuleRequest(
-        name: editRuleNameController.text.toString(),
-        jobTypeIds: selectedJobTypeTags
-            .map((tag) => (tag.model as JobTypeEntity).id)
-            .whereType<int>()
-            .toList(),
-        assetClassId: selectedAssetClassTags
-            .map((tag) => (tag.model as AssetClassEntity).id)
-            .whereType<int>()
-            .toList(),
-        tradeGuids: selectedTradeTags
-            .map((tag) => (tag.model as TradeEntity).uniqueId)
-            .whereType<String>()
-            .toList(),
-        customerId: selectedCustomerId.isNotEmpty
-            ? int.parse(selectedCustomerId)
-            : null,
-        siteId: selectedSiteId.isNotEmpty ? int.parse(selectedSiteId) : null,
-        forms: formList
-            .map((form) => CompanyFormRequest(
-                  formId: form.formId,
-                  isRequiredOnAsset: form.isAsset,
-                  isRequiredOnVisit: form.isVisit,
-                  showOns:
-                      form.showOnEntities?.map((showOn) => showOn.id).toList(),
-                ))
-            .toList(),
-      ));
+      final response = await addRuleUseCase.execute(request);
 
       callback(response);
-      resetAllFields(true);
-      _closeAllDropdowns();
+      //resetAllFields(true);
+      //_closeAllDropdowns();
       _hideLoadingIndicator();
     } catch (e) {
       _hideLoadingIndicator();

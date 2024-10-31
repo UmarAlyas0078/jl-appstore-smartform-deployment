@@ -64,6 +64,7 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
     final ruleEntity = widget.ruleEntity;
 
     if (ruleEntity != null) {
+      ruleDetailController.ruleId = ruleEntity.id;
       // Fill rule Name
       ruleDetailController.editRuleNameController.text =
           ruleEntity.name.toString();
@@ -128,7 +129,8 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
                 isAsset: item.isAsset,
                 isVisit: item.isVisit,
                 showOnEntities: item.showOns
-                    ?.map((s) => cpf.ShowOnEntity(id: s.id ?? -1, name: s.name, selected: true))
+                    ?.map((s) => cpf.ShowOnEntity(
+                        id: s.id ?? -1, name: s.name, selected: true))
                     .toList()))
             .toList();
       }
@@ -163,17 +165,18 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
           );
         },
       ),
-      bottomNavigationBar: BottomNavBar(
-        cancelLabel: 'Cancel',
-        onCancelPressed: () {
-          ruleDetailController.resetAllFields(false);
-        },
-        addLabel: 'Add',
-        onAddPressed: () async {
-          await ruleDetailController.addRule((RuleEntity entity) {});
-          // Handle add action here
-        },
-      ),
+      bottomNavigationBar: Obx(() => BottomNavBar(
+            cancelLabel: 'Cancel',
+            onCancelPressed: () {
+              ruleDetailController.resetAllFields(false);
+            },
+            addLabel: 'Save',
+            isEnableAddButton: ruleDetailController.isEnableAddButton.value,
+            onAddPressed: () async {
+              await ruleDetailController.editRule((RuleEntity entity) {});
+              // Handle add action here
+            },
+          )),
     );
   }
 
