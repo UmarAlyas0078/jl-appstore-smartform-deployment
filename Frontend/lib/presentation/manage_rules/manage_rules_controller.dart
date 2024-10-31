@@ -212,9 +212,10 @@ class ManageRulesController extends GetxController with ConfigModule {
     });
   }
 
-  Future<void> getCustomers(String searchFilter) async {
+  Future<void> getCustomers(String searchFilter,
+      {bool showLoader = true}) async {
     try {
-      customersIsLoading.value = true;
+      customersIsLoading.value = showLoader;
       final result = await customersUseCase.execute(
         GetCustomersUseCaseParams(searchItem: searchFilter, siteId: ''),
       );
@@ -252,9 +253,9 @@ class ManageRulesController extends GetxController with ConfigModule {
     });
   }
 
-  Future<void> getSites(String searchFilter) async {
+  Future<void> getSites(String searchFilter, {bool showLoader = true}) async {
     try {
-      sitesIsLoading.value = true;
+      sitesIsLoading.value = showLoader;
       final result = await sitesUseCase.execute(
         GetSitesUseCaseParams(searchItem: searchFilter, customerId: ''),
       );
@@ -292,9 +293,9 @@ class ManageRulesController extends GetxController with ConfigModule {
     });
   }
 
-  Future<void> getJobType(String searchFilter) async {
+  Future<void> getJobType(String searchFilter, {bool showLoader = true}) async {
     try {
-      jobTypeIsLoading.value = true;
+      jobTypeIsLoading.value = showLoader;
       final result = await jobTypeUseCase.execute(
         GetJobTypeUseCaseParams(searchItem: searchFilter),
       );
@@ -329,9 +330,10 @@ class ManageRulesController extends GetxController with ConfigModule {
     });
   }
 
-  Future<void> getJobTrade(String searchFilter) async {
+  Future<void> getJobTrade(String searchFilter,
+      {bool showLoader = true}) async {
     try {
-      tradeIsLoading.value = true;
+      tradeIsLoading.value = showLoader;
       final result = await tradeUseCase.execute(
         GetJobTradeUseCaseParams(searchItem: searchFilter),
       );
@@ -366,9 +368,10 @@ class ManageRulesController extends GetxController with ConfigModule {
     });
   }
 
-  Future<void> getAssetsClass(String searchFilter) async {
+  Future<void> getAssetsClass(String searchFilter,
+      {bool showLoader = true}) async {
     try {
-      assetsClassIsLoading.value = true;
+      assetsClassIsLoading.value = showLoader;
       final result = await assetsClassUseCase.execute(
         GetAssetsClassUseCaseParams(searchItem: searchFilter),
       );
@@ -547,10 +550,10 @@ class ManageRulesController extends GetxController with ConfigModule {
     super.onInit();
     _originalColumnsVisibility = List.from(columnsVisibility);
     getRulesList('', showLoader: true);
-    getCustomers('');
-    getSites('');
-    getJobType('');
-    getJobTrade('');
-    getAssetsClass('');
+    getCustomers('', showLoader: false);
+    getSites('', showLoader: false);
+    getJobType('', showLoader: false);
+    getJobTrade('', showLoader: false);
+    getAssetsClass('', showLoader: false);
   }
 }

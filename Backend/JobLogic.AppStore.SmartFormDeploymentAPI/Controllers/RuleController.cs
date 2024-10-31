@@ -10,24 +10,35 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
     public class RuleController : ControllerBase
     {
         private readonly IRuleService _ruleService;
+        private readonly ILogger<WebhookController> _logger;
 
-        public RuleController(IRuleService ruleService)
+        public RuleController(IRuleService ruleService, ILogger<WebhookController> logger)
         {
             _ruleService = ruleService;
-        }
-
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<RuleResponse>>> GetRules(string? searchFilter)
-        {
-            var rules = await _ruleService.GetRules(searchFilter);
-            return Ok(rules);
+            _logger = logger;
         }
 
         [HttpGet("SearchRule")]
-        public async Task<ActionResult<SearchResponse<List<RuleResponse>>>> SearchRule(string? searchFilter, int? pageIndex, int? pageSize, string? customerId, string? assetClassId, string? tradeId, string? jobTypeId, string? siteId)
+        public async Task<ActionResult<SearchResponse<List<RuleResponse>>>> SearchRule(
+            int? pageIndex = null,
+            int? pageSize = null,
+            string? searchFilter = null,
+            string? customerId = null,
+            string? assetClassId = null,
+            string? tradeId = null,
+            string? jobTypeId = null,
+            string? siteId = null)
         {
-            var rules = await _ruleService.SearchRule(searchFilter, pageIndex, pageSize, customerId, assetClassId, tradeId, jobTypeId, siteId);
-            return Ok(rules);
+            try
+            {
+                var rules = await _ruleService.SearchRule(searchFilter, pageIndex, pageSize, customerId, assetClassId, tradeId, jobTypeId, siteId);
+                return Ok(rules);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Cannot search rules");
+                return StatusCode(StatusCodes.Status500InternalServerError);
+            }
         }
 
         [HttpGet("{id}")]
@@ -52,8 +63,12 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
                 return BadRequest();
             }
 
-            await _ruleService.UpdateRule(id, rule);
-            return Ok();
+            var updatedRule = await _ruleService.UpdateRule(id, rule);
+            if (updatedRule == null)
+            {
+                return BadRequest("Not found rule to update");
+            }
+            return CreatedAtAction(nameof(GetRule), new { id = id }, updatedRule);
         }
 
         [HttpDelete("{id}")]

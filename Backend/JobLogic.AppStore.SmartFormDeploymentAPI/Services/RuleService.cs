@@ -17,7 +17,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
         public Task<Rule> AddRule(RuleRequest rule);
         public Task<string> DeleteRule(int id);
         public Task<RuleResponse> GetRule(int id);
-        public Task UpdateRule(int id, RuleRequest rule);
+        public Task<Rule> UpdateRule(int id, RuleRequest rule);
     }
 
     public class RuleService : IRuleService
@@ -146,11 +146,11 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
                 };
             }
 
-            var assetClassIds = ruleResponse.SelectMany(a => a.AssetClassIds).ToList();
-            var customerIds = ruleResponse.ConvertAll(a => a.CustomerId.GetValueOrDefault());
-            var siteIds = ruleResponse.ConvertAll(a => a.SiteId.GetValueOrDefault());
-            var tradeGuids = ruleResponse.SelectMany(a => a.TradeGuids).ToList();
-            var jobTypeIds = ruleResponse.SelectMany(a => a.JobTypeIds).ToList();
+            var assetClassIds = ruleResponse.SelectMany(a => a.AssetClassIds).Distinct().ToList();
+            var customerIds = ruleResponse.Select(a => a.CustomerId.GetValueOrDefault()).Distinct().ToList();
+            var siteIds = ruleResponse.Select(a => a.SiteId.GetValueOrDefault()).Distinct().ToList();
+            var tradeGuids = ruleResponse.SelectMany(a => a.TradeGuids).Distinct().ToList();
+            var jobTypeIds = ruleResponse.SelectMany(a => a.JobTypeIds).Distinct().ToList();
 
             var assetClasses = await _internalApiClient.Tenancy_SmartForm_GetAssetClassesAsync(null, assetClassIds, null, null, tenantId);
             var trades = await _internalApiClient.Tenancy_SmartForm_GetTradesAsync(null, tradeGuids, null, null, tenantId);
@@ -205,7 +205,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
                         Name = trades?.Items?.FirstOrDefault(item => item.UniqueId == trade)?.Name ?? string.Empty,
                     };
                 }),
-            });
+            })?.ToList() ?? [];
             if (string.IsNullOrEmpty(searchFilter))
             {
                 return new SearchResponse<List<RuleResponse>>()
@@ -229,7 +229,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
                 hasTerm(rule.CustomerName) ||
                 rule.AssetClasses.Any(assetClass => hasTerm(assetClass.Name)) ||
                 rule.Forms.Any(form => hasTerm(form.Name))
-            );
+            ).ToList();
 
             return new SearchResponse<List<RuleResponse>>()
             {
@@ -305,46 +305,29 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
             });
             await _context.SaveChangesAsync();
 
-            //return CreatedAtAction(nameof(GetRule), new { id = newRule.Id }, newRule);
             return newRule;
         }
 
-        public async Task UpdateRule(int id, RuleRequest rule)
+        public async Task<Rule> UpdateRule(int id, RuleRequest ruleRequest)
         {
             var tenantId = _operationContext.Company.TenantId;
-            var ruleEntity = _context.Rules.FirstOrDefault(rule => rule.TenantId == tenantId && rule.Id == id);
-            //if (ruleEntity == null)
-            //{
-            //    return NotFound();
-            //}
+            var rule = await _context.Rules.FirstOrDefaultAsync(r => r.TenantId == tenantId && r.Id == id);
+            if (rule == null)
+            {
+                return null;
+            }
 
-            ruleEntity.Name = rule.Name;
-            ruleEntity.TradeGuids = rule.TradeGuids;
-            ruleEntity.SiteId = rule.SiteId;
-            ruleEntity.CustomerId = rule.CustomerId;
-            ruleEntity.JobTypeIds = rule.JobTypeIds;
-            ruleEntity.AssetClassIds = rule.AssetClassIds;
+            rule.Name = ruleRequest.Name;
+            rule.TradeGuids = ruleRequest.TradeGuids;
+            rule.SiteId = ruleRequest.SiteId;
+            rule.CustomerId = ruleRequest.CustomerId;
+            rule.JobTypeIds = ruleRequest.JobTypeIds;
+            rule.AssetClassIds = ruleRequest.AssetClassIds;
 
             _context.Entry(rule).State = EntityState.Modified;
 
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                //if (!await RuleExistsAsync(id))
-                //{
-                //    return NotFound();
-                //}
-                //else
-                //{
-                //    throw;
-                //}
-                throw;
-            }
-
-            //return NoContent();
+            await _context.SaveChangesAsync();
+            return rule;
         }
 
         public async Task<string> DeleteRule(int id)

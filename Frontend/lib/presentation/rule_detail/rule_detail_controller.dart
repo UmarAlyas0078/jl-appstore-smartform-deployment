@@ -273,7 +273,7 @@ class RuleDetailController extends GetxController with ClientModule {
         );
       }
     } catch (e) {
-      errorMessage.value = 'Failed to load trades: $e';
+      errorMessage.value = 'Failed to load trade: $e';
     }
   }
 
