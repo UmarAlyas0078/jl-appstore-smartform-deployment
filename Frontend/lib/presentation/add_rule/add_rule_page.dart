@@ -635,6 +635,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                                             addRuleController.updateShowOn(
                                                 e, s, isDelete);
                                           },
+                                          selectedShowOns: List.empty(),
                                         ),
                                       ),
                                       const SizedBox(width: 8),

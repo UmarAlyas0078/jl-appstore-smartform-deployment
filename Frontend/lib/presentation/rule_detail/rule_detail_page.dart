@@ -23,7 +23,7 @@ import 'package:smart_form_deployment/presentation/widgets/app_text.dart';
 import '../../app/config/app_enum.dart';
 import '../../app/services/responsive.dart';
 import '../../di/client_module.dart';
-import '../../domain/entity/company_form_entity.dart';
+import '../../domain/entity/company_form_entity.dart' as cpf;
 import '../../domain/entity/form_rules_entity.dart';
 import '../add_rule/add_form/add_form_controller.dart';
 import '../add_rule/add_form/add_form_pop_up.dart';
@@ -31,7 +31,6 @@ import '../add_rule/show_on/show_on_widget.dart';
 import '../custom_widget/bottom_nav_bar.dart';
 import '../custom_widget/overlay_manager.dart';
 import '../custom_widget/table_common_widget.dart';
-import '../custom_widget/tag_select_widget.dart';
 
 class RuleDetailPage extends GetStatefulWidget<RuleDetailController> {
   const RuleDetailPage({this.ruleEntity, super.key});
@@ -46,7 +45,7 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
   RuleDetailController get ruleDetailController => widget.controller;
   late ScrollController _scrollController;
 
-  List<CompanyFormEntity> get _formList =>
+  List<cpf.CompanyFormEntity> get _formList =>
       ruleDetailController.formList.toList();
 
   int get _jobForm => _formList.length;
@@ -123,12 +122,14 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
       final formEntities = ruleEntity.forms;
       if (formEntities != null) {
         ruleDetailController.formList.value = formEntities
-            .map((item) => CompanyFormEntity(
-                  formId: item.formId,
-                  name: item.name,
-                  isAsset: item.isAsset,
-                  isVisit: item.isVisit,
-                ))
+            .map((item) => cpf.CompanyFormEntity(
+                formId: item.formId,
+                name: item.name,
+                isAsset: item.isAsset,
+                isVisit: item.isVisit,
+                showOnEntities: item.showOns
+                    ?.map((s) => cpf.ShowOnEntity(id: s.id ?? -1, name: s.name, selected: true))
+                    .toList()))
             .toList();
       }
     }
@@ -682,6 +683,8 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
                                             ruleDetailController.updateShowOn(
                                                 e, s, isDelete);
                                           },
+                                          selectedShowOns:
+                                              e.showOnEntities ?? [],
                                         ),
                                       ),
                                       IconButton(
