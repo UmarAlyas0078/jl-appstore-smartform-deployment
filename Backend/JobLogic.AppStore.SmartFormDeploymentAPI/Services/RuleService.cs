@@ -312,7 +312,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
         public async Task UpdateRule(int id, RuleRequest rule)
         {
             var tenantId = _operationContext.Company.TenantId;
-            var ruleEntity = _context.Rules.FirstOrDefault(rule => rule.TenantId == tenantId && rule.Id == id);
+            var ruleEntity = await _context.Rules.FirstOrDefaultAsync(rule => rule.TenantId == tenantId && rule.Id == id);
             //if (ruleEntity == null)
             //{
             //    return NotFound();
@@ -325,26 +325,9 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
             ruleEntity.JobTypeIds = rule.JobTypeIds;
             ruleEntity.AssetClassIds = rule.AssetClassIds;
 
-            _context.Entry(rule).State = EntityState.Modified;
+            _context.Entry(ruleEntity).State = EntityState.Modified;
 
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                //if (!await RuleExistsAsync(id))
-                //{
-                //    return NotFound();
-                //}
-                //else
-                //{
-                //    throw;
-                //}
-                throw;
-            }
-
-            //return NoContent();
+            await _context.SaveChangesAsync();
         }
 
         public async Task<string> DeleteRule(int id)
