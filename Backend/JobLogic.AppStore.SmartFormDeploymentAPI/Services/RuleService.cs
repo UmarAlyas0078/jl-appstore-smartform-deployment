@@ -7,12 +7,13 @@ using JobLogic.AppStore.SmartFormDeploymentAPI.Infrastructures.DAL.Entities;
 using JobLogic.AppStore.SmartFormDeploymentAPI.Models;
 using JobLogic.AppStore.SmartFormDeploymentAPI.Models.Responses;
 using Microsoft.EntityFrameworkCore;
+using Joblogic.AppStore.SmartFormDeploymentAPI.Shared.Extensions;
 
 namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
 {
     public interface IRuleService
     {
-        public Task<IEnumerable<RuleResponse>> GetRules(string? searchFilter);
+        public Task<SearchResponse<List<RuleResponse>>> GetRuleById(int id);
         public Task<SearchResponse<List<RuleResponse>>> SearchRule(string? searchFilter, int? pageIndex, int? pageSize, string? customerId, string? assetClassId, string? tradeId, string? jobTypeId, string? siteId);
         public Task<Rule> AddRule(RuleRequest rule);
         public Task<string> DeleteRule(int id);
@@ -34,28 +35,32 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
             _context = context;
         }
 
-        public async Task<IEnumerable<RuleResponse>> GetRules(string? searchFilter)
+        public async Task<SearchResponse<List<RuleResponse>>> GetRuleById(int ruleId)
         {
             var tenantId = _operationContext.Company.TenantId;
-            var ruleResponse = await _context.Rules.Include(rule => rule.Forms).Where(rule => rule.TenantId == tenantId).ToListAsync() ?? [];
+            var ruleResponse = await _context.Rules.Include(rule => rule.Forms).Where(rule => rule.TenantId == tenantId && rule.Id == ruleId).ToListAsync();
 
-            var assetClassIds = ruleResponse.SelectMany(a => a.AssetClassIds).ToList();
-            var customerIds = ruleResponse.ConvertAll(a => a.CustomerId.GetValueOrDefault());
-            var siteIds = ruleResponse.ConvertAll(a => a.SiteId.GetValueOrDefault());
-            var tradeGuids = ruleResponse.SelectMany(a => a.TradeGuids).ToList();
-            var jobTypeIds = ruleResponse.SelectMany(a => a.JobTypeIds).ToList();
+            if (ruleResponse.Count == 0)
+            {
+                return new SearchResponse<List<RuleResponse>>() { Data = [] };
+            }
 
-            var assetClasses = await _internalApiClient.Tenancy_SmartForm_GetAssetClassesAsync(null, assetClassIds, null, null, tenantId);
-            var trades = await _internalApiClient.Tenancy_SmartForm_GetTradesAsync(null, tradeGuids, null, null, tenantId);
-            var customers = await _internalApiClient.Tenancy_SmartForm_GetCustomersAsync(null, customerIds, null, null, tenantId);
-            var sites = await _internalApiClient.Tenancy_SmartForm_GetSitesAsync(null, siteIds, null, null, null, tenantId);
-            var jobTypes = await _internalApiClient.Tenancy_SmartForm_GetJobTypesAsync(null, jobTypeIds, null, null, tenantId);
+            var assetClassIds = ruleResponse.SelectMany(a => a.AssetClassIds).Distinct().ToList();
+            var customerIds = ruleResponse.Select(a => a.CustomerId.GetValueOrDefault()).Distinct().ToList();
+            var siteIds = ruleResponse.Select(a => a.SiteId.GetValueOrDefault()).Distinct().ToList();
+            var tradeGuids = ruleResponse.SelectMany(a => a.TradeGuids).Distinct().ToList();
+            var jobTypeIds = ruleResponse.SelectMany(a => a.JobTypeIds).Distinct().ToList();
 
-            var form_Ids = ruleResponse.SelectMany(rule => rule.Forms.Select(form => form.Id));
+            var assetClasses = assetClassIds.IsNullOrEmpty()? null: (await _internalApiClient.Tenancy_SmartForm_GetAssetClassesAsync(null, assetClassIds, null, null, tenantId));
+            var trades = tradeGuids.IsNullOrEmpty()? null : (await _internalApiClient.Tenancy_SmartForm_GetTradesAsync(null, tradeGuids, null, null, tenantId));
+            var customers = customerIds.IsNullOrEmpty()? null : (await _internalApiClient.Tenancy_SmartForm_GetCustomersAsync(null, customerIds, null, null, tenantId));
+            var sites = siteIds.IsNullOrEmpty()? null: (await _internalApiClient.Tenancy_SmartForm_GetSitesAsync(null, siteIds, null, null, null, tenantId));
+            var jobTypes = jobTypeIds.IsNullOrEmpty()? null : (await _internalApiClient.Tenancy_SmartForm_GetJobTypesAsync(null, jobTypeIds, null, null, tenantId));
 
-            var forms = await _context.Forms.Where(form => form_Ids.Contains(form.Id)).ToListAsync();
-
-            var companyForms = await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(null, null, 0, 0, _operationContext.Company.TenantId);
+            var form_Ids = ruleResponse.SelectMany(rule => rule.Forms.Select(form => form.Id)).ToArray();
+            var forms = !form_Ids.IsNullOrEmpty()? (await _context.Forms.Where(form => form_Ids.Contains(form.Id)).ToListAsync()) : [];
+            
+            var companyForms = forms.IsNullOrEmpty()? []: (await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(null, null, 0, 0, _operationContext.Company.TenantId));
 
             var rules = ruleResponse.Select(rule => new RuleResponse()
             {
@@ -98,24 +103,14 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
                         Name = trades?.Items?.FirstOrDefault(item => item.UniqueId == trade)?.Name ?? string.Empty,
                     };
                 }),
-            });
-            if (string.IsNullOrEmpty(searchFilter))
-            {
-                return rules.ToList();
-            }
-            bool hasTerm(string name) => name.Contains(searchFilter, StringComparison.InvariantCultureIgnoreCase);
+            })?.ToList() ?? [];
 
-            rules = rules.Where(rule =>
-                hasTerm(rule.Name) ||
-                rule.JobTypes.Any(jobType => hasTerm(jobType.Name)) ||
-                rule.Trades.Any(trade => hasTerm(trade.Name)) ||
-                hasTerm(rule.SiteName) ||
-                hasTerm(rule.CustomerName) ||
-                rule.AssetClasses.Any(assetClass => hasTerm(assetClass.Name)) ||
-                rule.Forms.Any(form => hasTerm(form.Name))
-            );
-            return rules.ToList();
+            return new SearchResponse<List<RuleResponse>>()
+            {
+                Data = rules
+            };
         }
+
 
         public async Task<SearchResponse<List<RuleResponse>>> SearchRule(string? searchFilter, int? pageIndex, int? pageSize, string? customerId, string? assetClassId, string? tradeId, string? jobTypeId, string? siteId)
         {
@@ -152,15 +147,15 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
             var tradeGuids = ruleResponse.SelectMany(a => a.TradeGuids).Distinct().ToList();
             var jobTypeIds = ruleResponse.SelectMany(a => a.JobTypeIds).Distinct().ToList();
 
-            var assetClasses = await _internalApiClient.Tenancy_SmartForm_GetAssetClassesAsync(null, assetClassIds, null, null, tenantId);
-            var trades = await _internalApiClient.Tenancy_SmartForm_GetTradesAsync(null, tradeGuids, null, null, tenantId);
-            var customers = await _internalApiClient.Tenancy_SmartForm_GetCustomersAsync(null, customerIds, null, null, tenantId);
-            var sites = await _internalApiClient.Tenancy_SmartForm_GetSitesAsync(null, siteIds, null, null, null, tenantId);
-            var jobTypes = await _internalApiClient.Tenancy_SmartForm_GetJobTypesAsync(null, jobTypeIds, null, null, tenantId);
+            var assetClasses = assetClassIds.IsNullOrEmpty() ? null : (await _internalApiClient.Tenancy_SmartForm_GetAssetClassesAsync(null, assetClassIds, null, null, tenantId));
+            var trades = tradeGuids.IsNullOrEmpty() ? null : (await _internalApiClient.Tenancy_SmartForm_GetTradesAsync(null, tradeGuids, null, null, tenantId));
+            var customers = customerIds.IsNullOrEmpty() ? null : (await _internalApiClient.Tenancy_SmartForm_GetCustomersAsync(null, customerIds, null, null, tenantId));
+            var sites = siteIds.IsNullOrEmpty() ? null : (await _internalApiClient.Tenancy_SmartForm_GetSitesAsync(null, siteIds, null, null, null, tenantId));
+            var jobTypes = jobTypeIds.IsNullOrEmpty() ? null : (await _internalApiClient.Tenancy_SmartForm_GetJobTypesAsync(null, jobTypeIds, null, null, tenantId));
 
-            var form_Ids = ruleResponse.SelectMany(rule => rule.Forms.Select(form => form.Id));
+            var form_Ids = ruleResponse.SelectMany(rule => rule.Forms.Select(form => form.Id)).ToArray();
 
-            var forms = await _context.Forms.Where(form => form_Ids.Contains(form.Id)).ToListAsync();
+            var forms = !form_Ids.IsNullOrEmpty() ? (await _context.Forms.Where(form => form_Ids.Contains(form.Id)).ToListAsync()) : [];
 
             var companyForms = await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(null, null, 0, 0, _operationContext.Company.TenantId);
 
@@ -251,7 +246,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
             }
 
             var forms = await _context.Forms.Where(form => form.TenantId == tenantId && form.RuleId == rule.Id).ToListAsync();
-            var companyForms = (await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(null, null, 0, 0, _operationContext.Company.TenantId))
+            var companyForms = !forms.IsNullOrEmpty()? (await _internalApiClient.Tenancy_SmartForm_GetFormsAsync(null, null, 0, 0, _operationContext.Company.TenantId))
                 .Select(form => new FormResponse
                 {
                     Id = forms.Find(f => f.FormId == id)?.Id ?? 0,
@@ -261,7 +256,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Services
                     IsVisit = form.IsVisit,
                     IsRequiredOnAsset = forms.Find(f => f.FormId == id)?.IsRequiredOnAsset ?? false,
                     IsRequiredOnVisit = forms.Find(f => f.FormId == id)?.IsRequiredOnVisit ?? false
-                }).ToList();
+                }).ToList() : [];
 
             return new RuleResponse()
             {
