@@ -18,7 +18,12 @@ class RuleDatasourceImpl implements RuleDatasource {
   @override
   Future<RuleResponse?> addRule(RuleRequest request) async {
     try {
-      final response = await apiClient.addRule(request);
+      late RuleResponse? response;
+      if (request.isEdit) {
+        response = await apiClient.editRule(request.id!, request);
+      } else {
+        response = await apiClient.addRule(request);
+      }
       return response;
     } on DioException catch (error) {
       throw BaseErrorResponse.handleErrorResponse(error);

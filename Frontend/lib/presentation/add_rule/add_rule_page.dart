@@ -86,29 +86,30 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
           );
         },
       ),
-      bottomNavigationBar: BottomNavBar(
-        cancelLabel: 'Cancel',
-        onCancelPressed: () {
-          addRuleController.resetAllFields(false);
-        },
-        addLabel: 'Add',
-        onAddPressed: () async {
-          await addRuleController.addRule((RuleEntity entity) {
-            widget.onRuleCreated?.call(FormRulesEntity(
-                id: entity.id,
-                customerId: entity.customerId,
-                customerName: entity.customerName,
-                siteId: entity.siteId,
-                siteName: entity.siteName,
-                name: entity.name,
-                assetClasses: getListAssetClass(),
-                trades: List.empty(),
-                jobTypes: List.empty(),
-                forms: List.empty()));
-          });
-          // Handle add action here
-        },
-      ),
+      bottomNavigationBar: Obx(() => BottomNavBar(
+            cancelLabel: 'Cancel',
+            onCancelPressed: () {
+              addRuleController.resetAllFields(false);
+            },
+            addLabel: 'Add',
+            isEnableAddButton: addRuleController.isEnableAddButton.value,
+            onAddPressed: () async {
+              await addRuleController.addRule((RuleEntity entity) {
+                widget.onRuleCreated?.call(FormRulesEntity(
+                    id: entity.id,
+                    customerId: entity.customerId,
+                    customerName: entity.customerName,
+                    siteId: entity.siteId,
+                    siteName: entity.siteName,
+                    name: entity.name,
+                    assetClasses: getListAssetClass(),
+                    trades: List.empty(),
+                    jobTypes: List.empty(),
+                    forms: List.empty()));
+              });
+              // Handle add action here
+            },
+          )),
     );
   }
 
@@ -635,6 +636,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                                             addRuleController.updateShowOn(
                                                 e, s, isDelete);
                                           },
+                                          selectedShowOns: List.empty(),
                                         ),
                                       ),
                                       const SizedBox(width: 8),
