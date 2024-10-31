@@ -63,8 +63,12 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
                 return BadRequest();
             }
 
-            await _ruleService.UpdateRule(id, rule);
-            return Ok();
+            var updatedRule = await _ruleService.UpdateRule(id, rule);
+            if (updatedRule == null)
+            {
+                return BadRequest("Not found rule to update");
+            }
+            return CreatedAtAction(nameof(GetRule), new { id = id }, updatedRule);
         }
 
         [HttpDelete("{id}")]
