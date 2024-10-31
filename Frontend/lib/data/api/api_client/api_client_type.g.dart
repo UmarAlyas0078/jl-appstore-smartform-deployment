@@ -138,9 +138,14 @@ class _APIClientType implements APIClientType {
 
   @override
   Future<BaseListResponse<SearchCustomerResponse>> getCustomers(
-      String searchTerm) async {
+    String searchTerm,
+    String siteId,
+  ) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{r'searchFilter': searchTerm};
+    final queryParameters = <String, dynamic>{
+      r'searchFilter': searchTerm,
+      r'SiteId': siteId,
+    };
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options =

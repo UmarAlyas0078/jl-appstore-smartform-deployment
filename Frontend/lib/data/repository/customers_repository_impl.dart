@@ -18,9 +18,11 @@ class CustomersRepositoryImpl extends CustomersRepository {
   final CustomersDatasource customersDatasource;
 
   @override
-  Future<List<CustomerEntity>> getCustomers(String searchFilter) async {
+  Future<List<CustomerEntity>> getCustomers(
+      String searchFilter, String siteId) async {
     try {
-      final response = await customersDatasource.getCustomers(searchFilter);
+      final response =
+          await customersDatasource.getCustomers(searchFilter, siteId);
       if (response == null) {
         throw BaseErrorEntity.noData();
       } else {
@@ -37,9 +39,11 @@ class CustomersRepositoryImpl extends CustomersRepository {
   }
 
   @override
-  Future<List<CustomerEntity>?> getSites(String searchFilter) async {
+  Future<List<CustomerEntity>?> getSites(
+      String searchFilter, String customerId) async {
     try {
-      final response = await customersDatasource.getSites(searchFilter);
+      final response =
+          await customersDatasource.getSites(searchFilter, customerId);
       if (response == null) {
         throw BaseErrorEntity.noData();
       } else {

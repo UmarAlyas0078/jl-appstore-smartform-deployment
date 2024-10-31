@@ -31,7 +31,6 @@ import '../add_rule/show_on/show_on_widget.dart';
 import '../custom_widget/bottom_nav_bar.dart';
 import '../custom_widget/overlay_manager.dart';
 import '../custom_widget/table_common_widget.dart';
-import '../custom_widget/tag_select_widget.dart';
 
 class RuleDetailPage extends GetStatefulWidget<RuleDetailController> {
   const RuleDetailPage({this.ruleEntity, super.key});
@@ -86,7 +85,9 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
       if (jobTypes != null) {
         ruleDetailController.selectedJobTypeTags.value = jobTypes
             .map((item) => DropDownItem<JobTypeEntity>(
-                id: item.id.toString(), title: item.name ?? "", model: item))
+                id: item.uniqueId.toString(),
+                title: item.name ?? "",
+                model: item))
             .toList();
 
         ruleDetailController.selectedJobTypeIDs = jobTypes
@@ -128,6 +129,7 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
                   name: item.name,
                   isAsset: item.isAsset,
                   isVisit: item.isVisit,
+                  showOnEntities: item.showOns,
                 ))
             .toList();
       }

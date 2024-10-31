@@ -16,9 +16,10 @@ class CustomersDatasourceImpl implements CustomersDatasource {
 
   @override
   Future<List<SearchCustomerResponse>?> getCustomers(
-      String searchFilter) async {
+      String searchFilter, String siteId) async {
     try {
-      final response = await apiClientIgnoreToken.getCustomers(searchFilter);
+      final response =
+          await apiClientIgnoreToken.getCustomers(searchFilter, siteId);
       return response.data;
     } on DioException catch (error) {
       throw BaseErrorResponse.handleErrorResponse(error);
@@ -88,9 +89,11 @@ class CustomersDatasourceImpl implements CustomersDatasource {
   }
 
   @override
-  Future<List<SearchCustomerResponse>?> getSites(String searchFilter) async {
+  Future<List<SearchCustomerResponse>?> getSites(
+      String searchFilter, String customerId) async {
     try {
-      final response = await apiClientIgnoreToken.getSites(searchFilter, '');
+      final response =
+          await apiClientIgnoreToken.getSites(searchFilter, customerId);
       return response.data;
     } on DioException catch (error) {
       throw BaseErrorResponse.handleErrorResponse(error);

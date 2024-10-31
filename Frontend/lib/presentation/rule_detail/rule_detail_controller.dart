@@ -298,8 +298,8 @@ class RuleDetailController extends GetxController with ClientModule {
 
   Future<void> getCustomerList(String search) async {
     try {
-      final List<CustomerEntity> response =
-          await searchCustomerUseCase.execute(search);
+      final List<CustomerEntity> response = await searchCustomerUseCase.execute(
+          GetCustomerParams(searchFilter: search, siteId: selectedSiteId));
       _dropdownListCustomer.clear();
       for (var item in response) {
         _dropdownListCustomer.add(
@@ -319,7 +319,7 @@ class RuleDetailController extends GetxController with ClientModule {
     try {
       GetSitesUseCaseParams params = GetSitesUseCaseParams(
         searchFilter: search,
-        customerId: '',
+        customerId: selectedCustomerId,
       );
       final List<SiteEntity> response = await searchSiteUseCase.execute(params);
       _dropDownListForSite.clear();
@@ -391,10 +391,15 @@ class RuleDetailController extends GetxController with ClientModule {
       // Clear Customer
       selectedCustomerId = '';
       selectedCustomerName.value = '';
+      getSites('');
     } else {
       // Clear Site
       selectedSiteId = '';
       selectedSiteName.value = '';
+
+      if (selectedCustomerId.isEmpty) {
+        getCustomerList('');
+      }
     }
   }
 

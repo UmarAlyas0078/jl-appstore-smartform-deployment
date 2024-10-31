@@ -49,9 +49,7 @@ class _HomePageState extends State<HomePage> with ClientModule {
   void _setSelectedPage(int page) {
     setState(() {
       _selectedPage = page;
-      if (page == 1) {
-        selectedRule = null;
-      }
+      selectedRule = null;
     });
   }
 

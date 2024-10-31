@@ -38,9 +38,9 @@ class RuleDatasourceImpl implements RuleDatasource {
 
   @override
   Future<List<SearchCustomerResponse>?> getCustomers(
-      String searchFilter) async {
+      String searchFilter, String siteId) async {
     try {
-      final response = await apiClient.getCustomers(searchFilter);
+      final response = await apiClient.getCustomers(searchFilter, siteId);
       return response.data;
     } on DioException catch (error) {
       throw BaseErrorResponse.handleErrorResponse(error);
@@ -48,7 +48,8 @@ class RuleDatasourceImpl implements RuleDatasource {
   }
 
   @override
-  Future<List<SearchCustomerResponse>?> getSites(String searchFilter, String customerId) async {
+  Future<List<SearchCustomerResponse>?> getSites(
+      String searchFilter, String customerId) async {
     try {
       final response = await apiClient.getSites(searchFilter, customerId);
       return response.data;
