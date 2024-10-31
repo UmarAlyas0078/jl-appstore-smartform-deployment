@@ -58,11 +58,16 @@ class ManageRulesController extends GetxController with ConfigModule {
 
   ///------------- Controllers -------------
   final TextEditingController searchController = TextEditingController();
-  final TextEditingController customerTextEditingController = TextEditingController();
-  final TextEditingController siteTextEditingController = TextEditingController();
-  final TextEditingController jobTypeTextEditingController = TextEditingController();
-  final TextEditingController tradeTextEditingController = TextEditingController();
-  final TextEditingController assetsClassTextEditingController = TextEditingController();
+  final TextEditingController customerTextEditingController =
+      TextEditingController();
+  final TextEditingController siteTextEditingController =
+      TextEditingController();
+  final TextEditingController jobTypeTextEditingController =
+      TextEditingController();
+  final TextEditingController tradeTextEditingController =
+      TextEditingController();
+  final TextEditingController assetsClassTextEditingController =
+      TextEditingController();
 
   /// Scroll Controllers
   final ScrollController scrollController = ScrollController();
@@ -161,7 +166,7 @@ class ManageRulesController extends GetxController with ConfigModule {
   double checkWrapHeight(bool isAdding) {
     if (wrapKey.currentContext == null) return 32.0;
     final RenderBox renderBox =
-    wrapKey.currentContext?.findRenderObject() as RenderBox;
+        wrapKey.currentContext?.findRenderObject() as RenderBox;
     final double wrapHeight = renderBox.size.height;
     if (isAdding) {
       wrapHeight + 32.0;
@@ -207,9 +212,10 @@ class ManageRulesController extends GetxController with ConfigModule {
     });
   }
 
-  Future<void> getCustomers(String searchFilter) async {
+  Future<void> getCustomers(String searchFilter,
+      {bool showLoader = true}) async {
     try {
-      customersIsLoading.value = true;
+      customersIsLoading.value = showLoader;
       final result = await customersUseCase.execute(
         GetCustomersUseCaseParams(searchItem: searchFilter),
       );
@@ -217,19 +223,21 @@ class ManageRulesController extends GetxController with ConfigModule {
       // Update customersEntityList by combining unique customers from result and selectedCustomers
       final updateCustomersEntityList = result.map((customer) {
         final isSelected =
-        selectedCustomers.any((selected) => selected.id == customer.id);
+            selectedCustomers.any((selected) => selected.id == customer.id);
         return customer.copyWith(isSelected: isSelected);
       }).toList();
 
       // Add only those selectedCustomers which are not already in updatedList
       final uniqueSelectedCustomers = selectedCustomers
-          .where((selected) =>
-      !updateCustomersEntityList.any((customer) => customer.id == selected.id))
+          .where((selected) => !updateCustomersEntityList
+              .any((customer) => customer.id == selected.id))
           .toList();
 
       // Combine updated list with unique selected customers
-      customersEntityList.value =
-      [...updateCustomersEntityList, ...uniqueSelectedCustomers];
+      customersEntityList.value = [
+        ...updateCustomersEntityList,
+        ...uniqueSelectedCustomers
+      ];
       customersEntityList.refresh();
       customersIsLoading.value = false;
     } on String catch (error) {
@@ -245,29 +253,31 @@ class ManageRulesController extends GetxController with ConfigModule {
     });
   }
 
-  Future<void> getSites(String searchFilter) async {
+  Future<void> getSites(String searchFilter, {bool showLoader = true}) async {
     try {
-      sitesIsLoading.value = true;
+      sitesIsLoading.value = showLoader;
       final result = await sitesUseCase.execute(
         GetSitesUseCaseParams(searchItem: searchFilter),
       );
 
       // Update sitesEntityList by combining unique customers from result and selectedCustomers
       final updatedSitesEntityList = result.map((customer) {
-        final isSelected = selectedSites.any((selected) =>
-        selected.id == customer.id);
+        final isSelected =
+            selectedSites.any((selected) => selected.id == customer.id);
         return customer.copyWith(isSelected: isSelected);
       }).toList();
 
       // Add only those selectedSites which are not already in updatedList
       final uniqueSelectedSites = selectedSites
-          .where((selected) =>
-      !updatedSitesEntityList.any((customer) => customer.id == selected.id))
+          .where((selected) => !updatedSitesEntityList
+              .any((customer) => customer.id == selected.id))
           .toList();
 
       // Combine updated list with unique selected sites
-      siteEntityList.value =
-      [...updatedSitesEntityList, ...uniqueSelectedSites];
+      siteEntityList.value = [
+        ...updatedSitesEntityList,
+        ...uniqueSelectedSites
+      ];
       siteEntityList.refresh();
       sitesIsLoading.value = false;
     } on String catch (error) {
@@ -283,26 +293,28 @@ class ManageRulesController extends GetxController with ConfigModule {
     });
   }
 
-  Future<void> getJobType(String searchFilter) async {
+  Future<void> getJobType(String searchFilter, {bool showLoader = true}) async {
     try {
-      jobTypeIsLoading.value = true;
+      jobTypeIsLoading.value = showLoader;
       final result = await jobTypeUseCase.execute(
         GetJobTypeUseCaseParams(searchItem: searchFilter),
       );
       // Update jobTypeEntityList by combining unique jobType from result and selectedJobType
       final updatedJobTypeEntityList = result.map((customer) {
         final isSelected =
-        selectedJobType.any((selected) => selected.id == customer.id);
+            selectedJobType.any((selected) => selected.id == customer.id);
         return customer.copyWith(isSelected: isSelected);
       }).toList();
 
       final uniqueSelectedJobType = selectedJobType
-          .where((selected) =>
-      !updatedJobTypeEntityList.any((customer) => customer.id == selected.id))
+          .where((selected) => !updatedJobTypeEntityList
+              .any((customer) => customer.id == selected.id))
           .toList();
 
-      jobTypeEntityList.value =
-      [...updatedJobTypeEntityList, ...uniqueSelectedJobType];
+      jobTypeEntityList.value = [
+        ...updatedJobTypeEntityList,
+        ...uniqueSelectedJobType
+      ];
       jobTypeEntityList.refresh();
       jobTypeIsLoading.value = false;
     } on String catch (error) {
@@ -318,9 +330,10 @@ class ManageRulesController extends GetxController with ConfigModule {
     });
   }
 
-  Future<void> getJobTrade(String searchFilter) async {
+  Future<void> getJobTrade(String searchFilter,
+      {bool showLoader = true}) async {
     try {
-      tradeIsLoading.value = true;
+      tradeIsLoading.value = showLoader;
       final result = await tradeUseCase.execute(
         GetJobTradeUseCaseParams(searchItem: searchFilter),
       );
@@ -332,13 +345,14 @@ class ManageRulesController extends GetxController with ConfigModule {
       }).toList();
 
       final uniqueSelectedJobTrade = selectedJobTrade
-          .where((selected) =>
-      !updatedJobTradeEntityList.any((item) =>
-      item.uniqueId == selected.uniqueId))
+          .where((selected) => !updatedJobTradeEntityList
+              .any((item) => item.uniqueId == selected.uniqueId))
           .toList();
 
-      jobTradeEntityList.value =
-      [...updatedJobTradeEntityList, ...uniqueSelectedJobTrade];
+      jobTradeEntityList.value = [
+        ...updatedJobTradeEntityList,
+        ...uniqueSelectedJobTrade
+      ];
       jobTradeEntityList.refresh();
       tradeIsLoading.value = false;
     } on String catch (error) {
@@ -354,25 +368,24 @@ class ManageRulesController extends GetxController with ConfigModule {
     });
   }
 
-  Future<void> getAssetsClass(String searchFilter) async {
+  Future<void> getAssetsClass(String searchFilter,
+      {bool showLoader = true}) async {
     try {
-      assetsClassIsLoading.value = true;
+      assetsClassIsLoading.value = showLoader;
       final result = await assetsClassUseCase.execute(
         GetAssetsClassUseCaseParams(searchItem: searchFilter),
       );
 
       final updatedAssetsClassEntityList = result.map((customer) {
         final isSelected =
-        selectedAssetsClass.any((selected) => selected.id == customer.id);
+            selectedAssetsClass.any((selected) => selected.id == customer.id);
         return customer.copyWith(isSelected: isSelected);
       }).toList();
 
       final updatedUniqueSelectedAssetsClass = selectedAssetsClass
-          .where((selected) =>
-      !updatedAssetsClassEntityList.any((item) =>
-      item.id == selected.id))
+          .where((selected) => !updatedAssetsClassEntityList
+              .any((item) => item.id == selected.id))
           .toList();
-
 
       assetsClassEntityList.value = [
         ...updatedAssetsClassEntityList,
@@ -456,7 +469,7 @@ class ManageRulesController extends GetxController with ConfigModule {
 
   Future<void> onJobTradeItemChanged(CustomerEntity item) async {
     final index =
-    jobTradeEntityList.indexWhere((it) => it.uniqueId == item.uniqueId);
+        jobTradeEntityList.indexWhere((it) => it.uniqueId == item.uniqueId);
     if (index != -1) {
       jobTradeEntityList[index].isSelected = !item.isSelected;
 
@@ -464,7 +477,7 @@ class ManageRulesController extends GetxController with ConfigModule {
         selectedJobTrade.add(jobTradeEntityList[index]); // Add to selected
       } else {
         selectedJobTrade.removeWhere(
-                (it) => it.uniqueId == item.uniqueId); // Remove from selected
+            (it) => it.uniqueId == item.uniqueId); // Remove from selected
       }
       jobTradeEntityList.refresh();
       selectedJobTrade.refresh();
@@ -537,10 +550,10 @@ class ManageRulesController extends GetxController with ConfigModule {
     super.onInit();
     _originalColumnsVisibility = List.from(columnsVisibility);
     getRulesList('', showLoader: true);
-    getCustomers('');
-    getSites('');
-    getJobType('');
-    getJobTrade('');
-    getAssetsClass('');
+    getCustomers('', showLoader: false);
+    getSites('', showLoader: false);
+    getJobType('', showLoader: false);
+    getJobTrade('', showLoader: false);
+    getAssetsClass('', showLoader: false);
   }
 }

@@ -97,15 +97,15 @@ class _ShowOnWidgetState extends State<ShowOnWidget> {
     required Future<void> Function() onTapDialog,
     required double Function(bool) checkWrapHeight,
   }) {
-    return InkWell(
-      onTap: onTapDialog,
-      child: Container(
-        key: key,
-        decoration: BoxDecoration(
-          border: Border.all(color: const Color(0xffE0E0E0)),
-          borderRadius: const BorderRadius.all(Radius.circular(4)),
-        ),
-        margin: const EdgeInsets.symmetric(vertical: 12.0),
+    return Container(
+      key: key,
+      decoration: BoxDecoration(
+        border: Border.all(color: const Color(0xffE0E0E0)),
+        borderRadius: const BorderRadius.all(Radius.circular(4)),
+      ),
+      margin: const EdgeInsets.symmetric(vertical: 12.0),
+      child: InkWell(
+        onTap: onTapDialog,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -283,6 +283,7 @@ class _CheckBoxItemState extends State<CheckBoxItem> {
       child: InkWell(
         onTap: () async {
           await HapticFeedback.lightImpact();
+          _setSelected(!_selected, widget.value);
         },
         child: Column(
           children: <Widget>[
