@@ -14,11 +14,11 @@ class CustomerRepositoryImpl extends CustomerRepository {
 
   @override
   Future<List<CustomerEntity>> getCustomerList(
-      String searchFilter, String siteId) async {
+      String searchFilter) async {
     if (await AppConnectivity.instance.isInternetAvailable()) {
       try {
         final response =
-            await ruleDatasource.getCustomers(searchFilter, siteId);
+            await ruleDatasource.getCustomers(searchFilter);
         if (response != null) {
           return response
               .map((response) => CustomerEntity(

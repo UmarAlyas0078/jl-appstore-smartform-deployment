@@ -38,9 +38,9 @@ class RuleDatasourceImpl implements RuleDatasource {
 
   @override
   Future<List<SearchCustomerResponse>?> getCustomers(
-      String searchFilter, String siteId) async {
+      String searchFilter) async {
     try {
-      final response = await apiClient.getCustomers(searchFilter, siteId);
+      final response = await apiClient.getCustomers(searchFilter);
       return response.data;
     } on DioException catch (error) {
       throw BaseErrorResponse.handleErrorResponse(error);

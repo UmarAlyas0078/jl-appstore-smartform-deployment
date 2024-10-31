@@ -39,14 +39,13 @@ abstract class APIClientType {
 
   @retrofit.GET('/api/Customer')
   Future<BaseListResponse<SearchCustomerResponse>> getCustomers(
-      @retrofit.Query('searchFilter') String searchTerm,
-      @retrofit.Query('SiteId') String siteId,
-      );
+    @retrofit.Query('searchFilter') String searchTerm,
+  );
 
   @retrofit.GET('/api/Site')
   Future<BaseListResponse<SearchCustomerResponse>> getSites(
     @retrofit.Query('searchFilter') String searchFilter,
-      @retrofit.Query('CustomerId') String customerId,
+    @retrofit.Query('CustomerId') String customerId,
   );
 
   @retrofit.GET('/api/Form/GetCompanyForms')

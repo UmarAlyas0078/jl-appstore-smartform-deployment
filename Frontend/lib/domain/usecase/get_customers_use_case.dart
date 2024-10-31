@@ -14,7 +14,7 @@ class GetCustomersUseCase
   Future<List<CustomerEntity>> execute(GetCustomersUseCaseParams params) async {
     try {
       final result =
-          await repository.getCustomers(params.searchItem, params.siteId);
+          await repository.getCustomers(params.searchItem);
       return result ?? [];
     } on BaseErrorEntity catch (error) {
       throw error.message ?? '';

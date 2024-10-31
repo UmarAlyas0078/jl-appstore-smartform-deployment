@@ -18,11 +18,9 @@ class CustomersRepositoryImpl extends CustomersRepository {
   final CustomersDatasource customersDatasource;
 
   @override
-  Future<List<CustomerEntity>> getCustomers(
-      String searchFilter, String siteId) async {
+  Future<List<CustomerEntity>> getCustomers(String searchFilter) async {
     try {
-      final response =
-          await customersDatasource.getCustomers(searchFilter, siteId);
+      final response = await customersDatasource.getCustomers(searchFilter);
       if (response == null) {
         throw BaseErrorEntity.noData();
       } else {

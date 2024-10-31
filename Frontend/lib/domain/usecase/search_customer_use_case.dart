@@ -13,8 +13,8 @@ class SearchCustomerUseCase
   @override
   Future<List<CustomerEntity>> execute(GetCustomerParams params) async {
     try {
-      final result = await customerRepository.getCustomerList(
-          params.searchFilter, params.siteId);
+      final result =
+          await customerRepository.getCustomerList(params.searchFilter);
       return result;
     } on BaseErrorEntity catch (error) {
       throw error.message ?? '';

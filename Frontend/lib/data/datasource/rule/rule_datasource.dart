@@ -8,7 +8,7 @@ import 'package:smart_form_deployment/data/api/response/search_trade_response.da
 abstract class RuleDatasource {
   Future<RuleResponse?> addRule(RuleRequest request);
 
-  Future<List<SearchCustomerResponse>?> getCustomers(String searchFilter, String siteId);
+  Future<List<SearchCustomerResponse>?> getCustomers(String searchFilter);
 
   Future<List<SearchCustomerResponse>?> getSites(String searchFilter, String customerId);
 

@@ -6,7 +6,7 @@ import '../entity/form_rules_entity.dart';
 
 abstract class CustomersRepository {
 
-  Future<List<CustomerEntity>?> getCustomers(String searchFilter, String siteId);
+  Future<List<CustomerEntity>?> getCustomers(String searchFilter);
 
   Future<List<CustomerEntity>?> getSites(String searchFilter, String customerId);
 
