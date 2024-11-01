@@ -4,18 +4,30 @@ import 'package:smart_form_deployment/domain/repositories/customer_repository.da
 import '../entity/error_entity.dart';
 import 'base_usecase.dart';
 
-class SearchCustomerUseCase extends ParamUseCase<List<CustomerEntity>, String> {
+class SearchCustomerUseCase
+    extends ParamUseCase<List<CustomerEntity>, GetCustomerParams> {
   final CustomerRepository customerRepository;
 
   SearchCustomerUseCase({required this.customerRepository});
 
   @override
-  Future<List<CustomerEntity>> execute(String params) async {
+  Future<List<CustomerEntity>> execute(GetCustomerParams params) async {
     try {
-      final result = await customerRepository.getCustomerList(params);
+      final result =
+          await customerRepository.getCustomerList(params.searchFilter);
       return result;
     } on BaseErrorEntity catch (error) {
       throw error.message ?? '';
     }
   }
+}
+
+class GetCustomerParams {
+  final String searchFilter;
+  final String siteId;
+
+  GetCustomerParams({
+    required this.searchFilter,
+    required this.siteId,
+  });
 }

@@ -4,6 +4,7 @@ import 'package:smart_form_deployment/domain/entity/asset_class_entity.dart';
 import 'package:smart_form_deployment/domain/entity/delete_form_rule_entity.dart';
 import 'package:smart_form_deployment/domain/entity/form_rules_entity.dart';
 
+import '../../domain/entity/company_form_entity.dart';
 import '../../domain/entity/job_type_entity.dart';
 import '../../domain/entity/trade_entity.dart';
 
@@ -40,7 +41,7 @@ class FormRulesMapper {
         isAsset: form.isAsset,
         isVisit: form.isVisit,
         showOns: form.showOns?.map((showOn) => ShowOnEntity(
-          id: showOn.id,
+          id: showOn.id ?? 0,
           name: showOn.name,
         )).toList(),
       )).toList(),

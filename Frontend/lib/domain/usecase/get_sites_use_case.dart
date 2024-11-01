@@ -13,7 +13,8 @@ class GetSitesUseCase
   @override
   Future<List<CustomerEntity>> execute(GetSitesUseCaseParams params) async {
     try {
-      final result = await repository.getSites(params.searchItem);
+      final result =
+          await repository.getSites(params.searchItem, params.customerId);
       return result ?? [];
     } on BaseErrorEntity catch (error) {
       throw error.message ?? '';
@@ -23,8 +24,10 @@ class GetSitesUseCase
 
 class GetSitesUseCaseParams {
   GetSitesUseCaseParams({
+    required this.customerId,
     required this.searchItem,
   });
 
   final String searchItem;
+  final String customerId;
 }

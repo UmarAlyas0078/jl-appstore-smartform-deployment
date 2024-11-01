@@ -20,10 +20,33 @@ class CustomerRepositoryImpl extends CustomerRepository {
         if (response != null) {
           return response
               .map((response) => CustomerEntity(
-                  id: response.id ?? 0,
-                  name: response.name ?? '',
-                  uniqueId: response.uniqueId ?? ''))
+                    id: response.id ?? 0,
+                    name: response.name ?? '',
+                    uniqueId: response.uniqueId ?? '',
+                  ))
               .toList();
+        } else {
+          throw BaseErrorEntity.noData();
+        }
+      } on BaseErrorResponse catch (error) {
+        throw ExceptionMapper.toBaseErrorEntity(error);
+      }
+    } else {
+      throw BaseErrorEntity.noNetworkError();
+    }
+  }
+
+  @override
+  Future<CustomerEntity> getCustomerById(String customerId) async {
+    if (await AppConnectivity.instance.isInternetAvailable()) {
+      try {
+        final response = await ruleDatasource.getCustomerById(customerId);
+        if (response != null) {
+          return CustomerEntity(
+            id: response.id ?? 0,
+            name: response.name ?? '',
+            uniqueId: response.uniqueId ?? '',
+          );
         } else {
           throw BaseErrorEntity.noData();
         }

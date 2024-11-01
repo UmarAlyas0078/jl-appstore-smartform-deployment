@@ -2,6 +2,8 @@ import 'package:smart_form_deployment/domain/entity/asset_class_entity.dart';
 import 'package:smart_form_deployment/domain/entity/job_type_entity.dart';
 import 'package:smart_form_deployment/domain/entity/trade_entity.dart';
 
+import 'company_form_entity.dart';
+
 class FormRulesEntity {
   final int? id;
   final String? name;
@@ -57,16 +59,6 @@ class FormEntity {
     required this.isAsset,
     required this.isVisit,
     required this.showOns,
-  });
-}
-
-class ShowOnEntity {
-  final int? id;
-  final String? name;
-
-  ShowOnEntity({
-    required this.id,
-    required this.name,
   });
 }
 

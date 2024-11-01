@@ -217,7 +217,7 @@ class ManageRulesController extends GetxController with ConfigModule {
     try {
       customersIsLoading.value = showLoader;
       final result = await customersUseCase.execute(
-        GetCustomersUseCaseParams(searchItem: searchFilter),
+        GetCustomersUseCaseParams(searchItem: searchFilter, siteId: ''),
       );
 
       // Update customersEntityList by combining unique customers from result and selectedCustomers
@@ -257,7 +257,7 @@ class ManageRulesController extends GetxController with ConfigModule {
     try {
       sitesIsLoading.value = showLoader;
       final result = await sitesUseCase.execute(
-        GetSitesUseCaseParams(searchItem: searchFilter),
+        GetSitesUseCaseParams(searchItem: searchFilter, customerId: ''),
       );
 
       // Update sitesEntityList by combining unique customers from result and selectedCustomers

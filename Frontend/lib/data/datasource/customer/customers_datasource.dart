@@ -8,7 +8,7 @@ import '../../api/response/search_customer_response.dart';
 abstract class CustomersDatasource {
   Future<List<SearchCustomerResponse>?> getCustomers(String searchFilter);
 
-  Future<List<SearchCustomerResponse>?> getSites(String searchFilter);
+  Future<List<SearchCustomerResponse>?> getSites(String searchFilter, String customerId);
 
   Future<List<SearchCustomerResponse>?> getJobType(String searchFilter);
 

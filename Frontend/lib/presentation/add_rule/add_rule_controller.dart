@@ -9,6 +9,7 @@ import 'package:smart_form_deployment/domain/entity/job_type_entity.dart';
 import 'package:smart_form_deployment/domain/entity/site_entity.dart';
 import 'package:smart_form_deployment/domain/entity/trade_entity.dart';
 import 'package:smart_form_deployment/domain/usecase/add_rule_use_case.dart';
+import 'package:smart_form_deployment/domain/usecase/get_customer_by_customer_id.dart';
 import 'package:smart_form_deployment/domain/usecase/search_asset_class_use_case.dart';
 import 'package:smart_form_deployment/domain/usecase/search_customer_use_case.dart';
 import 'package:smart_form_deployment/domain/usecase/search_job_types_use_case.dart';
@@ -16,6 +17,7 @@ import 'package:smart_form_deployment/domain/usecase/search_site_use_case.dart';
 import 'package:smart_form_deployment/domain/usecase/search_trade_use_case.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/radio_group_select.dart';
 import 'package:smart_form_deployment/presentation/model/drop_down_item.dart';
+import 'package:smart_form_deployment/presentation/widgets/common/loading_indicator.dart';
 
 import '../../app/config/app_enum.dart';
 import '../../di/client_module.dart';
@@ -32,6 +34,7 @@ class AddRuleController extends GetxController with ClientModule {
     required this.searchJobTypesUseCase,
     required this.addRuleUseCase,
     this.onRuleAdded,
+    required this.getCustomerByCustomerIdUseCase,
   });
 
   final SearchAssetClassUseCase searchAssetClassUseCase;
@@ -40,6 +43,7 @@ class AddRuleController extends GetxController with ClientModule {
   final SearchTradeUseCase searchTradeUseCase;
   final SearchJobTypesUseCase searchJobTypesUseCase;
   final AddRuleUseCase addRuleUseCase;
+  final GetCustomerByCustomerIdUseCase getCustomerByCustomerIdUseCase;
   final Function(form_rules.FormRulesEntity)? onRuleAdded;
 
   final isAssetVisible = false.obs;
@@ -123,7 +127,9 @@ class AddRuleController extends GetxController with ClientModule {
   RxBool isAssetDropDownOpen = false.obs;
 
   void onAddForm(List<CompanyFormEntity> forms) {
-    formList.addAllIf(!formList.any((element) => element.uniqueId == forms[0].uniqueId), forms);
+    formList.addAllIf(
+        !formList.any((element) => element.uniqueId == forms[0].uniqueId),
+        forms);
   }
 
   void setSelectedAssets({required selected, required CompanyFormEntity form}) {
@@ -298,8 +304,8 @@ class AddRuleController extends GetxController with ClientModule {
 
   Future<void> getCustomerList(String search) async {
     try {
-      final List<CustomerEntity> response =
-          await searchCustomerUseCase.execute(search);
+      final List<CustomerEntity> response = await searchCustomerUseCase.execute(
+          GetCustomerParams(searchFilter: search, siteId: selectedSiteId));
       _dropdownListCustomer.clear();
       for (var item in response) {
         _dropdownListCustomer.add(
@@ -317,7 +323,12 @@ class AddRuleController extends GetxController with ClientModule {
 
   Future<void> getSites(String search) async {
     try {
-      final List<SiteEntity> response = await searchSiteUseCase.execute(search);
+      _showLoadingIndicator();
+      GetSitesUseCaseParams params = GetSitesUseCaseParams(
+        searchFilter: search,
+        customerId: selectedCustomerId,
+      );
+      final List<SiteEntity> response = await searchSiteUseCase.execute(params);
       _dropDownListForSite.clear();
       for (var item in response) {
         _dropDownListForSite.add(
@@ -328,7 +339,9 @@ class AddRuleController extends GetxController with ClientModule {
           ),
         );
       }
+      hideLoadingIndicator();
     } catch (e) {
+      hideLoadingIndicator();
       errorMessage.value = 'Failed to load sites: $e';
     }
   }
@@ -382,18 +395,6 @@ class AddRuleController extends GetxController with ClientModule {
     validateRuleName();
   }
 
-  void onClearSingleOption(FieldKey key) {
-    if (key == FieldKey.customer) {
-      // Clear Customer
-      selectedCustomerId = '';
-      selectedCustomerName.value = '';
-    } else {
-      // Clear Site
-      selectedSiteId = '';
-      selectedSiteName.value = '';
-    }
-  }
-
   /// Add / Remove show on
   void updateShowOn(
       CompanyFormEntity form, ShowOnEntity showOn, bool isDelete) {
@@ -435,9 +436,8 @@ class AddRuleController extends GetxController with ClientModule {
                   formId: form.formId,
                   isRequiredOnAsset: form.isAsset,
                   isRequiredOnVisit: form.isVisit,
-                  showOns: form.showOnEntities
-                      ?.map((showOn) => showOn.id)
-                      .toList(),
+                  showOns:
+                      form.showOnEntities?.map((showOn) => showOn.id).toList(),
                 ))
             .toList(),
       ));
@@ -544,13 +544,40 @@ class AddRuleController extends GetxController with ClientModule {
     _removeTag(item, fieldKey);
   }
 
+  void onClearSingleOption(FieldKey key) {
+    if (key == FieldKey.customer) {
+      // Clear Customer
+      selectedCustomerId = '';
+      selectedCustomerName.value = '';
+      selectedSiteId = '';
+      selectedSiteName.value = '';
+      getSites('');
+    } else {
+      // Clear Site
+      selectedSiteId = '';
+      selectedSiteName.value = '';
+
+      if (selectedCustomerId.isEmpty) {
+        getCustomerList('');
+      }
+    }
+  }
+
   void onSingleChoiceSelected(FieldKey fieldKey, DropDownItem dropDownItem) {
     if (fieldKey == FieldKey.customer) {
       selectedCustomerId = dropDownItem.id.toString();
       selectedCustomerName.value = dropDownItem.title.toString();
+      getSites("");
     } else {
       selectedSiteId = dropDownItem.id.toString();
       selectedSiteName.value = dropDownItem.title.toString();
+
+      if (selectedCustomerId.isEmpty) {
+        final customerId = (dropDownItem.model as SiteEntity).customerId;
+        if (customerId != null) {
+          getCustomerByCustomerId(customerId.toString());
+        }
+      }
     }
   }
 
@@ -569,6 +596,20 @@ class AddRuleController extends GetxController with ClientModule {
   /// Hide loading indicator
   void _hideLoadingIndicator() {
     Get.back();
+  }
+
+  Future<void> getCustomerByCustomerId(String customerId) async {
+    try {
+      _showLoadingIndicator();
+      final customerFromSite =
+          await getCustomerByCustomerIdUseCase.execute(customerId);
+      selectedCustomerId = customerFromSite.id.toString();
+      selectedCustomerName.value = customerFromSite.name.toString();
+      _hideLoadingIndicator();
+    } catch (e) {
+      _hideLoadingIndicator();
+      errorMessage.value = 'Failed to load trades: $e';
+    }
   }
 
   @override

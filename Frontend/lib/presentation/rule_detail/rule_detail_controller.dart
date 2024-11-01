@@ -274,7 +274,7 @@ class RuleDetailController extends GetxController with ClientModule {
         );
       }
     } catch (e) {
-      errorMessage.value = 'Failed to load trades: $e';
+      errorMessage.value = 'Failed to load trade: $e';
     }
   }
 
@@ -299,8 +299,8 @@ class RuleDetailController extends GetxController with ClientModule {
 
   Future<void> getCustomerList(String search) async {
     try {
-      final List<CustomerEntity> response =
-          await searchCustomerUseCase.execute(search);
+      final List<CustomerEntity> response = await searchCustomerUseCase.execute(
+          GetCustomerParams(searchFilter: search, siteId: selectedSiteId));
       _dropdownListCustomer.clear();
       for (var item in response) {
         _dropdownListCustomer.add(
@@ -318,7 +318,11 @@ class RuleDetailController extends GetxController with ClientModule {
 
   Future<void> getSites(String search) async {
     try {
-      final List<SiteEntity> response = await searchSiteUseCase.execute(search);
+      GetSitesUseCaseParams params = GetSitesUseCaseParams(
+        searchFilter: search,
+        customerId: selectedCustomerId,
+      );
+      final List<SiteEntity> response = await searchSiteUseCase.execute(params);
       _dropDownListForSite.clear();
       for (var item in response) {
         _dropDownListForSite.add(
@@ -388,10 +392,15 @@ class RuleDetailController extends GetxController with ClientModule {
       // Clear Customer
       selectedCustomerId = '';
       selectedCustomerName.value = '';
+      getSites('');
     } else {
       // Clear Site
       selectedSiteId = '';
       selectedSiteName.value = '';
+
+      if (selectedCustomerId.isEmpty) {
+        getCustomerList('');
+      }
     }
   }
 

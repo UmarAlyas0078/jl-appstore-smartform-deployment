@@ -37,9 +37,11 @@ class CustomersRepositoryImpl extends CustomersRepository {
   }
 
   @override
-  Future<List<CustomerEntity>?> getSites(String searchFilter) async {
+  Future<List<CustomerEntity>?> getSites(
+      String searchFilter, String customerId) async {
     try {
-      final response = await customersDatasource.getSites(searchFilter);
+      final response =
+          await customersDatasource.getSites(searchFilter, customerId);
       if (response == null) {
         throw BaseErrorEntity.noData();
       } else {

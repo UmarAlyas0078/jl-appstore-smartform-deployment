@@ -88,9 +88,11 @@ class CustomersDatasourceImpl implements CustomersDatasource {
   }
 
   @override
-  Future<List<SearchCustomerResponse>?> getSites(String searchFilter) async {
+  Future<List<SearchCustomerResponse>?> getSites(
+      String searchFilter, String customerId) async {
     try {
-      final response = await apiClientIgnoreToken.getSites(searchFilter);
+      final response =
+          await apiClientIgnoreToken.getSites(searchFilter, customerId);
       return response.data;
     } on DioException catch (error) {
       throw BaseErrorResponse.handleErrorResponse(error);
