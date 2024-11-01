@@ -391,7 +391,10 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppTextBuilder.textViewAction('CHECK IF'),
+        SizedBox(
+          width: 48,
+          child: AppTextBuilder.textViewAction('CHECK IF'),
+        ),
         const SizedBox(width: 20),
         Expanded(
           child: Column(
@@ -435,8 +438,13 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppTextBuilder.textViewAction('ACTION'), // Action label
-        const SizedBox(width: 20), // Space between action label and content
+        SizedBox(
+          width: 48,
+          child: AppTextBuilder.textViewAction('ACTION'),
+        ),
+        // ion label
+        const SizedBox(width: 20),
+        // Space between action label and content
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

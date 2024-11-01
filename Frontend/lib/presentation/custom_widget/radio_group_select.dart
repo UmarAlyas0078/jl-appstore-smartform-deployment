@@ -35,30 +35,44 @@ class _RadioGroupSelectState extends State<RadioGroupSelect> {
 
   // Helper method to build each radio option
   Widget _buildRadioOption(RadioOption option) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Radio<RadioOption>(
-          value: option,
-          groupValue: _selectedOption,
-          activeColor: AppColors.cyanShade30,
-          onChanged: (RadioOption? value) {
-            setState(() {
-              _selectedOption = value; // Update selected option
+    return InkWell(
+      onTap: () {
+        setState(() {
+          if (_selectedOption == RadioOption.logJob) {
+            _selectedOption = RadioOption.assignAssetToJob;
+          } else {
+            _selectedOption = RadioOption.logJob;
+          }
+        });
+        if (widget.onOptionSelected != null && _selectedOption != null) {
+          widget.onOptionSelected!(_selectedOption!);
+        }
+      },
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Radio<RadioOption>(
+            value: option,
+            groupValue: _selectedOption,
+            activeColor: AppColors.cyanShade30,
+            onChanged: (RadioOption? value) {
+              setState(() {
+                _selectedOption = value; // Update selected option
 
-              // Trigger callback if it exists
-              if (widget.onOptionSelected != null && value != null) {
-                widget.onOptionSelected!(value);
-              }
-            });
-          },
-        ),
-        AppText.primary(
-          option.displayName, // Use the display name from the enum
-          fontSize: 13,
-          fontWeight: FontWeightType.regular,
-        ),
-      ],
+                // Trigger callback if it exists
+                if (widget.onOptionSelected != null && value != null) {
+                  widget.onOptionSelected!(value);
+                }
+              });
+            },
+          ),
+          AppText.primary(
+            option.displayName, // Use the display name from the enum
+            fontSize: 13,
+            fontWeight: FontWeightType.regular,
+          ),
+        ],
+      ),
     );
   }
 }
