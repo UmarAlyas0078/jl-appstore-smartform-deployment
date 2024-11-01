@@ -85,9 +85,7 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
       if (jobTypes != null) {
         ruleDetailController.selectedJobTypeTags.value = jobTypes
             .map((item) => DropDownItem<JobTypeEntity>(
-                id: item.uniqueId.toString(),
-                title: item.name ?? "",
-                model: item))
+                id: item.id.toString(), title: item.name ?? "", model: item))
             .toList();
 
         ruleDetailController.selectedJobTypeIDs = jobTypes
