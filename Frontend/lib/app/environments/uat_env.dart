@@ -4,7 +4,7 @@ extension UatEnv on Environment {
   static Environment env() {
     return Environment(
       envName: 'DEV',
-      baseDomain: 'https://jlstgsmartformdeploymentapi-01.azurewebsites.net',
+      baseDomain: 'https://jlstgsmartformdeploymentapi.azurewebsites.net',
       urlAppOverview:
           'https://stgmarketplace.joblogic.com/Details/direct-sale-47',
       oAuthClientId: 'joblogic',
