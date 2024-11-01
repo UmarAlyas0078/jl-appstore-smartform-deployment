@@ -97,6 +97,11 @@ class _TagSelectorWidgetState extends State<TagSelectorWidget>
               // Ensure children stretch to the same height
               children: [
                 _buildTextField(key),
+                // Divider between TextField and Icon
+                Container(
+                  width: 1.5,
+                  color: Colors.grey[300],
+                ),
                 getAnimationBuilder(key), // Icon with animation
               ],
             ),
