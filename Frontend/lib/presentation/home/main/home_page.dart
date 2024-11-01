@@ -13,6 +13,7 @@ import '../../../app/services/responsive.dart';
 import '../../add_rule/add_rule_page.dart';
 import '../../custom_widget/draw_text_view.dart';
 import '../../custom_widget/invoice_item_text.dart';
+import '../../custom_widget/overlay_manager.dart';
 import '../../rule_detail/rule_detail_page.dart';
 import '../../widgets/app_text.dart';
 
@@ -46,6 +47,7 @@ class _HomePageState extends State<HomePage> with ClientModule {
   }
 
   void _setSelectedPage(int page) {
+    OverlayManager().overlayDropDownWidget.removeOverlay();
     setState(() {
       _selectedPage = page;
       selectedRule = null;

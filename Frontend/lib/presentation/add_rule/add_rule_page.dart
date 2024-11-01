@@ -404,6 +404,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
               const SizedBox(height: 10),
               RadioGroupSelect(
                   key: UniqueKey(),
+                  selectedOption: addRuleController.getSelectedOption(),
                   onOptionSelected: (RadioOption selectedOption) {
                     addRuleController.updateSelection(selectedOption);
                   }),

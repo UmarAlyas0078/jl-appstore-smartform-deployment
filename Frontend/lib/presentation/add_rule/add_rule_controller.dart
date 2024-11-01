@@ -162,6 +162,7 @@ class AddRuleController extends GetxController with ClientModule {
     loadItems();
 
     editRuleNameController.addListener(() {
+      handleTouchOutside();
       editRuleName.value = editRuleNameController.text;
       _updateAddButtonState();
     });
@@ -381,6 +382,14 @@ class AddRuleController extends GetxController with ClientModule {
             : (selectedTradeTags.isNotEmpty || selectedJobTypeTags.isNotEmpty));
   }
 
+  RadioOption getSelectedOption() {
+    if (isAssetVisible.value) {
+      return RadioOption.assignAssetToJob;
+    } else {
+      return RadioOption.logJob;
+    }
+  }
+
   void updateSelection(RadioOption radioSelect) {
     if (radioSelect == RadioOption.logJob) {
       isAssetVisible.value = false;
@@ -393,6 +402,7 @@ class AddRuleController extends GetxController with ClientModule {
   void onPress() {
     editRuleNameController.clear();
     validateRuleName();
+    handleTouchOutside();
   }
 
   /// Add / Remove show on
@@ -485,6 +495,9 @@ class AddRuleController extends GetxController with ClientModule {
     if (isAddSuccess) {
       isAssetVisible.value = false;
     }
+
+    //
+    handleTouchOutside();
   }
 
   void onMultipleSelectField(
