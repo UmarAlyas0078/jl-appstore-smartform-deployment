@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:smart_form_deployment/app/config/app_colors.dart';
 import 'package:smart_form_deployment/di/client_module.dart';
 import 'package:smart_form_deployment/domain/entity/form_rules_entity.dart';
-import 'package:smart_form_deployment/domain/entity/rule_entity.dart';
 import 'package:smart_form_deployment/generated/locales.g.dart';
 import 'package:smart_form_deployment/presentation/home/main/home_controller.dart';
 import 'package:smart_form_deployment/presentation/manage_rules/manage_rules_page.dart';

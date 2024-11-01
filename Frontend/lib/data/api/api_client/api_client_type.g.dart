@@ -489,13 +489,13 @@ class _APIClientType implements APIClientType {
   }
 
   @override
-  Future<RuleResponse> addRule(RuleRequest request) async {
+  Future<FormRulesResponse> addRule(RuleRequest request) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(request.toJson());
-    final _options = _setStreamType<RuleResponse>(Options(
+    final _options = _setStreamType<FormRulesResponse>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -512,9 +512,46 @@ class _APIClientType implements APIClientType {
           baseUrl,
         )));
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late RuleResponse _value;
+    late FormRulesResponse _value;
     try {
-      _value = RuleResponse.fromJson(_result.data!);
+      _value = FormRulesResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<FormRulesResponse> editRule(
+    int ruleId,
+    RuleRequest request,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(request.toJson());
+    final _options = _setStreamType<FormRulesResponse>(Options(
+      method: 'PUT',
+      headers: _headers,
+      extra: _extra,
+    )
+        .compose(
+          _dio.options,
+          '/api/rule/${ruleId}',
+          queryParameters: queryParameters,
+          data: _data,
+        )
+        .copyWith(
+            baseUrl: _combineBaseUrls(
+          _dio.options.baseUrl,
+          baseUrl,
+        )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late FormRulesResponse _value;
+    try {
+      _value = FormRulesResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;

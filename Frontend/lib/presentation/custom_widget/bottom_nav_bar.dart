@@ -4,6 +4,7 @@ import '../add_rule/add_rule_controller.dart';
 import 'button_smart_form.dart';
 
 class BottomNavBar extends StatelessWidget {
+  final bool isEnableAddButton;
   final String cancelLabel;
   final VoidCallback onCancelPressed;
   final String addLabel;
@@ -11,6 +12,7 @@ class BottomNavBar extends StatelessWidget {
 
   const BottomNavBar({
     super.key,
+    required this.isEnableAddButton,
     required this.cancelLabel,
     required this.onCancelPressed,
     required this.addLabel,
@@ -19,8 +21,6 @@ class BottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AddRuleController controller = Get.find();
-
     return BottomAppBar(
       color: Colors.white, // Set your desired background color
       child: Column(
@@ -38,14 +38,12 @@ class BottomNavBar extends StatelessWidget {
                   buttonType: ButtonType.cancel,
                 ),
                 const SizedBox(width: 10),
-                Obx(() {
-                  return ButtonSmartForm(
-                    label: addLabel,
-                    onPressed: onAddPressed,
-                    isEnable: controller.isEnableAddButton.value,
-                    buttonType: ButtonType.add,
-                  );
-                })
+                ButtonSmartForm(
+                  label: addLabel,
+                  onPressed: onAddPressed,
+                  isEnable: isEnableAddButton,
+                  buttonType: ButtonType.add,
+                ),
               ],
             ),
           ),

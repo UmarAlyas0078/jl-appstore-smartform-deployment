@@ -7,7 +7,6 @@ import 'package:smart_form_deployment/app/config/app_icon.dart';
 import 'package:smart_form_deployment/app/services/app_get_view_stateful.dart';
 import 'package:smart_form_deployment/domain/entity/asset_class_entity.dart';
 import 'package:smart_form_deployment/domain/entity/job_type_entity.dart';
-import 'package:smart_form_deployment/domain/entity/rule_entity.dart';
 import 'package:smart_form_deployment/domain/entity/trade_entity.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/add_form_button.dart';
 import 'package:smart_form_deployment/presentation/custom_widget/app_text_builder.dart';
@@ -23,7 +22,7 @@ import 'package:smart_form_deployment/presentation/widgets/app_text.dart';
 import '../../app/config/app_enum.dart';
 import '../../app/services/responsive.dart';
 import '../../di/client_module.dart';
-import '../../domain/entity/company_form_entity.dart';
+import '../../domain/entity/company_form_entity.dart' as cpf;
 import '../../domain/entity/form_rules_entity.dart';
 import '../add_rule/add_form/add_form_controller.dart';
 import '../add_rule/add_form/add_form_pop_up.dart';
@@ -45,7 +44,7 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
   RuleDetailController get ruleDetailController => widget.controller;
   late ScrollController _scrollController;
 
-  List<CompanyFormEntity> get _formList =>
+  List<cpf.CompanyFormEntity> get _formList =>
       ruleDetailController.formList.toList();
 
   int get _jobForm => _formList.length;
@@ -64,6 +63,7 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
     final ruleEntity = widget.ruleEntity;
 
     if (ruleEntity != null) {
+      ruleDetailController.ruleId = ruleEntity.id;
       // Fill rule Name
       ruleDetailController.editRuleNameController.text =
           ruleEntity.name.toString();
@@ -124,13 +124,15 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
       final formEntities = ruleEntity.forms;
       if (formEntities != null) {
         ruleDetailController.formList.value = formEntities
-            .map((item) => CompanyFormEntity(
-                  formId: item.formId,
-                  name: item.name,
-                  isAsset: item.isAsset,
-                  isVisit: item.isVisit,
-                  showOnEntities: item.showOns,
-                ))
+            .map((item) => cpf.CompanyFormEntity(
+                formId: item.formId,
+                name: item.name,
+                isAsset: item.isAsset,
+                isVisit: item.isVisit,
+                showOnEntities: item.showOns
+                    ?.map((s) => cpf.ShowOnEntity(
+                        id: s.id ?? -1, name: s.name, selected: true))
+                    .toList()))
             .toList();
       }
     }
@@ -164,17 +166,18 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
           );
         },
       ),
-      bottomNavigationBar: BottomNavBar(
-        cancelLabel: 'Cancel',
-        onCancelPressed: () {
-          ruleDetailController.resetAllFields(false);
-        },
-        addLabel: 'Add',
-        onAddPressed: () async {
-          await ruleDetailController.addRule((RuleEntity entity) {});
-          // Handle add action here
-        },
-      ),
+      bottomNavigationBar: Obx(() => BottomNavBar(
+            cancelLabel: 'Cancel',
+            onCancelPressed: () {
+              ruleDetailController.resetAllFields(false);
+            },
+            addLabel: 'Save',
+            isEnableAddButton: ruleDetailController.isEnableAddButton.value,
+            onAddPressed: () async {
+              await ruleDetailController.editRule((FormRulesEntity entity) {});
+              // Handle add action here
+            },
+          )),
     );
   }
 
@@ -684,6 +687,8 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
                                             ruleDetailController.updateShowOn(
                                                 e, s, isDelete);
                                           },
+                                          selectedShowOns:
+                                              e.showOnEntities ?? [],
                                         ),
                                       ),
                                       IconButton(

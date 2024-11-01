@@ -1,13 +1,14 @@
 import 'package:smart_form_deployment/data/api/request/rule_request.dart';
-import 'package:smart_form_deployment/data/api/response/rule_response.dart';
 import 'package:smart_form_deployment/data/api/response/search_asset_class_response.dart';
 import 'package:smart_form_deployment/data/api/response/search_customer_response.dart';
 import 'package:smart_form_deployment/data/api/response/search_job_types_response.dart';
 import 'package:smart_form_deployment/data/api/response/search_site_response.dart';
 import 'package:smart_form_deployment/data/api/response/search_trade_response.dart';
 
+import '../../api/response/form_rules_response.dart';
+
 abstract class RuleDatasource {
-  Future<RuleResponse?> addRule(RuleRequest request);
+  Future<FormRulesResponse?> addRule(RuleRequest request);
 
   Future<List<SearchCustomerResponse>?> getCustomers(String searchFilter);
 

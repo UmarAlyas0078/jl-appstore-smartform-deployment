@@ -9,7 +9,6 @@ import '../../app/config/app_colors.dart';
 import '../../app/config/app_constant.dart';
 import '../../app/utils/sizes.dart';
 import '../../app/utils/util.dart';
-import '../../domain/entity/rule_entity.dart';
 import '../../generated/locales.g.dart';
 import '../custom_widget/setting_view.dart';
 import '../widgets/app_text.dart';
@@ -31,7 +30,7 @@ class ManageRulesPage extends GetStatefulWidget<ManageRulesController> {
   final void Function()? onAddRule;
   final Function(FormRulesEntity?)? onRuleCreated;
 
-  final RuleEntity? ruleEntity = null;
+  final FormRulesEntity? ruleEntity = null;
 
   @override
   State<ManageRulesPage> createState() => _ManageRulesPageState();
@@ -1428,7 +1427,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                     children: [
                       Container(
                         constraints: const BoxConstraints(
-                            maxWidth: 200.0, minWidth: 200.0, maxHeight: 56.0),
+                            maxWidth: 200.0, minWidth: 200.0, maxHeight: 100.0),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(6),
@@ -1461,12 +1460,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                                             color: AppColors.black54),
                                       ),
                                       gapW8,
-                                      AppText.primary(
-                                        item.name.toString(),
-                                        fontSize: 13.0,
-                                        fontWeight: FontWeightType.regular,
-                                        color: AppColors.black54,
-                                      ),
+                                      _moreText(item.name.toString()),
                                       gapW12,
                                     ],
                                   );
@@ -1486,12 +1480,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                                             color: AppColors.black54),
                                       ),
                                       gapW8,
-                                      AppText.primary(
-                                        item.name.toString(),
-                                        fontSize: 13.0,
-                                        fontWeight: FontWeightType.regular,
-                                        color: AppColors.black54,
-                                      ),
+                                      _moreText(item.name.toString()),
                                       gapW12,
                                     ],
                                   );
@@ -1511,12 +1500,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                                             color: AppColors.black54),
                                       ),
                                       gapW8,
-                                      AppText.primary(
-                                        item.name.toString(),
-                                        fontSize: 13.0,
-                                        fontWeight: FontWeightType.regular,
-                                        color: AppColors.black54,
-                                      ),
+                                      _moreText(item.name.toString()),
                                       gapW12,
                                     ],
                                   );
@@ -1535,12 +1519,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                                             color: AppColors.black54),
                                       ),
                                       gapW8,
-                                      AppText.primary(
-                                        item.name.toString(),
-                                        fontSize: 13.0,
-                                        fontWeight: FontWeightType.regular,
-                                        color: AppColors.black54,
-                                      ),
+                                      _moreText(item.name.toString()),
                                       gapW12,
                                     ],
                                   );
@@ -1565,6 +1544,19 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
     );
 
     Overlay.of(context).insert(controller.overlayEntry!);
+  }
+
+  Widget _moreText(String text) {
+    return Expanded(
+      child: AppText.primary(
+        text,
+        fontSize: 13.0,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        fontWeight: FontWeightType.regular,
+        color: AppColors.black54,
+      ),
+    );
   }
 
   void popupOverlay() {

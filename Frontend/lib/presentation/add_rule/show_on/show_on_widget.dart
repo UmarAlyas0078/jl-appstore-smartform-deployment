@@ -14,8 +14,10 @@ class ShowOnWidget extends StatefulWidget {
   const ShowOnWidget({
     super.key,
     required this.onSelectShowOn,
+    required this.selectedShowOns,
   });
 
+  final List<ShowOnEntity> selectedShowOns;
   final OnSelectShowOn onSelectShowOn;
 
   @override
@@ -28,7 +30,7 @@ class _ShowOnWidgetState extends State<ShowOnWidget> {
 
   ///
   final TextEditingController _showOnController = TextEditingController();
-  final List<ShowOnEntity> _selectedShowOns = [];
+  List<ShowOnEntity> _selectedShowOns = [];
   final GlobalKey _key = GlobalKey();
   final GlobalKey _wrapKey = GlobalKey();
 
@@ -63,6 +65,20 @@ class _ShowOnWidgetState extends State<ShowOnWidget> {
       wrapHeight - 32.0;
     }
     return wrapHeight;
+  }
+
+  @override
+  void initState() {
+    _selectedShowOns = List.from(widget.selectedShowOns);
+    for (var item in _showOnList) {
+      final selectedItem = _selectedShowOns.firstWhere(
+            (selectedItem) => selectedItem.id == item.id,
+        orElse: () => ShowOnEntity(id: item.id, name: item.name, selected: false),
+      );
+
+      item.selected = selectedItem.selected;
+    }
+    super.initState();
   }
 
   @override

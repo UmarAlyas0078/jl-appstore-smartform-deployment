@@ -294,7 +294,7 @@ class Locales {
     'last12months_last_12_months': 'Last 12 months',
     'customRange_custom_range': 'Custom Range',
     'searchHint_search_hint':
-        'Search by Customer / Site / Invoice Number / Invoice To',
+        'Configuration Name / Form Name / Industry / Job Type / Trade / Asset Class / Customer Name / Site Name',
     'filterBy_filter_by': 'Filter by:',
     'invoices_invoices': 'Invoices',
     'download_download': 'Download',
@@ -448,7 +448,7 @@ class Locales {
     'last12months_last_12_months': 'Last 12 months',
     'customRange_custom_range': 'Custom Range',
     'searchHint_search_hint':
-        'Search by Customer / Site / Invoice Number / Invoice To',
+        'Configuration Name / Form Name / Industry / Job Type / Trade / Asset Class / Customer Name / Site Name',
     'filterBy_filter_by': 'Filter by:',
     'invoices_invoices': 'Invoices',
     'download_download': 'Download',

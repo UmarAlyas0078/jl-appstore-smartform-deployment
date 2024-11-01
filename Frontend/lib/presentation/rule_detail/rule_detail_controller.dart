@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:smart_form_deployment/domain/entity/rule_entity.dart';
 
 import '../../app/config/app_enum.dart';
 import '../../data/api/request/company_form_request.dart';
 import '../../data/api/request/rule_request.dart';
 import '../../di/client_module.dart';
 import '../../domain/entity/asset_class_entity.dart';
-import '../../domain/entity/company_form_entity.dart';
+import '../../domain/entity/company_form_entity.dart' ;
 import '../../domain/entity/customer_entity.dart';
+import '../../domain/entity/form_rules_entity.dart' as fre;
 import '../../domain/entity/job_type_entity.dart';
 import '../../domain/entity/site_entity.dart';
 import '../../domain/entity/trade_entity.dart';
@@ -40,11 +40,12 @@ class RuleDetailController extends GetxController with ClientModule {
   final SearchTradeUseCase searchTradeUseCase;
   final SearchJobTypesUseCase searchJobTypesUseCase;
   final AddRuleUseCase addRuleUseCase;
-  final Function(RuleEntity)? onRuleAdded;
+  final Function(fre.FormRulesEntity)? onRuleAdded;
 
   final isAssetVisible = false.obs;
   final TextEditingController editRuleNameController = TextEditingController();
   var editRuleName = ''.obs;
+  int? ruleId;
 
   final isAssetClassEmpty = false.obs;
   bool isTradeOpen = false;
@@ -418,41 +419,43 @@ class RuleDetailController extends GetxController with ClientModule {
     formList.refresh();
   }
 
-  Future<void> addRule(OnAddRuleSuccess callback) async {
+  Future<void> editRule(OnAddRuleSuccess callback) async {
     _showLoadingIndicator();
+    final request = RuleRequest(
+      id: ruleId,
+      name: editRuleNameController.text.toString(),
+      jobTypeIds: selectedJobTypeTags
+          .map((tag) => (tag.model as JobTypeEntity).id)
+          .whereType<int>()
+          .toList(),
+      assetClassId: selectedAssetClassTags
+          .map((tag) => (tag.model as AssetClassEntity).id)
+          .whereType<int>()
+          .toList(),
+      tradeGuids: selectedTradeTags
+          .map((tag) => (tag.model as TradeEntity).uniqueId)
+          .whereType<String>()
+          .toList(),
+      customerId:
+          selectedCustomerId.isNotEmpty ? int.parse(selectedCustomerId) : null,
+      siteId: selectedSiteId.isNotEmpty ? int.parse(selectedSiteId) : null,
+      forms: formList
+          .map((form) => CompanyFormRequest(
+                formId: form.formId,
+                isRequiredOnAsset: form.isAsset,
+                isRequiredOnVisit: form.isVisit,
+                showOns:
+                    form.showOnEntities?.map((showOn) => showOn.id).toList(),
+              ))
+          .toList(),
+      isEdit: true,
+    );
     try {
-      final response = await addRuleUseCase.execute(RuleRequest(
-        name: editRuleNameController.text.toString(),
-        jobTypeIds: selectedJobTypeTags
-            .map((tag) => (tag.model as JobTypeEntity).id)
-            .whereType<int>()
-            .toList(),
-        assetClassId: selectedAssetClassTags
-            .map((tag) => (tag.model as AssetClassEntity).id)
-            .whereType<int>()
-            .toList(),
-        tradeGuids: selectedTradeTags
-            .map((tag) => (tag.model as TradeEntity).uniqueId)
-            .whereType<String>()
-            .toList(),
-        customerId: selectedCustomerId.isNotEmpty
-            ? int.parse(selectedCustomerId)
-            : null,
-        siteId: selectedSiteId.isNotEmpty ? int.parse(selectedSiteId) : null,
-        forms: formList
-            .map((form) => CompanyFormRequest(
-                  formId: form.formId,
-                  isRequiredOnAsset: form.isAsset,
-                  isRequiredOnVisit: form.isVisit,
-                  showOns:
-                      form.showOnEntities?.map((showOn) => showOn.id).toList(),
-                ))
-            .toList(),
-      ));
+      final response = await addRuleUseCase.execute(request);
 
       callback(response);
-      resetAllFields(true);
-      _closeAllDropdowns();
+      //resetAllFields(true);
+      //_closeAllDropdowns();
       _hideLoadingIndicator();
     } catch (e) {
       _hideLoadingIndicator();
@@ -590,4 +593,4 @@ class RuleDetailController extends GetxController with ClientModule {
   }
 }
 
-typedef OnAddRuleSuccess = Function(RuleEntity);
+typedef OnAddRuleSuccess = Function(fre.FormRulesEntity);

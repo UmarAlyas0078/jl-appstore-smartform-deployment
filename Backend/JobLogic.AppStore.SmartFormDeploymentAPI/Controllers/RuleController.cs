@@ -49,14 +49,14 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> AddRule([FromBody]RuleRequest rule)
+        public async Task<ActionResult<SearchResponse<List<RuleResponse>>>> AddRule([FromBody]RuleRequest rule)
         {
             var newRule = await _ruleService.AddRule(rule);
-            return CreatedAtAction(nameof(GetRule), new { id = newRule.Id }, newRule);
+            return Ok(await _ruleService.GetRuleById(newRule.Id));
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> PutRule(int id, [FromBody]RuleRequest rule)
+        public async Task<ActionResult<SearchResponse<List<RuleResponse>>>> PutRule(int id, [FromBody]RuleRequest rule)
         {
             if (id != rule.Id)
             {
@@ -68,7 +68,7 @@ namespace JobLogic.AppStore.SmartFormDeploymentAPI.Controllers
             {
                 return BadRequest("Not found rule to update");
             }
-            return CreatedAtAction(nameof(GetRule), new { id = id }, updatedRule);
+            return Ok(await _ruleService.GetRuleById(updatedRule.Id));
         }
 
         [HttpDelete("{id}")]
