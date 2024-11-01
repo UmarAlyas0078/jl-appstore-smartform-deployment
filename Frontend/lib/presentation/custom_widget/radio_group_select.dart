@@ -7,15 +7,25 @@ typedef OnOptionSelected = void Function(RadioOption selectedOption);
 
 class RadioGroupSelect extends StatefulWidget {
   final OnOptionSelected? onOptionSelected;
+  final RadioOption selectedOption;
 
-  const RadioGroupSelect({super.key, this.onOptionSelected});
+  const RadioGroupSelect(
+      {super.key,
+      this.onOptionSelected,
+      this.selectedOption = RadioOption.logJob});
 
   @override
-  _RadioGroupSelectState createState() => _RadioGroupSelectState();
+  State<RadioGroupSelect> createState() => _RadioGroupSelectState();
 }
 
 class _RadioGroupSelectState extends State<RadioGroupSelect> {
-  RadioOption? _selectedOption = RadioOption.logJob; // Default selection
+  RadioOption? _selectedOption;
+
+  @override
+  void initState() {
+    _selectedOption = widget.selectedOption;
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
