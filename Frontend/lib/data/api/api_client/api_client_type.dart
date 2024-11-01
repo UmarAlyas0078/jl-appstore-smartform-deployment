@@ -5,6 +5,7 @@ import 'package:smart_form_deployment/data/api/response/industry_response.dart';
 import 'package:smart_form_deployment/data/api/response/rule_response.dart';
 import 'package:smart_form_deployment/data/api/response/search_asset_class_response.dart';
 import 'package:smart_form_deployment/data/api/response/search_job_types_response.dart';
+import 'package:smart_form_deployment/data/api/response/search_site_response.dart';
 import 'package:smart_form_deployment/data/api/response/search_trade_response.dart';
 import 'package:smart_form_deployment/data/api/response/user_detail_response.dart';
 import 'package:retrofit/error_logger.dart';
@@ -42,8 +43,19 @@ abstract class APIClientType {
     @retrofit.Query('searchFilter') String searchTerm,
   );
 
+  @retrofit.GET('/api/Customer/{CustomerId}')
+  Future<SearchCustomerResponse> getCustomersById(
+    @retrofit.Path('CustomerId') String customerId,
+  );
+
   @retrofit.GET('/api/Site')
   Future<BaseListResponse<SearchCustomerResponse>> getSites(
+    @retrofit.Query('searchFilter') String searchFilter,
+    @retrofit.Query('CustomerId') String customerId,
+  );
+
+  @retrofit.GET('/api/Site')
+  Future<BaseListResponse<SearchSiteResponse>> getListSites(
     @retrofit.Query('searchFilter') String searchFilter,
     @retrofit.Query('CustomerId') String customerId,
   );

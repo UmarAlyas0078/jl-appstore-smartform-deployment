@@ -4,6 +4,7 @@ import 'package:smart_form_deployment/data/api/response/rule_response.dart';
 import 'package:smart_form_deployment/data/api/response/search_asset_class_response.dart';
 import 'package:smart_form_deployment/data/api/response/search_customer_response.dart';
 import 'package:smart_form_deployment/data/api/response/search_job_types_response.dart';
+import 'package:smart_form_deployment/data/api/response/search_site_response.dart';
 import 'package:smart_form_deployment/data/api/response/search_trade_response.dart';
 
 import '../../api/api_client/api_client_type.dart';
@@ -72,6 +73,27 @@ class RuleDatasourceImpl implements RuleDatasource {
   Future<List<SearchJobTypesResponse>?> getJobTypes(String searchFilter) async {
     try {
       final response = await apiClient.getJobTypes(searchFilter);
+      return response.data;
+    } on DioException catch (error) {
+      throw BaseErrorResponse.handleErrorResponse(error);
+    }
+  }
+
+  @override
+  Future<SearchCustomerResponse> getCustomerById(String customerId) async {
+    try {
+      final response = await apiClient.getCustomersById(customerId);
+      return response;
+    } on DioException catch (error) {
+      throw BaseErrorResponse.handleErrorResponse(error);
+    }
+  }
+
+  @override
+  Future<List<SearchSiteResponse>?> getListSites(
+      String searchFilter, String customerId) async {
+    try {
+      final response = await apiClient.getListSites(searchFilter, customerId);
       return response.data;
     } on DioException catch (error) {
       throw BaseErrorResponse.handleErrorResponse(error);

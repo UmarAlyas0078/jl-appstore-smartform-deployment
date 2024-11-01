@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:smart_form_deployment/domain/usecase/get_customer_by_customer_id.dart';
 
 import '../../di/client_module.dart';
 import '../../di/config_module.dart';
@@ -17,23 +18,26 @@ class AddRuleBinding extends Bindings
   @override
   void dependencies() {
     Get.lazyPut(() => AddRuleController(
-        searchAssetClassUseCase: SearchAssetClassUseCase(
-          assetClassRepository: assetClassRepository,
-        ),
-        searchCustomerUseCase: SearchCustomerUseCase(
-          customerRepository: customerRepository,
-        ),
-        searchSiteUseCase: SearchSiteUseCase(
-          siteRepository: siteRepository,
-        ),
-        searchTradeUseCase: SearchTradeUseCase(
-          tradeRepository: tradeRepository,
-        ),
-        searchJobTypesUseCase: SearchJobTypesUseCase(
-          jobTypesRepository: jobTypeRepository,
-        ),
-        addRuleUseCase: AddRuleUseCase(
-          repository: ruleRepository,
-        )));
+          searchAssetClassUseCase: SearchAssetClassUseCase(
+            assetClassRepository: assetClassRepository,
+          ),
+          searchCustomerUseCase: SearchCustomerUseCase(
+            customerRepository: customerRepository,
+          ),
+          searchSiteUseCase: SearchSiteUseCase(
+            siteRepository: siteRepository,
+          ),
+          searchTradeUseCase: SearchTradeUseCase(
+            tradeRepository: tradeRepository,
+          ),
+          searchJobTypesUseCase: SearchJobTypesUseCase(
+            jobTypesRepository: jobTypeRepository,
+          ),
+          addRuleUseCase: AddRuleUseCase(
+            repository: ruleRepository,
+          ),
+          getCustomerByCustomerIdUseCase:
+              GetCustomerByCustomerIdUseCase(repository: customerRepository),
+        ));
   }
 }

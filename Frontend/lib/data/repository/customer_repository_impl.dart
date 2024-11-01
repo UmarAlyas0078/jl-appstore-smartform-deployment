@@ -13,12 +13,10 @@ class CustomerRepositoryImpl extends CustomerRepository {
   CustomerRepositoryImpl({required this.ruleDatasource});
 
   @override
-  Future<List<CustomerEntity>> getCustomerList(
-      String searchFilter) async {
+  Future<List<CustomerEntity>> getCustomerList(String searchFilter) async {
     if (await AppConnectivity.instance.isInternetAvailable()) {
       try {
-        final response =
-            await ruleDatasource.getCustomers(searchFilter);
+        final response = await ruleDatasource.getCustomers(searchFilter);
         if (response != null) {
           return response
               .map((response) => CustomerEntity(
@@ -27,6 +25,28 @@ class CustomerRepositoryImpl extends CustomerRepository {
                     uniqueId: response.uniqueId ?? '',
                   ))
               .toList();
+        } else {
+          throw BaseErrorEntity.noData();
+        }
+      } on BaseErrorResponse catch (error) {
+        throw ExceptionMapper.toBaseErrorEntity(error);
+      }
+    } else {
+      throw BaseErrorEntity.noNetworkError();
+    }
+  }
+
+  @override
+  Future<CustomerEntity> getCustomerById(String customerId) async {
+    if (await AppConnectivity.instance.isInternetAvailable()) {
+      try {
+        final response = await ruleDatasource.getCustomerById(customerId);
+        if (response != null) {
+          return CustomerEntity(
+            id: response.id ?? 0,
+            name: response.name ?? '',
+            uniqueId: response.uniqueId ?? '',
+          );
         } else {
           throw BaseErrorEntity.noData();
         }
