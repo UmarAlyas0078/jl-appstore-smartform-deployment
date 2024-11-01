@@ -4,7 +4,8 @@ import 'package:smart_form_deployment/data/api/request/company_form_request.dart
 import 'package:smart_form_deployment/data/api/request/rule_request.dart';
 import 'package:smart_form_deployment/domain/entity/asset_class_entity.dart';
 import 'package:smart_form_deployment/domain/entity/customer_entity.dart';
-import 'package:smart_form_deployment/domain/entity/form_rules_entity.dart' as form_rules;
+import 'package:smart_form_deployment/domain/entity/form_rules_entity.dart'
+    as form_rules;
 import 'package:smart_form_deployment/domain/entity/job_type_entity.dart';
 import 'package:smart_form_deployment/domain/entity/site_entity.dart';
 import 'package:smart_form_deployment/domain/entity/trade_entity.dart';
@@ -106,12 +107,14 @@ class AddRuleController extends GetxController with ClientModule {
     }
   }
 
-  void loadItems() {
-    getTradesList("");
-    getJobTypesList("");
-    getCustomerList("");
-    getSites("");
-    getAssetClasList("");
+  Future<void> loadItems() async {
+    _showLoadingIndicator();
+    await getTradesList("");
+    await getJobTypesList("");
+    await getCustomerList("");
+    await getSites("");
+    await getAssetClasList("");
+    hideLoadingIndicator();
   }
 
   RxList<DropDownItem> selectedTradeTags = <DropDownItem>[].obs;
@@ -619,6 +622,7 @@ class AddRuleController extends GetxController with ClientModule {
     searchTradeController.dispose();
     searchJobTypeController.dispose();
     searchAssetClassController.dispose();
+    handleTouchOutside();
     super.onClose();
   }
 }
