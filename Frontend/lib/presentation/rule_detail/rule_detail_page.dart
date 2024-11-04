@@ -83,9 +83,12 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
       // Fill jobTypes
       final jobTypes = ruleEntity.jobTypes;
       if (jobTypes != null) {
+
+        /// Do not add/show empty job type
         ruleDetailController.selectedJobTypeTags.value = jobTypes
+            .where((item) => (item.name ?? "").isNotEmpty)
             .map((item) => DropDownItem<JobTypeEntity>(
-                id: item.id.toString(), title: item.name ?? "", model: item))
+            id: item.id.toString(), title: item.name ?? "", model: item))
             .toList();
 
         ruleDetailController.selectedJobTypeIDs = jobTypes

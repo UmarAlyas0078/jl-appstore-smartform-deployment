@@ -17,7 +17,7 @@ class DropDownMenuWidget extends StatefulWidget {
   final Widget Function(DropDownItem) itemBuilder;
 
   @override
-  _DropDownMenuWidgetState createState() => _DropDownMenuWidgetState();
+  State<DropDownMenuWidget> createState() => _DropDownMenuWidgetState();
 }
 
 class _DropDownMenuWidgetState extends State<DropDownMenuWidget> {
