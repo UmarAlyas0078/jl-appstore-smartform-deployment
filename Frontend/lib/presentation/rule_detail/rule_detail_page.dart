@@ -125,8 +125,8 @@ class _RuleDetailPageState extends State<RuleDetailPage> with ClientModule {
             .map((item) => cpf.CompanyFormEntity(
                 formId: item.formId,
                 name: item.name,
-                isAsset: item.isAsset,
-                isVisit: item.isVisit,
+                isAsset: item.isRequiredOnAsset,
+                isVisit: item.isRequiredOnVisit,
                 showOnEntities: item.showOns
                     ?.map((s) => cpf.ShowOnEntity(
                         id: s.id ?? -1, name: s.name, selected: true))

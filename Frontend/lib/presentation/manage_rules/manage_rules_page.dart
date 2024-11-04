@@ -46,6 +46,12 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
   ScrollController get _scrollController => controller.scrollController;
 
   @override
+  void initState() {
+    controller.initData();
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SingleChildScrollView(

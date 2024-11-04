@@ -504,13 +504,20 @@ class ManageRulesController extends GetxController with ConfigModule {
   }
 
   Future<void> resetFilter() async {
-    selectedCustomers.clear();
-    selectedSites.clear();
-    selectedJobType.clear();
-    selectedJobTrade.clear();
-    selectedAssetsClass.clear();
-    clearSearchTerm();
-    onInit();
+    if (selectedCustomers.isNotEmpty ||
+        selectedSites.isNotEmpty ||
+        selectedJobType.isNotEmpty ||
+        selectedJobTrade.isNotEmpty ||
+        selectedAssetsClass.isNotEmpty ||
+        searchController.text.isNotEmpty) {
+      selectedCustomers.clear();
+      selectedSites.clear();
+      selectedJobType.clear();
+      selectedJobTrade.clear();
+      selectedAssetsClass.clear();
+      clearSearchTerm();
+      onInit();
+    }
   }
 
   Future<void> deleteFromRule(FormRulesEntity item) async {
@@ -545,9 +552,7 @@ class ManageRulesController extends GetxController with ConfigModule {
     super.onClose();
   }
 
-  @override
-  void onInit() {
-    super.onInit();
+  void initData(){
     _originalColumnsVisibility = List.from(columnsVisibility);
     getRulesList('', showLoader: true);
     getCustomers('', showLoader: false);

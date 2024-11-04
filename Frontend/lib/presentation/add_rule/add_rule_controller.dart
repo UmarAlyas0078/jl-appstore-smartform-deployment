@@ -130,9 +130,10 @@ class AddRuleController extends GetxController with ClientModule {
   RxBool isAssetDropDownOpen = false.obs;
 
   void onAddForm(List<CompanyFormEntity> forms) {
-    formList.addAllIf(
-        !formList.any((element) => element.uniqueId == forms[0].uniqueId),
-        forms);
+    formList.addAll(
+        forms.where((form) =>
+        !formList.any((element) => element.uniqueId == form.uniqueId))
+    );
   }
 
   void setSelectedAssets({required selected, required CompanyFormEntity form}) {

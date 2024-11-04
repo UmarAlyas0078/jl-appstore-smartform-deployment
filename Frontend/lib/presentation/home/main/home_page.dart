@@ -41,6 +41,9 @@ class _HomePageState extends State<HomePage> with ClientModule {
       ),
       ManageRulesPage(
         onRuleCreated: _setDetailEntity,
+        onAddRule: (){
+          _setSelectedPage(0);
+        },
       ),
       const Placeholder(),
     ];
