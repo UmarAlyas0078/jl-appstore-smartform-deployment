@@ -5,6 +5,7 @@ import 'package:smart_form_deployment/presentation/add_rule/add_rule_controller.
 import '../../app/config/app_colors.dart';
 import '../../app/config/app_enum.dart';
 import '../model/drop_down_item.dart';
+import 'custom_checkbox.dart';
 
 class DropDownMenuWithCheckboxWidget extends StatefulWidget {
   const DropDownMenuWithCheckboxWidget({
@@ -95,27 +96,12 @@ class _DropDownMenuWithCheckboxWidgetState
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 4),
-                        child: Row(
-                          children: [
-                            Obx(() {
-                              bool isChecked = addRuleController.isSelected(
-                                  currentItem, widget.fieldKey);
-                              return Checkbox(
-                                activeColor: AppColors.cyanShade30,
-                                value: isChecked,
-                                onChanged: (bool? value) {
-                                  if (value != null) {
-                                    widget.onItemSelect(currentItem, value);
-                                  }
-                                },
-                              );
-                            }),
-                            const SizedBox(width: 7),
-                            Flexible(
-                              child: widget.itemBuilder(
-                                  currentItem), // No need to wrap this in Obx
-                            ),
-                          ],
+                        child: CustomCheckbox(
+                          currentItem: currentItem,
+                          fieldKey: widget.fieldKey,
+                          addRuleController: addRuleController,
+                          onItemSelect: widget.onItemSelect,
+                          itemBuilder: widget.itemBuilder,
                         ),
                       ),
                     ),
