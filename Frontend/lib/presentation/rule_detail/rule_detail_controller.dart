@@ -6,7 +6,7 @@ import '../../data/api/request/company_form_request.dart';
 import '../../data/api/request/rule_request.dart';
 import '../../di/client_module.dart';
 import '../../domain/entity/asset_class_entity.dart';
-import '../../domain/entity/company_form_entity.dart' ;
+import '../../domain/entity/company_form_entity.dart';
 import '../../domain/entity/customer_entity.dart';
 import '../../domain/entity/form_rules_entity.dart' as fre;
 import '../../domain/entity/job_type_entity.dart';
@@ -124,7 +124,10 @@ class RuleDetailController extends GetxController with ClientModule {
   RxBool isAssetDropDownOpen = false.obs;
 
   void onAddForm(List<CompanyFormEntity> forms) {
-    formList.assignAll(forms);
+    formList.addAll(
+        forms.where((form) =>
+        !formList.any((element) => element.uniqueId == form.uniqueId))
+    );
   }
 
   void setSelectedAssets({required selected, required CompanyFormEntity form}) {
