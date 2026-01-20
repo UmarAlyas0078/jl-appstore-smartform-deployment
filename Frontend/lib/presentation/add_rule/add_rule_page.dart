@@ -263,8 +263,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
                       isDense: true,
                       hintText: hintText,
                       border: InputBorder.none,
-                      hintStyle:
-                          AppTextBuilder.buildTextStyle(AppColors.grey60),
+                      hintStyle: AppTextBuilder.buildTextStyle(AppColors.grey60),
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 14),
                       suffixIcon: textRx.value.isNotEmpty
@@ -292,8 +291,7 @@ class _AddRulePageState extends State<AddRulePage> with ClientModule {
 
                       // Debounce logic with loading indicator
                       debounceTimer?.cancel(); // Cancel any existing timer
-                      debounceTimer =
-                          Timer(const Duration(milliseconds: 300), () async {
+                      debounceTimer = Timer(const Duration(milliseconds: 300), () async {
                         isLoading.value = true; // Show loading icon
 
                         // Perform search based on field key

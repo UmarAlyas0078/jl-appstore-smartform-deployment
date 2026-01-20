@@ -1425,7 +1425,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
             children: <Widget>[
               Container(color: Colors.transparent),
               Positioned(
-                top: buttonPosition.dy - 67,
+                top: buttonPosition.dy - 110.0,
                 left: buttonPosition.dx - 85,
                 child: Material(
                   color: Colors.transparent,
@@ -1433,7 +1433,7 @@ class _ManageRulesPageState extends State<ManageRulesPage> {
                     children: [
                       Container(
                         constraints: const BoxConstraints(
-                            maxWidth: 200.0, minWidth: 200.0, maxHeight: 100.0),
+                            maxWidth: 200.0, minWidth: 200.0, maxHeight: 80.0, minHeight: 80.0),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(6),
